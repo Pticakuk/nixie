@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Adigiana";
+  src: url("../fonts/Adigiana2.woff2") format("woff2"),
+    url("../fonts/Adigiana2.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-adigiana: "Adigiana", sans-serif;
+  --color-nixie-pink: #f7bbcf;
+  --color-nixie-ink: #555;
+  --color-nixie-green: #029371;
+  --color-nixie-green-light: #36b77c;
+}
+
+@layer base {
+  body {
+    @apply bg-nixie-pink font-adigiana text-base antialiased;
+  }
+}

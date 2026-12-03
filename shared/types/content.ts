@@ -1,0 +1,58 @@
+/**
+ * App-level content types shared by the server API (server/) and the UI (app/).
+ * The server maps Contentful GraphQL responses into these, so components never see the CMS shape.
+ */
+
+/** Contentful `taskType`: Читання, Математика, Правопис, Аудіювання */
+export interface Category {
+  id: string
+  name: string
+  slug: string
+  active: boolean
+}
+
+/** Contentful `task` as shown in a category list */
+export interface TaskSummary {
+  id: string
+  name: string
+  slug: string
+}
+
+export interface Picture {
+  url: string
+  title: string
+  width: number | null
+  height: number | null
+}
+
+/** Contentful `readingRiddle`: a word (`со-ба-ка`) or a rhyme riddle, answered with a picture */
+export interface ReadingRiddle {
+  kind: 'reading'
+  id: string
+  /** Word to read, syllables split with hyphens */
+  question: string
+  /** Rhyme riddle paragraphs (from the RichText field); empty for plain words */
+  riddleLines: string[]
+  answer: Picture | null
+}
+
+/** Contentful `mathsRiddle`: `firstNumber sign secondNumber`, the child types the result */
+export interface MathsRiddle {
+  kind: 'maths'
+  id: string
+  firstNumber: number
+  sign: string
+  secondNumber: number
+}
+
+export type Riddle = ReadingRiddle | MathsRiddle
+
+/** Contentful `task`: a lesson — riddles plus a cartoon hidden behind the puzzle */
+export interface Task {
+  id: string
+  name: string
+  slug: string
+  cartoonUrl: string
+  category: { name: string, slug: string } | null
+  riddles: Riddle[]
+}
