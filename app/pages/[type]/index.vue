@@ -14,7 +14,7 @@ useHead({ title: () => category.value?.name ?? 'nixie' })
 </script>
 
 <template>
-  <div class="flex w-full max-w-4xl flex-col items-center gap-10">
+  <div class="flex w-full max-w-6xl flex-col items-center gap-10">
     <BackLink to="/" />
 
     <header class="flex animate-pop-in items-center gap-4">

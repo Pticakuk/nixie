@@ -10,7 +10,7 @@ useHead({ title: () => task.value?.name ?? 'nixie' })
 </script>
 
 <template>
-  <div class="w-full">
+  <div class="flex w-full flex-col items-center">
     <BackLink :to="`/${route.params.type}`" />
     <TaskGame
       v-if="task"

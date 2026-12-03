@@ -13,19 +13,15 @@ const props = defineProps<{
   open: boolean
 }>()
 
-const COLS = 2
-const ROWS = Math.ceil(PUZZLE_PIECES / COLS)
 const VIEW_W = 160
 const VIEW_H = 90 // 16:9, same as the frame, so the SVG is not distorted
-const pieces = jigsawPieces(COLS, ROWS, VIEW_W, VIEW_H)
 
-/** [light, base] gradient stops per piece */
-const PIECE_COLORS = [
-  ['#ffc2d6', '#ff8fb1'],
-  ['#ffe08f', '#ffc94d'],
-  ['#9fd8f4', '#5dbbea'],
-  ['#9ee6bf', '#5fd197'],
-]
+/** One piece per entry of `revealed`: 2 → 2×1, 4 → 2×2, 8 → 4×2 */
+const rows = computed(() => (props.revealed.length >= 4 ? 2 : 1))
+const cols = computed(() => Math.ceil(Math.max(props.revealed.length, 1) / rows.value))
+const pieces = computed(() => jigsawPieces(cols.value, rows.value, VIEW_W, VIEW_H))
+/** The "?" shrinks with the cells so it fits 8 small pieces too */
+const markSize = computed(() => Math.min(28, Math.min(VIEW_W / cols.value, VIEW_H / rows.value) * 0.55))
 
 const src = computed(() => {
   if (!props.open || !props.url) return props.url
@@ -41,8 +37,8 @@ const src = computed(() => {
 
 function pieceStyle(piece: JigsawPiece) {
   const gone = props.revealed[piece.index] ?? false
-  const dx = piece.col < (COLS - 1) / 2 ? -1 : 1
-  const dy = piece.row < (ROWS - 1) / 2 ? -1 : 1
+  const dx = piece.col < (cols.value - 1) / 2 ? -1 : 1
+  const dy = piece.row < (rows.value - 1) / 2 ? -1 : 1
   return {
     transformBox: 'fill-box' as const,
     transformOrigin: 'center',
@@ -114,7 +110,7 @@ function pieceStyle(piece: JigsawPiece) {
             :y="piece.cy"
             text-anchor="middle"
             dominant-baseline="central"
-            font-size="28"
+            :font-size="markSize"
             fill="#fff"
             stroke="rgb(61 58 79 / 0.18)"
             stroke-width="0.8"

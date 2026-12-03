@@ -1,30 +1,73 @@
 <script setup lang="ts">
 import type { TaskSummary } from '~~/shared/types/content'
 
-defineProps<{ category: string, tasks: TaskSummary[] }>()
+const props = defineProps<{ category: string, tasks: TaskSummary[] }>()
+
+/** Lessons grouped by level, easiest first (the API already sorts by level, then name) */
+const groups = computed(() => {
+  const byLevel = new Map<number, TaskSummary[]>()
+  for (const task of props.tasks) byLevel.set(task.level, [...(byLevel.get(task.level) ?? []), task])
+  return [...byLevel].sort(([a], [b]) => a - b).map(([level, tasks]) => ({ level, tasks }))
+})
+const steps = computed(() => Math.max(levelCount(props.category), ...groups.value.map(g => g.level)))
 </script>
 
 <template>
+  <!-- Levels go left → right on desktop (top → bottom on narrow screens); each level's lessons in two rows -->
   <div
     v-if="tasks.length"
-    class="grid grid-cols-3 gap-x-6 gap-y-8 sm:grid-cols-4 lg:grid-cols-5"
+    class="flex w-full flex-col items-center gap-6 lg:flex-row lg:items-stretch lg:justify-center"
   >
-    <div
-      v-for="(task, i) in tasks"
-      :key="task.id"
-      class="flex animate-pop-in flex-col items-center gap-2"
-      :style="{ animationDelay: `${150 + i * 70}ms` }"
+    <template
+      v-for="(group, g) in groups"
+      :key="group.level"
     >
-      <NuxtLink
-        :to="`/${category}/${task.slug}`"
-        class="btn-3d grid size-24 place-items-center rounded-full bg-(--tile) font-reading text-5xl font-black text-white text-shadow-md sm:size-28 sm:text-6xl"
-        :style="{ '--tile': candyColor(i) }"
-        :aria-label="task.name"
+      <span
+        v-if="g"
+        class="animate-bob self-center text-4xl text-white/80 lg:-rotate-90"
+        aria-hidden="true"
+      >⬇</span>
+
+      <section
+        class="flex w-full animate-pop-in flex-col items-center gap-6 rounded-[2.5rem] lg:w-auto bg-white/35 px-4 py-6 shadow-lg ring-4 ring-white/50 sm:px-8"
+        :style="{ animationDelay: `${g * 120}ms` }"
+        :aria-label="`Рівень ${group.level}`"
       >
-        {{ lessonNumber(task.name, i) }}
-      </NuxtLink>
-      <span class="text-lg text-nixie-ink/80">{{ task.name }}</span>
-    </div>
+        <div class="flex flex-col items-center gap-1">
+          <LevelBadge
+            :category="category"
+            :level="group.level"
+            :steps="steps"
+            size="lg"
+          />
+          <p class="text-lg text-nixie-ink/70">
+            {{ levelInfo(category, group.level).hint }}
+          </p>
+        </div>
+
+        <div
+          class="grid gap-x-6 gap-y-8"
+          :style="{ gridTemplateColumns: `repeat(${Math.ceil(group.tasks.length / 2)}, minmax(0, auto))` }"
+        >
+          <div
+            v-for="(task, i) in group.tasks"
+            :key="task.id"
+            class="flex animate-pop-in flex-col items-center gap-2"
+            :style="{ animationDelay: `${150 + g * 120 + i * 70}ms` }"
+          >
+            <NuxtLink
+              :to="`/${category}/${task.slug}`"
+              class="btn-3d grid size-24 place-items-center rounded-full bg-(--tile) font-reading text-5xl font-black text-white text-shadow-md sm:size-28 sm:text-6xl"
+              :style="{ '--tile': candyColor(i + g * 2) }"
+              :aria-label="task.name"
+            >
+              {{ lessonNumber(task.name, i) }}
+            </NuxtLink>
+            <span class="text-lg text-nixie-ink/80">{{ task.name }}</span>
+          </div>
+        </div>
+      </section>
+    </template>
   </div>
 
   <div

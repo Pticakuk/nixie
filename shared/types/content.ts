@@ -16,6 +16,8 @@ export interface TaskSummary {
   id: string
   name: string
   slug: string
+  /** Contentful `level`: 1 = easiest; titles in shared/utils/levels.ts */
+  level: number
 }
 
 export interface Picture {
@@ -36,7 +38,7 @@ export interface ReadingRiddle {
   answer: Picture | null
 }
 
-/** Contentful `mathsRiddle`: `firstNumber sign secondNumber`, the child types the result */
+/** Contentful `mathsRiddle`: `firstNumber sign secondNumber`, the child picks the result */
 export interface MathsRiddle {
   kind: 'maths'
   id: string
@@ -54,5 +56,6 @@ export interface Task {
   slug: string
   cartoonUrl: string
   category: { name: string, slug: string } | null
+  level: number
   riddles: Riddle[]
 }

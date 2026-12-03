@@ -3,7 +3,7 @@ import type { MathsRiddle, ReadingRiddle, Task } from '~~/shared/types/content'
 /** What the child just answered: shown for a moment before moving to the next riddle. */
 export interface Feedback {
   kind: 'correct' | 'wrong'
-  /** Picked picture (reading) */
+  /** Picked picture id (reading) or picked number (maths) */
   optionId?: string
 }
 
@@ -23,6 +23,10 @@ export function useNixieGame(task: Ref<Task | null | undefined>) {
   const riddle = computed(() => (state.value ? currentRiddle(state.value) : undefined))
   const status = computed<GameStatus>(() => state.value?.status ?? 'playing')
   const correct = computed(() => state.value?.correct ?? 0)
+  /** Puzzle size depends on the lesson level: 8 pieces for syllables, 2 for riddles… */
+  const total = computed(() => task.value?.category
+    ? levelInfo(task.value.category.slug, task.value.level).pieces
+    : PUZZLE_PIECES)
 
   function stopTimer() {
     clearTimeout(timer)
@@ -32,7 +36,7 @@ export function useNixieGame(task: Ref<Task | null | undefined>) {
   function start() {
     stopTimer()
     feedback.value = null
-    state.value = task.value?.riddles.length ? createGame(task.value.riddles) : null
+    state.value = task.value?.riddles.length ? createGame(task.value.riddles, Math.random, total.value) : null
   }
 
   /** Show the result first, then apply it (piece flies away / next riddle). Input is locked meanwhile. */
@@ -51,14 +55,14 @@ export function useNixieGame(task: Ref<Task | null | undefined>) {
     respond(option.id === riddle.value.id, option.id)
   }
 
-  function submitMaths(input: string | number) {
+  function pickNumber(value: number) {
     if (riddle.value?.kind !== 'maths') return
-    respond(isMathsAnswerCorrect(riddle.value as MathsRiddle, input))
+    respond(isMathsAnswerCorrect(riddle.value as MathsRiddle, value), String(value))
   }
 
   onMounted(start)
   onBeforeUnmount(stopTimer)
   watch(() => task.value?.id, (id, prev) => id !== prev && start())
 
-  return { state, riddle, status, correct, feedback, total: PUZZLE_PIECES, start, pickPicture, submitMaths }
+  return { state, riddle, status, correct, feedback, total, start, pickPicture, pickNumber }
 }

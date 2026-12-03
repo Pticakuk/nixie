@@ -1,0 +1,36 @@
+/**
+ * How lesson levels look in the UI. The level itself is the `level` field of a Contentful `task`
+ * (1 = easiest); levels grow in order, so lists show the easy ones first.
+ *  - reading: 1 — words by syllables ("со-ба-ка"), 8 puzzle pieces; 2 — rhyme riddles, 2 pieces;
+ *  - maths:   1 — plus / minus one, 2 — adding and subtracting other numbers; 4 pieces each.
+ */
+export interface Level {
+  level: number
+  title: string
+  hint: string
+  emoji: string
+  /** Puzzle pieces over the cartoon = correct answers needed to open it */
+  pieces: number
+}
+
+const LEVELS: Record<string, Level[]> = {
+  reading: [
+    { level: 1, title: 'Склади', hint: 'Читаємо слова по складах', emoji: '🔤', pieces: 8 },
+    { level: 2, title: 'Фрази', hint: 'Відгадуємо загадки', emoji: '📜', pieces: 2 },
+  ],
+  mathematics: [
+    { level: 1, title: 'Плюс-мінус один', hint: 'Додаємо й віднімаємо одиничку', emoji: '☝️', pieces: 4 },
+    { level: 2, title: 'Додаємо й віднімаємо', hint: 'Приклади з різними числами', emoji: '🧮', pieces: 4 },
+  ],
+}
+
+const DEFAULT_LEVEL: Level = { level: 1, title: 'Завдання', hint: '', emoji: '⭐', pieces: 4 }
+
+export function levelInfo(category: string, level: number): Level {
+  return LEVELS[category]?.find(l => l.level === level) ?? { ...DEFAULT_LEVEL, level, title: `Рівень ${level}` }
+}
+
+/** How many levels a category has (for the staircase in LevelBadge) */
+export function levelCount(category: string): number {
+  return LEVELS[category]?.length ?? 1
+}

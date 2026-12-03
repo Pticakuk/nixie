@@ -45,8 +45,11 @@ export function byNameNatural(a: { name: string }, b: { name: string }): number 
   return a.name.localeCompare(b.name, 'uk', { numeric: true })
 }
 
-/** Short cache in production so the CMS is not hit on every page view; off in dev for instant edits. */
+/**
+ * Short cache in production so the CMS is not hit on every page view; 1 s in dev for near-instant edits.
+ * Not 0: Nitro treats maxAge 0 as "never expires".
+ */
 export const contentCache = {
-  maxAge: import.meta.dev ? 0 : 60,
+  maxAge: import.meta.dev ? 1 : 60,
   swr: true,
 }

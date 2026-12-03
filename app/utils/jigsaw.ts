@@ -4,6 +4,16 @@
  * so together they cover the frame without gaps.
  */
 
+/** [light, base] gradient stops per puzzle piece; the progress trail reuses them */
+export const PIECE_COLORS = [
+  ['#ffc2d6', '#ff8fb1'],
+  ['#ffe08f', '#ffc94d'],
+  ['#9fd8f4', '#5dbbea'],
+  ['#9ee6bf', '#5fd197'],
+  ['#d4bfff', '#b38cff'],
+  ['#ffc8a6', '#ffa26b'],
+] as const
+
 /** 1 = knob outwards, -1 = hole inwards, 0 = straight outer border */
 type Tab = -1 | 0 | 1
 

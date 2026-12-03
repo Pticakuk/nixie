@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { MathsRiddle, ReadingRiddle, Riddle } from '../shared/types/content'
 import {
+  MATHS_CHOICES,
   MAX_READING_OPTIONS,
   PUZZLE_PIECES,
   answer,
   createGame,
   currentRiddle,
   isMathsAnswerCorrect,
+  mathsChoices,
   mathsResult,
   readingOptions,
 } from '../app/utils/game'
@@ -99,5 +101,39 @@ describe('maths', () => {
   it('empty input is never correct (0 - 0 included)', () => {
     expect(isMathsAnswerCorrect(sum('z', 0, '-', 0), '')).toBe(false)
     expect(isMathsAnswerCorrect(sum('z', 0, '-', 0), ' 0 ')).toBe(true)
+  })
+})
+
+describe('maths choices', () => {
+  it('offers the right result among close, non-negative numbers, ascending', () => {
+    for (const [a, sign, b] of [[5, '+', 6], [1, '-', 1], [10, '-', 1], [2, '+', 0]] as const) {
+      const riddle = sum('c', a, sign, b)
+      const choices = mathsChoices(riddle, seeded(a + b))
+      const result = mathsResult(riddle)
+      expect(choices).toContain(result)
+      expect(new Set(choices).size).toBe(choices.length)
+      expect(choices.every(n => n >= 0 && Math.abs(n - result) <= 3)).toBe(true)
+      expect(choices).toEqual([...choices].sort((x, y) => x - y))
+    }
+    expect(mathsChoices(sum('d', 5, '+', 6))).toHaveLength(MATHS_CHOICES)
+  })
+
+  it('game state carries choices for maths riddles only', () => {
+    const game = createGame([sum('m1', 2, '+', 2), sum('m2', 3, '+', 1)], seeded())
+    expect(game.choices).toHaveLength(MATHS_CHOICES)
+    expect(game.options).toEqual([])
+  })
+})
+
+describe('puzzle size per level', () => {
+  it('wins after as many correct answers as there are pieces', () => {
+    const riddles = Array.from({ length: 10 }, (_, i) => sum(`p${i}`, i, '+', 1))
+    for (const pieces of [2, 8]) {
+      let game = createGame(riddles, seeded(), pieces)
+      expect(game.revealed).toHaveLength(pieces)
+      for (let i = 0; i < pieces; i++) game = answer(game, true, seeded(i + 1))
+      expect(game.status).toBe('won')
+      expect(game.revealed.every(Boolean)).toBe(true)
+    }
   })
 })

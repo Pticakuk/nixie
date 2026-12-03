@@ -2,45 +2,44 @@
 import type { MathsRiddle } from '~~/shared/types/content'
 import type { Feedback } from '~/composables/useNixieGame'
 
-const MAX_DIGITS = 3
 /** Child-friendly signs for display */
 const SIGNS: Record<string, string> = { '-': '−', '*': '×', '/': ':' }
 
-const props = defineProps<{ riddle: MathsRiddle, feedback: Feedback | null }>()
-const emit = defineEmits<{ submit: [value: string] }>()
+const props = defineProps<{
+  riddle: MathsRiddle
+  /** Numbers to pick from (includes the right one) */
+  choices: number[]
+  feedback: Feedback | null
+}>()
+defineEmits<{ pick: [value: number] }>()
 
-const value = ref('')
 const sign = computed(() => SIGNS[props.riddle.sign] ?? props.riddle.sign)
+const result = computed(() => mathsResult(props.riddle))
 
-function type(digit: string) {
-  if (props.feedback || value.value.length >= MAX_DIGITS) return
-  value.value = value.value === '0' ? digit : value.value + digit
-}
-
-function erase() {
-  if (!props.feedback) value.value = value.value.slice(0, -1)
-}
-
-function submit() {
-  if (!props.feedback && value.value) emit('submit', value.value)
-}
-
-/** A physical keyboard works too: digits, Backspace, Enter */
-function onKeydown(event: KeyboardEvent) {
-  if (/^\d$/.test(event.key)) type(event.key)
-  else if (event.key === 'Backspace') erase()
-  else if (event.key === 'Enter') submit()
-  else return
-  event.preventDefault()
-}
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+/** The slot shows the picked number while the answer is being checked */
+const picked = computed(() => props.feedback?.optionId)
 
 const slotClass = computed(() => {
   if (props.feedback?.kind === 'correct') return 'animate-tada border-solid border-candy-green bg-candy-green text-white'
   if (props.feedback?.kind === 'wrong') return 'animate-shake border-solid border-red-400 bg-red-400 text-white'
   return 'border-dashed border-white bg-white/60 text-nixie-ink'
 })
+
+/** Same feedback as the reading pictures: tada for the right number, shake for a wrong pick */
+function wrapperClass(value: number) {
+  const f = props.feedback
+  if (!f) return 'animate-pop-in'
+  if (f.optionId === String(value)) return f.kind === 'correct' ? 'animate-tada' : 'animate-shake'
+  if (f.kind === 'wrong' && value === result.value) return 'animate-tada'
+  return 'opacity-50 transition-opacity duration-300'
+}
+
+function ringClass(value: number) {
+  const f = props.feedback
+  if (f && value === result.value) return 'ring-candy-green'
+  if (f?.optionId === String(value)) return 'ring-red-400'
+  return 'ring-white'
+}
 
 const NUMBER = 'tile-3d grid h-24 min-w-24 place-items-center rounded-3xl bg-(--tile) px-5 text-white text-shadow-md sm:h-32 sm:min-w-32'
 </script>
@@ -63,9 +62,9 @@ const NUMBER = 'tile-3d grid h-24 min-w-24 place-items-center rounded-3xl bg-(--
         :class="slotClass"
         role="status"
         aria-live="polite"
-        :aria-label="value ? `Відповідь ${value}` : 'Введи відповідь'"
+        :aria-label="picked ? `Відповідь ${picked}` : 'Обери відповідь'"
       >
-        <template v-if="value">{{ value }}</template>
+        <template v-if="picked">{{ picked }}</template>
         <span
           v-else
           class="animate-blink text-nixie-ink/40"
@@ -73,12 +72,29 @@ const NUMBER = 'tile-3d grid h-24 min-w-24 place-items-center rounded-3xl bg-(--
       </span>
     </div>
 
-    <NumPad
-      :disabled="!!feedback"
-      :can-submit="!!value"
-      @digit="type"
-      @erase="erase"
-      @submit="submit"
-    />
+    <div
+      class="flex flex-wrap justify-center gap-4 sm:gap-6"
+      role="group"
+      aria-label="Варіанти відповіді"
+    >
+      <div
+        v-for="(value, i) in choices"
+        :key="value"
+        :class="wrapperClass(value)"
+        :style="feedback ? undefined : { animationDelay: `${150 + i * 70}ms` }"
+      >
+        <button
+          type="button"
+          class="btn-3d grid size-24 place-items-center rounded-full bg-(--tile) font-reading text-5xl font-black text-white ring-4 text-shadow-md transition-[box-shadow,transform] sm:size-32 sm:text-7xl"
+          :class="ringClass(value)"
+          :style="{ '--tile': candyColor(i + 2) }"
+          :disabled="!!feedback"
+          :aria-label="`Відповідь ${value}`"
+          @click="$emit('pick', value)"
+        >
+          {{ value }}
+        </button>
+      </div>
+    </div>
   </div>
 </template>
