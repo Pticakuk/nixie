@@ -1,50 +1,84 @@
 <script setup lang="ts">
 import type { MathsRiddle } from '~~/shared/types/content'
+import type { Feedback } from '~/composables/useNixieGame'
 
-const props = defineProps<{ riddle: MathsRiddle }>()
+const MAX_DIGITS = 3
+/** Child-friendly signs for display */
+const SIGNS: Record<string, string> = { '-': '−', '*': '×', '/': ':' }
+
+const props = defineProps<{ riddle: MathsRiddle, feedback: Feedback | null }>()
 const emit = defineEmits<{ submit: [value: string] }>()
 
-// v-model on <input type="number"> yields a number (or '' when empty)
-const value = ref<string | number>('')
-const input = useTemplateRef<HTMLInputElement>('input')
+const value = ref('')
+const sign = computed(() => SIGNS[props.riddle.sign] ?? props.riddle.sign)
 
-function submit() {
-  const answer = String(value.value).trim()
-  if (answer === '') return
-  emit('submit', answer)
-  value.value = ''
+function type(digit: string) {
+  if (props.feedback || value.value.length >= MAX_DIGITS) return
+  value.value = value.value === '0' ? digit : value.value + digit
 }
 
-// Keep the cursor in the field for the next example, like the old app did
-watch(() => props.riddle.id, () => nextTick(() => input.value?.focus()))
-onMounted(() => input.value?.focus())
+function erase() {
+  if (!props.feedback) value.value = value.value.slice(0, -1)
+}
+
+function submit() {
+  if (!props.feedback && value.value) emit('submit', value.value)
+}
+
+/** A physical keyboard works too: digits, Backspace, Enter */
+function onKeydown(event: KeyboardEvent) {
+  if (/^\d$/.test(event.key)) type(event.key)
+  else if (event.key === 'Backspace') erase()
+  else if (event.key === 'Enter') submit()
+  else return
+  event.preventDefault()
+}
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+
+const slotClass = computed(() => {
+  if (props.feedback?.kind === 'correct') return 'animate-tada border-solid border-candy-green bg-candy-green text-white'
+  if (props.feedback?.kind === 'wrong') return 'animate-shake border-solid border-red-400 bg-red-400 text-white'
+  return 'border-dashed border-white bg-white/60 text-nixie-ink'
+})
+
+const NUMBER = 'tile-3d grid h-24 min-w-24 place-items-center rounded-3xl bg-(--tile) px-5 text-white text-shadow-md sm:h-32 sm:min-w-32'
 </script>
 
 <template>
-  <form
-    class="maths-round font-sans"
-    @submit.prevent="submit"
-  >
-    <div class="active-math-riddle mt-12 flex items-center justify-center">
-      <span class="math-riddle__number text-7xl sm:text-8xl">{{ riddle.firstNumber }}</span>
-      <span class="math-riddle__sign mx-8 text-7xl font-bold sm:mx-12 sm:text-8xl">{{ riddle.sign }}</span>
-      <span class="math-riddle__number text-7xl sm:text-8xl">{{ riddle.secondNumber }}</span>
-    </div>
-    <div class="math-riddle__answer mt-12 flex flex-col items-center justify-center">
-      <input
-        ref="input"
-        v-model="value"
-        type="number"
-        inputmode="numeric"
-        aria-label="Відповідь"
-        class="h-16 w-72 border-0 bg-white text-center text-6xl text-blue-900 shadow-[2px_2px_10px_#777] outline-none"
+  <div class="flex flex-col items-center gap-10">
+    <div class="flex animate-pop-in flex-wrap items-center justify-center gap-3 font-reading text-6xl font-black sm:gap-5 sm:text-8xl">
+      <span
+        :class="NUMBER"
+        style="--tile: var(--color-candy-blue)"
+      >{{ riddle.firstNumber }}</span>
+      <span class="grid size-16 place-items-center rounded-full bg-white text-5xl text-nixie-pink-deep shadow-lg sm:size-20 sm:text-6xl">{{ sign }}</span>
+      <span
+        :class="NUMBER"
+        style="--tile: var(--color-candy-purple)"
+      >{{ riddle.secondNumber }}</span>
+      <span class="title-pop text-white">=</span>
+      <span
+        class="grid h-24 min-w-28 place-items-center rounded-3xl border-4 px-5 transition-colors duration-300 sm:h-32 sm:min-w-36"
+        :class="slotClass"
+        role="status"
+        aria-live="polite"
+        :aria-label="value ? `Відповідь ${value}` : 'Введи відповідь'"
       >
-      <button
-        type="submit"
-        class="mt-8 h-16 rounded-md bg-nixie-green px-12 text-4xl text-white shadow-[2px_2px_10px_#777] transition duration-300 hover:bg-nixie-green-light"
-      >
-        Відповісти
-      </button>
+        <template v-if="value">{{ value }}</template>
+        <span
+          v-else
+          class="animate-blink text-nixie-ink/40"
+        >?</span>
+      </span>
     </div>
-  </form>
+
+    <NumPad
+      :disabled="!!feedback"
+      :can-submit="!!value"
+      @digit="type"
+      @erase="erase"
+      @submit="submit"
+    />
+  </div>
 </template>

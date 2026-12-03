@@ -3,13 +3,23 @@ const { data: categories, error } = await useFetch('/api/categories', { default:
 </script>
 
 <template>
-  <div>
-    <h1 class="p-title mb-8 text-4xl">
-      Обери категорію
-    </h1>
+  <div class="flex w-full flex-col items-center gap-10">
+    <header class="flex animate-pop-in flex-col items-center gap-1">
+      <span
+        class="inline-block animate-bob text-7xl"
+        aria-hidden="true"
+      >🧚</span>
+      <h1 class="title-pop text-7xl text-white sm:text-8xl">
+        Nixie
+      </h1>
+      <p class="text-2xl text-nixie-ink/70 sm:text-3xl">
+        Обери категорію
+      </p>
+    </header>
+
     <p
       v-if="error"
-      class="text-xl text-white"
+      class="rounded-3xl bg-white/80 px-8 py-4 text-2xl"
     >
       Не вдалося завантажити категорії
     </p>

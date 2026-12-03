@@ -2,14 +2,21 @@
 import type { Task } from '~~/shared/types/content'
 
 const props = defineProps<{ task: Task }>()
-const { state, riddle, status, start, pickPicture, submitMaths } = useNixieGame(toRef(props, 'task'))
+const { state, riddle, status, correct, feedback, total, start, pickPicture, submitMaths }
+  = useNixieGame(toRef(props, 'task'))
 </script>
 
 <template>
-  <section class="task w-full">
-    <h1 class="mb-4 text-2xl">
-      {{ task.name }}
-    </h1>
+  <section class="flex w-full max-w-5xl flex-col items-center gap-6">
+    <header class="flex animate-pop-in flex-col items-center gap-3">
+      <h1 class="title-pop text-4xl text-white sm:text-5xl">
+        {{ task.name }}
+      </h1>
+      <StarProgress
+        :total="total"
+        :filled="correct"
+      />
+    </header>
 
     <CartoonPuzzle
       :url="task.cartoonUrl"
@@ -19,39 +26,63 @@ const { state, riddle, status, start, pickPicture, submitMaths } = useNixieGame(
     />
 
     <Transition
-      leave-active-class="transition-all duration-[2000ms]"
-      leave-to-class="opacity-0 max-h-0"
+      mode="out-in"
+      enter-from-class="opacity-0 scale-90"
+      enter-active-class="transition duration-300 ease-out"
+      leave-active-class="transition duration-150 ease-in"
+      leave-to-class="opacity-0 scale-95"
     >
       <div
         v-if="status === 'playing' && riddle"
-        class="riddles-wrap max-h-[1000px] overflow-hidden"
+        :key="riddle.id"
+        class="mt-2 w-full"
       >
         <ReadingRound
           v-if="riddle.kind === 'reading'"
           :riddle="riddle"
           :options="state?.options ?? []"
+          :feedback="feedback"
           @pick="pickPicture"
         />
         <MathsRound
           v-else
           :riddle="riddle"
+          :feedback="feedback"
           @submit="submitMaths"
         />
       </div>
+
+      <p
+        v-else-if="status === 'won'"
+        key="won"
+        class="mt-4 animate-tada rounded-full bg-white px-8 py-3 text-3xl shadow-xl sm:text-4xl"
+      >
+        🎉 Ура! Дивись мультик!
+      </p>
+
+      <div
+        v-else-if="status === 'lost'"
+        key="lost"
+        class="mt-4 flex flex-col items-center gap-5 rounded-[2rem] bg-white/90 px-10 py-8 shadow-xl"
+      >
+        <span
+          class="animate-bob text-7xl"
+          aria-hidden="true"
+        >🙈</span>
+        <p class="text-4xl">
+          Спробуй ще раз!
+        </p>
+        <button
+          type="button"
+          class="btn-3d rounded-full bg-nixie-green px-10 py-4 text-3xl text-white"
+          style="--tile: var(--color-nixie-green)"
+          @click="start"
+        >
+          🔄 Ще раз
+        </button>
+      </div>
     </Transition>
 
-    <div
-      v-if="status === 'lost'"
-      class="mt-10 flex flex-col items-center gap-6 text-3xl text-white"
-    >
-      <p>Спробуй ще раз!</p>
-      <button
-        type="button"
-        class="rounded-md bg-nixie-green px-10 py-3 text-white shadow-[2px_2px_10px_#777] hover:bg-nixie-green-light"
-        @click="start"
-      >
-        Ще раз
-      </button>
-    </div>
+    <ConfettiBurst v-if="status === 'won'" />
   </section>
 </template>
