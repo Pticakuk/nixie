@@ -19,8 +19,13 @@ const guideMood = computed<GuideMood>(() => {
 })
 const guideMessage = ref(guideLine('hello'))
 let greeted = false
+/** Win-screen line: the lesson's own phrase from the CMS, otherwise a random one; picked once per win */
+const finishMessage = ref('')
 watch([status, feedback, () => riddle.value?.id], ([now, f], [, prevFeedback]) => {
-  if (now === 'won') guideMessage.value = guideLine('won')
+  if (now === 'won') {
+    guideMessage.value = guideLine('won')
+    finishMessage.value ||= props.task.finishMessage || guideLine('finish')
+  }
   else if (now === 'lost') guideMessage.value = guideLine('lost')
   else if (f) guideMessage.value = guideLine(f.kind === 'correct' ? 'correct' : 'wrong')
   // keep the praise / "try again" on screen while the next riddle slides in
@@ -89,7 +94,8 @@ watch(status, async (now) => {
       />
     </header>
 
-    <aside class="flex w-full flex-col items-center gap-4 lg:gap-5">
+    <!-- Above the riddle column, so a flying puzzle piece passes over the word card, not under it -->
+    <aside class="relative z-10 flex w-full flex-col items-center gap-4 lg:gap-5">
       <div
         ref="prize"
         class="w-full transition-[max-width] duration-1000 ease-out"
@@ -158,8 +164,8 @@ watch(status, async (now) => {
       :prev="prev"
       :next="next"
     >
-      <p class="animate-tada rounded-full bg-white px-8 py-3 text-3xl shadow-xl sm:text-4xl">
-        🎉 Ура! Дивись мультик!
+      <p class="max-w-md animate-tada rounded-[2rem] bg-white px-8 py-3 text-center text-2xl text-balance shadow-xl sm:max-w-xl sm:text-3xl">
+        {{ finishMessage }}
       </p>
     </LessonNav>
 

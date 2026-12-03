@@ -35,6 +35,24 @@ const src = computed(() => {
   }
 })
 
+/**
+ * Pieces sit outside the clipped frame so a flying piece is not cut off at the edge;
+ * pieces still in place are clipped to the frame's rounded corners instead.
+ * The SVG scales uniformly (16:9 in 16:9), so the 2rem radius is converted to viewBox units.
+ */
+const overlay = useTemplateRef<SVGSVGElement>('overlay')
+const cornerRadius = ref(9)
+let resizeObserver: ResizeObserver | undefined
+onMounted(() => {
+  if (!overlay.value) return
+  resizeObserver = new ResizeObserver(([entry]) => {
+    const width = entry?.contentRect.width
+    if (width) cornerRadius.value = (32 * VIEW_W) / width
+  })
+  resizeObserver.observe(overlay.value)
+})
+onBeforeUnmount(() => resizeObserver?.disconnect())
+
 function pieceStyle(piece: JigsawPiece) {
   const gone = props.revealed[piece.index] ?? false
   const dx = piece.col < (cols.value - 1) / 2 ? -1 : 1
@@ -42,8 +60,10 @@ function pieceStyle(piece: JigsawPiece) {
   return {
     transformBox: 'fill-box' as const,
     transformOrigin: 'center',
-    transform: gone ? `translate(${dx * 55}px, ${dy * 40}px) rotate(${dx * dy * 40}deg) scale(0.2)` : 'none',
+    transform: gone ? `translate(${dx * 90}px, ${dy * 70}px) rotate(${dx * dy * 50}deg) scale(0.5)` : 'none',
     opacity: gone ? 0 : 1,
+    // flown pieces stay invisible over the riddle column: let clicks through to the answers
+    pointerEvents: gone ? 'none' as const : undefined,
   }
 }
 </script>
@@ -53,26 +73,36 @@ function pieceStyle(piece: JigsawPiece) {
     class="mx-auto w-full transition-[max-width] duration-1000 ease-out"
     :class="open ? 'max-w-3xl' : 'max-w-xl'"
   >
-    <div
-      class="relative aspect-video overflow-hidden rounded-[2rem] bg-nixie-ink shadow-2xl ring-8 ring-white"
-      :class="{ 'animate-glow': open }"
-    >
-      <iframe
-        v-if="url"
-        :src="src"
-        :title="title"
-        class="absolute inset-0 size-full"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowfullscreen
-      />
+    <div class="relative aspect-video">
+      <div
+        class="absolute inset-0 overflow-hidden rounded-[2rem] bg-nixie-ink shadow-2xl ring-8 ring-white"
+        :class="{ 'animate-glow': open }"
+      >
+        <iframe
+          v-if="url"
+          :src="src"
+          :title="title"
+          class="absolute inset-0 size-full"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        />
+      </div>
       <svg
-        class="absolute inset-0 size-full"
+        ref="overlay"
+        class="absolute inset-0 z-10 size-full overflow-visible"
         :class="{ 'pointer-events-none': open }"
         :viewBox="`0 0 ${VIEW_W} ${VIEW_H}`"
         preserveAspectRatio="none"
         aria-hidden="true"
       >
         <defs>
+          <clipPath id="nixie-frame">
+            <rect
+              :width="VIEW_W"
+              :height="VIEW_H"
+              :rx="cornerRadius"
+            />
+          </clipPath>
           <linearGradient
             v-for="(colors, i) in PIECE_COLORS"
             :id="`nixie-piece-${i}`"
@@ -97,6 +127,7 @@ function pieceStyle(piece: JigsawPiece) {
           :key="piece.index"
           class="transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.5,-0.6,0.6,1)]"
           :style="pieceStyle(piece)"
+          :clip-path="revealed[piece.index] ? undefined : 'url(#nixie-frame)'"
         >
           <path
             :d="piece.d"

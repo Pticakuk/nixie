@@ -30,6 +30,7 @@ interface Response {
       slug: string
       cartoonUrl: string | null
       level: number | null
+      finishMessage: string | null
       tackType: { name: string | null, slug: string } | null
       riddlesCollection: { items: (RawRiddle | null)[] }
     } | null)[]
@@ -45,6 +46,7 @@ const QUERY = /* GraphQL */ `
         slug
         cartoonUrl
         level
+        finishMessage
         tackType { name slug }
         riddlesCollection(limit: 100) {
           items {
@@ -127,5 +129,6 @@ export default defineCachedEventHandler(async (event): Promise<Task> => {
     category: item.tackType ? { name: item.tackType.name ?? item.tackType.slug, slug: item.tackType.slug } : null,
     level: item.level ?? 1,
     riddles,
+    finishMessage: item.finishMessage?.trim() ?? '',
   }
 }, { ...contentCache, name: 'task', getKey: event => getRouterParam(event, 'slug') ?? '' })

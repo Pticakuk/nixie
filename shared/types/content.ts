@@ -58,4 +58,6 @@ export interface Task {
   category: { name: string, slug: string } | null
   level: number
   riddles: Riddle[]
+  /** Contentful `finishMessage`: the lesson's own line for the win screen; '' = pick a random one */
+  finishMessage: string
 }

@@ -57,8 +57,9 @@ const NUMBER = 'tile-3d grid h-24 min-w-24 place-items-center rounded-3xl bg-(--
         style="--tile: var(--color-candy-purple)"
       >{{ riddle.secondNumber }}</span>
       <span class="title-pop text-white">=</span>
+      <!-- Fixed width that fits two digits: the slot must not grow when the answer appears, or the whole row jumps -->
       <span
-        class="grid h-24 min-w-28 place-items-center rounded-3xl border-4 px-5 transition-colors duration-300 sm:h-32 sm:min-w-36"
+        class="grid h-24 w-32 place-items-center rounded-3xl border-4 transition-colors duration-300 sm:h-32 sm:w-44"
         :class="slotClass"
         role="status"
         aria-live="polite"
