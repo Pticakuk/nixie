@@ -8,6 +8,7 @@ describe('lesson levels', () => {
     expect(levelInfo('spelling', 1).title).toBe('Рівень 1')
     expect(levelCount('mathematics')).toBe(2)
     expect(levelInfo('reading', 1).pieces).toBe(8)
-    expect(levelInfo('reading', 2).pieces).toBe(2)
+    expect(levelInfo('reading', 2).pieces).toBe(4)
+    expect(levelInfo('mathematics', 1).pieces).toBe(8)
   })
 })

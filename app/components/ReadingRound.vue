@@ -19,6 +19,11 @@ const wordSize = computed(() => {
   return 'text-7xl sm:text-9xl'
 })
 
+/** 5–6 pictures (riddle lessons) sit in an even 3 × 2 grid instead of a ragged 4 + 2 */
+const gridClass = computed(() => (props.options.length === 5 || props.options.length === 6
+  ? 'sm:grid-cols-3 lg:max-w-xl'
+  : 'sm:grid-cols-4 lg:max-w-2xl'))
+
 /** Animation of the card wrapper: pop in, then tada/shake for the picked one */
 function wrapperClass(option: ReadingRiddle) {
   const f = props.feedback
@@ -38,38 +43,45 @@ function ringClass(option: ReadingRiddle) {
 </script>
 
 <template>
-  <div class="flex flex-col items-center gap-8">
-    <div class="animate-pop-in rounded-[2rem] bg-white/95 px-8 py-5 shadow-xl ring-4 ring-white/70 sm:px-12 sm:py-6">
-      <div
-        v-if="riddle.riddleLines.length"
-        class="font-reading text-2xl leading-snug font-bold whitespace-pre-line text-nixie-ink sm:text-3xl"
-      >
-        <p
-          v-for="(line, i) in riddle.riddleLines"
-          :key="i"
+  <div class="flex flex-col items-center gap-8 lg:gap-10">
+    <!-- the word is the focus of the round: a wide white card with a softly breathing glow -->
+    <div class="animate-pop-in">
+      <div class="animate-halo rounded-[2.5rem] bg-white px-10 py-6 sm:px-14 sm:py-8 lg:min-w-lg">
+        <div
+          v-if="riddle.riddleLines.length"
+          class="font-reading text-2xl leading-snug font-bold whitespace-pre-line text-nixie-ink sm:text-3xl"
         >
-          {{ line }}
+          <p
+            v-for="(line, i) in riddle.riddleLines"
+            :key="i"
+          >
+            {{ line }}
+          </p>
+        </div>
+        <p
+          v-else
+          class="font-reading leading-none font-black tracking-wide"
+          :class="wordSize"
+        >
+          <template
+            v-for="(syllable, i) in syllables"
+            :key="i"
+          >
+            <span
+              v-if="i"
+              class="text-nixie-ink/25"
+            >-</span>
+            <span :class="i % 2 ? 'text-syllable-b' : 'text-syllable-a'">{{ syllable }}</span>
+          </template>
         </p>
       </div>
-      <p
-        v-else
-        class="font-reading leading-none font-black tracking-wide"
-        :class="wordSize"
-      >
-        <template
-          v-for="(syllable, i) in syllables"
-          :key="i"
-        >
-          <span
-            v-if="i"
-            class="text-nixie-ink/25"
-          >-</span>
-          <span :class="i % 2 ? 'text-syllable-b' : 'text-syllable-a'">{{ syllable }}</span>
-        </template>
-      </p>
     </div>
 
-    <div class="grid w-full max-w-4xl grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
+    <!-- answers a step smaller than the word on desktop, so the word stays the main thing -->
+    <div
+      class="grid w-full max-w-4xl grid-cols-2 gap-4 sm:gap-6 lg:gap-5"
+      :class="gridClass"
+    >
       <div
         v-for="(option, i) in options"
         :key="option.id"

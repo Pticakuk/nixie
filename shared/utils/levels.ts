@@ -1,8 +1,8 @@
 /**
  * How lesson levels look in the UI. The level itself is the `level` field of a Contentful `task`
  * (1 = easiest); levels grow in order, so lists show the easy ones first.
- *  - reading: 1 — words by syllables ("со-ба-ка"), 8 puzzle pieces; 2 — rhyme riddles, 2 pieces;
- *  - maths:   1 — plus / minus one, 2 — adding and subtracting other numbers; 4 pieces each.
+ *  - reading: 1 — words by syllables ("со-ба-ка"), 8 puzzle pieces; 2 — rhyme riddles, 4 pieces;
+ *  - maths:   1 — plus / minus one, 2 — adding and subtracting other numbers; 8 pieces each.
  */
 export interface Level {
   level: number
@@ -16,11 +16,11 @@ export interface Level {
 const LEVELS: Record<string, Level[]> = {
   reading: [
     { level: 1, title: 'Склади', hint: 'Читаємо слова по складах', emoji: '🔤', pieces: 8 },
-    { level: 2, title: 'Фрази', hint: 'Відгадуємо загадки', emoji: '📜', pieces: 2 },
+    { level: 2, title: 'Фрази', hint: 'Відгадуємо загадки', emoji: '📜', pieces: 4 },
   ],
   mathematics: [
-    { level: 1, title: 'Плюс-мінус один', hint: 'Додаємо й віднімаємо одиничку', emoji: '☝️', pieces: 4 },
-    { level: 2, title: 'Додаємо й віднімаємо', hint: 'Приклади з різними числами', emoji: '🧮', pieces: 4 },
+    { level: 1, title: 'Плюс-мінус один', hint: 'Додаємо й віднімаємо одиничку', emoji: '☝️', pieces: 8 },
+    { level: 2, title: 'Додаємо й віднімаємо', hint: 'Приклади з різними числами', emoji: '🧮', pieces: 8 },
   ],
 }
 

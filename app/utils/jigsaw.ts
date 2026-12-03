@@ -4,7 +4,7 @@
  * so together they cover the frame without gaps.
  */
 
-/** [light, base] gradient stops per puzzle piece; the progress trail reuses them */
+/** [light, base] gradient stops per puzzle piece */
 export const PIECE_COLORS = [
   ['#ffc2d6', '#ff8fb1'],
   ['#ffe08f', '#ffc94d'],

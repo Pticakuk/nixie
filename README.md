@@ -48,3 +48,8 @@ server/
   api/tasks/[slug].get.ts               GET /api/tasks/:slug
 shared/types/content.ts    типи для сервера й застосунку
 ```
+
+## Ліцензії картинок
+
+Картинки-відгадки (ассети Contentful з описом «Microsoft Fluent Emoji 3D (MIT)») — [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji), ліцензія MIT, © Microsoft Corporation.
+Ассети з описом «Nixie own illustration» — власні SVG-ілюстрації проєкту (слова, яких немає у Fluent Emoji).

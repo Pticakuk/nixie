@@ -1,9 +1,40 @@
 <script setup lang="ts">
-import type { Task } from '~~/shared/types/content'
+import type { Task, TaskSummary } from '~~/shared/types/content'
+import type { GuideMood } from '~/components/ZnaykaGuide.vue'
 
-const props = defineProps<{ task: Task }>()
-const { state, riddle, status, correct, feedback, total, start, pickPicture, pickNumber }
+const props = defineProps<{
+  task: Task
+  /** Neighbour lessons of the same category, offered after the cartoon */
+  prev?: TaskSummary
+  next?: TaskSummary
+}>()
+const { state, riddle, status, feedback, start, pickPicture, pickNumber }
   = useNixieGame(toRef(props, 'task'))
+
+/** Знайка reacts to every answer and to the end of the game; between answers it gives a hint */
+const guideMood = computed<GuideMood>(() => {
+  if (status.value === 'won' || feedback.value?.kind === 'correct') return 'happy'
+  if (status.value === 'lost' || feedback.value?.kind === 'wrong') return 'sad'
+  return 'idle'
+})
+const guideMessage = ref(guideLine('hello'))
+let greeted = false
+watch([status, feedback, () => riddle.value?.id], ([now, f], [, prevFeedback]) => {
+  if (now === 'won') guideMessage.value = guideLine('won')
+  else if (now === 'lost') guideMessage.value = guideLine('lost')
+  else if (f) guideMessage.value = guideLine(f.kind === 'correct' ? 'correct' : 'wrong')
+  // keep the praise / "try again" on screen while the next riddle slides in
+  else if (!prevFeedback && riddle.value) {
+    const hint = guideLine(hintFor(riddle.value))
+    guideMessage.value = greeted ? hint : `${guideLine('hello')} ${hint}`
+    greeted = true
+  }
+})
+
+function hintFor(r: NonNullable<typeof riddle.value>): GuideLine {
+  if (r.kind !== 'reading') return 'mathsHint'
+  return props.task.level > 1 ? 'riddleHint' : 'readingHint'
+}
 
 /**
  * The cartoon is the prize: while playing it sits in the left column under the progress; on a win the layout
@@ -36,33 +67,29 @@ watch(status, async (now) => {
 
 <template>
   <!--
-    Desktop (lg+): a narrow left column with the lesson info, the progress trail and under it the
-    cartoon puzzle (the motivator); the riddle and its answers take the rest, so everything fits one
-    screen. After a win it is one column with the cartoon in the middle.
+    Desktop (lg+): the title and level on top; below, the cartoon puzzle (the motivator) with Знайка
+    on the left and the riddle and its answers on the right, so everything fits one screen. After a win it is one column with the cartoon in the middle.
     Narrower screens keep the single column.
   -->
   <section
     class="flex w-full flex-col items-center gap-6"
     :class="prizeLayout
       ? 'max-w-5xl'
-      : 'max-w-5xl lg:grid lg:max-w-6xl lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-center lg:gap-12'"
+      : 'max-w-5xl lg:grid lg:max-w-6xl lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:gap-y-8'"
   >
-    <aside class="flex w-full flex-col items-center gap-4 lg:gap-5">
-      <header class="flex animate-pop-in flex-col items-center gap-3">
-        <h1 class="title-pop text-center text-4xl text-white sm:text-5xl">
-          {{ task.name }}
-        </h1>
-        <LevelBadge
-          v-if="task.category"
-          :category="task.category.slug"
-          :level="task.level"
-        />
-        <TrailProgress
-          :total="total"
-          :filled="correct"
-        />
-      </header>
+    <!-- title and level in one row at the very top of the page (level with the back button), so the work area below stays uncluttered -->
+    <header class="flex animate-pop-in flex-col items-center gap-3 lg:absolute lg:inset-x-0 lg:top-5 lg:flex-row lg:justify-center lg:gap-5">
+      <h1 class="title-pop text-center text-4xl text-white sm:text-5xl">
+        {{ task.name }}
+      </h1>
+      <LevelBadge
+        v-if="task.category"
+        :category="task.category.slug"
+        :level="task.level"
+      />
+    </header>
 
+    <aside class="flex w-full flex-col items-center gap-4 lg:gap-5">
       <div
         ref="prize"
         class="w-full transition-[max-width] duration-1000 ease-out"
@@ -75,46 +102,66 @@ watch(status, async (now) => {
           :open="status === 'won'"
         />
       </div>
+
+      <!-- desktop only for now; the mobile layout comes later -->
+      <ZnaykaGuide
+        v-if="!prizeLayout"
+        class="mt-2 hidden self-start lg:flex"
+        :mood="guideMood"
+        :message="guideMessage"
+      />
     </aside>
 
-    <!-- When the game ends the last riddle disappears at once (no leave animation), so the layout
-         does not shift under the prize animation; won / lost cards have their own entrance. -->
-    <Transition
-      mode="out-in"
-      :css="status === 'playing'"
-      enter-from-class="opacity-0 scale-90"
-      enter-active-class="transition duration-300 ease-out"
-      leave-active-class="transition duration-150 ease-in"
-      leave-to-class="opacity-0 scale-95"
+    <!--
+      The old riddle fades out and the new one fades in inside the same grid cell at the same time,
+      so the column never goes empty: with out-in it collapsed for a moment and the vertically centred
+      page jumped. When the game ends the last riddle disappears at once (the wrapper goes), so the
+      layout does not shift under the prize animation; won / lost cards have their own entrance.
+    -->
+    <div
+      v-if="status === 'playing'"
+      class="mt-2 grid w-full lg:col-start-2 lg:mt-0"
     >
-      <div
-        v-if="status === 'playing' && riddle"
-        :key="riddle.id"
-        class="mt-2 w-full lg:col-start-2 lg:mt-0"
+      <Transition
+        enter-from-class="opacity-0 scale-90"
+        enter-active-class="transition duration-300 ease-out"
+        leave-active-class="transition duration-150 ease-in"
+        leave-to-class="opacity-0 scale-95"
       >
-        <ReadingRound
-          v-if="riddle.kind === 'reading'"
-          :riddle="riddle"
-          :options="state?.options ?? []"
-          :feedback="feedback"
-          @pick="pickPicture"
-        />
-        <MathsRound
-          v-else
-          :riddle="riddle"
-          :choices="state?.choices ?? []"
-          :feedback="feedback"
-          @pick="pickNumber"
-        />
-      </div>
-    </Transition>
+        <div
+          v-if="riddle"
+          :key="riddle.id"
+          class="w-full [grid-area:1/1]"
+        >
+          <ReadingRound
+            v-if="riddle.kind === 'reading'"
+            :riddle="riddle"
+            :options="state?.options ?? []"
+            :feedback="feedback"
+            @pick="pickPicture"
+          />
+          <MathsRound
+            v-else
+            :riddle="riddle"
+            :choices="state?.choices ?? []"
+            :feedback="feedback"
+            @pick="pickNumber"
+          />
+        </div>
+      </Transition>
+    </div>
 
-    <p
+    <LessonNav
       v-if="status === 'won'"
-      class="mt-4 animate-tada justify-self-center rounded-full bg-white px-8 py-3 text-3xl shadow-xl sm:text-4xl"
+      class="mt-4 justify-self-center"
+      :category="task.category?.slug ?? ''"
+      :prev="prev"
+      :next="next"
     >
-      🎉 Ура! Дивись мультик!
-    </p>
+      <p class="animate-tada rounded-full bg-white px-8 py-3 text-3xl shadow-xl sm:text-4xl">
+        🎉 Ура! Дивись мультик!
+      </p>
+    </LessonNav>
 
     <div
       v-else-if="status === 'lost'"

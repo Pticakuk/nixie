@@ -48,8 +48,9 @@ export function byNameNatural(a: { name: string }, b: { name: string }): number 
 /**
  * Short cache in production so the CMS is not hit on every page view; 1 s in dev for near-instant edits.
  * Not 0: Nitro treats maxAge 0 as "never expires".
+ * No swr in dev: it would serve the stale copy first, so a CMS edit showed only on the second load.
  */
 export const contentCache = {
   maxAge: import.meta.dev ? 1 : 60,
-  swr: true,
+  swr: !import.meta.dev,
 }
