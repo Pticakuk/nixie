@@ -25,6 +25,14 @@ function play() {
 
 const solved = computed(() => props.feedback?.kind === 'correct')
 
+/** The translation shares the card with the word: long ones («маленький ведмідь») get smaller so the card stays on screen */
+const translationSize = computed(() => {
+  const letters = props.riddle.translation?.replace(/\s/g, '').length ?? 0
+  if (letters > 12) return 'text-3xl sm:text-4xl'
+  if (letters > 7) return 'text-4xl sm:text-5xl'
+  return 'text-6xl sm:text-7xl'
+})
+
 onMounted(play)
 onBeforeUnmount(stopSpeaking)
 watch(solved, now => now && void sayWord(props.riddle.word, { audioUrl: props.riddle.audioUrl }))
@@ -55,8 +63,8 @@ watch(() => props.calm, (now) => {
         </div>
         <p
           v-if="riddle.translation"
-          class="col-start-1 row-start-1 font-reading text-6xl font-bold whitespace-nowrap text-nixie-ink sm:text-7xl"
-          :class="solved ? 'animate-pop-in' : 'invisible'"
+          class="col-start-1 row-start-1 font-reading font-bold whitespace-nowrap text-nixie-ink"
+          :class="[translationSize, solved ? 'animate-pop-in' : 'invisible']"
         >
           {{ riddle.translation }}
         </p>
