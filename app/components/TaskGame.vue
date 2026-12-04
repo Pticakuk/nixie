@@ -8,30 +8,34 @@ const props = defineProps<{
   prev?: TaskSummary
   next?: TaskSummary
 }>()
-const { state, riddle, status, feedback, start, pickPicture, pickNumber }
+const { state, riddle, status, feedback, calm, pickPicture, pickNumber }
   = useNixieGame(toRef(props, 'task'))
 
 /** Знайка reacts to every answer and to the end of the game; between answers it gives a hint */
 const guideMood = computed<GuideMood>(() => {
   if (status.value === 'won' || feedback.value?.kind === 'correct') return 'happy'
-  if (status.value === 'lost' || feedback.value?.kind === 'wrong') return 'sad'
+  if (feedback.value?.kind === 'wrong') return 'sad'
   return 'idle'
 })
 const guideMessage = ref(guideLine('hello'))
 let greeted = false
 /** Win-screen line: the lesson's own phrase from the CMS, otherwise a random one; picked once per win */
 const finishMessage = ref('')
-watch([status, feedback, () => riddle.value?.id], ([now, f], [, prevFeedback]) => {
+watch([status, feedback, () => riddle.value?.id, calm], ([now, f, , calming], [, prevFeedback, , wasCalm]) => {
+  const maths = riddle.value?.kind === 'maths'
   if (now === 'won') {
     guideMessage.value = guideLine('won')
     finishMessage.value ||= props.task.finishMessage || guideLine('finish')
   }
-  else if (now === 'lost') guideMessage.value = guideLine('lost')
-  else if (f) guideMessage.value = guideLine(f.kind === 'correct' ? 'correct' : 'wrong')
+  else if (f?.kind === 'correct') guideMessage.value = guideLine('correct')
+  else if (f) guideMessage.value = guideLine(maths ? 'wrongMaths' : 'wrong')
+  else if (calming && !wasCalm) guideMessage.value = guideLine(maths ? 'rushMaths' : 'rush')
+  // the pause is over: back to the usual hint for this riddle
+  else if (!calming && wasCalm && riddle.value) guideMessage.value = guideLine(hintFor(riddle.value))
   // keep the praise / "try again" on screen while the next riddle slides in
   else if (!prevFeedback && riddle.value) {
-    const hint = guideLine(hintFor(riddle.value))
-    guideMessage.value = greeted ? hint : `${guideLine('hello')} ${hint}`
+    const line = guideLine(hintFor(riddle.value))
+    guideMessage.value = greeted ? line : `${guideLine('hello')} ${line}`
     greeted = true
   }
 })
@@ -122,7 +126,7 @@ watch(status, async (now) => {
       The old riddle fades out and the new one fades in inside the same grid cell at the same time,
       so the column never goes empty: with out-in it collapsed for a moment and the vertically centred
       page jumped. When the game ends the last riddle disappears at once (the wrapper goes), so the
-      layout does not shift under the prize animation; won / lost cards have their own entrance.
+      layout does not shift under the prize animation; the win card has its own entrance.
     -->
     <div
       v-if="status === 'playing'"
@@ -144,6 +148,7 @@ watch(status, async (now) => {
             :riddle="riddle"
             :options="state?.options ?? []"
             :feedback="feedback"
+            :calm="calm"
             @pick="pickPicture"
           />
           <MathsRound
@@ -151,6 +156,7 @@ watch(status, async (now) => {
             :riddle="riddle"
             :choices="state?.choices ?? []"
             :feedback="feedback"
+            :calm="calm"
             @pick="pickNumber"
           />
         </div>
@@ -168,27 +174,6 @@ watch(status, async (now) => {
         {{ finishMessage }}
       </p>
     </LessonNav>
-
-    <div
-      v-else-if="status === 'lost'"
-      class="mt-4 flex animate-pop-in flex-col items-center gap-5 justify-self-center lg:col-start-2 rounded-[2rem] bg-white/90 px-10 py-8 shadow-xl"
-    >
-      <span
-        class="animate-bob text-7xl"
-        aria-hidden="true"
-      >🙈</span>
-      <p class="text-4xl">
-        Спробуй ще раз!
-      </p>
-      <button
-        type="button"
-        class="btn-3d rounded-full bg-nixie-green px-10 py-4 text-3xl text-white"
-        style="--tile: var(--color-nixie-green)"
-        @click="start"
-      >
-        🔄 Ще раз
-      </button>
-    </div>
 
     <ConfettiBurst v-if="status === 'won'" />
   </section>

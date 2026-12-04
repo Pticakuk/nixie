@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { MathsRiddle, ReadingRiddle, Riddle } from '../shared/types/content'
+import type { MathsRiddle, ReadingRiddle } from '../shared/types/content'
 import {
   MATHS_CHOICES,
   MAX_READING_OPTIONS,
@@ -61,27 +61,36 @@ describe('game flow', () => {
     expect(s.revealed.every(Boolean)).toBe(true)
   })
 
-  it('wrong answer moves to the next riddle without revealing', () => {
+  it('a wrong answer moves on without a piece and queues the riddle again', () => {
     let s = createGame(words, seeded())
-    const first = currentRiddle(s)
+    const first = currentRiddle(s)!
     s = answer(s, false)
-    expect(currentRiddle(s)?.id).not.toBe(first?.id)
+    expect(currentRiddle(s)).not.toBe(first)
     expect(s.revealed.some(Boolean)).toBe(false)
-    expect(s.attemptsLeft).toBe(words.length - 1)
+    expect(s.queue.at(-1)).toBe(first)
+    expect(s.queue).toHaveLength(words.length + 1)
   })
 
-  it('runs out of attempts → lost (old app crashed here)', () => {
-    const few: Riddle[] = words.slice(0, 5)
-    let s = createGame(few, seeded())
-    s = answer(s, true)
-    for (let i = 0; i < 4; i++) s = answer(s, false)
-    expect(s.status).toBe('lost')
-    expect(currentRiddle(s)).toBeUndefined()
+  it('cannot be lost: wrong answers come round until the puzzle is solved', () => {
+    let s = createGame(words.slice(0, 5), seeded())
+    for (let i = 0; i < 20; i++) s = answer(s, false) // far more mistakes than riddles
+    expect(s.status).toBe('playing')
+    expect(currentRiddle(s)).toBeDefined()
+    for (let i = 0; i < PUZZLE_PIECES; i++) s = answer(s, true)
+    expect(s.status).toBe('won')
+  })
+
+  it('fewer riddles than pieces (content mistake) still ends in a win', () => {
+    let s = createGame(words.slice(0, 2), seeded(), 4)
+    s = answer(answer(s, true), true)
+    expect(s.status).toBe('won')
+    expect(s.revealed.every(Boolean)).toBe(true)
   })
 
   it('ignores answers after the game is over', () => {
-    let s = createGame(words.slice(0, 1), seeded())
-    s = answer(s, false)
+    let s = createGame(words.slice(0, 1), seeded(), 1)
+    s = answer(s, true)
+    expect(s.status).toBe('won')
     expect(answer(s, true)).toBe(s)
   })
 })

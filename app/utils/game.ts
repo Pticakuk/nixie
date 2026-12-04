@@ -3,9 +3,11 @@
  *  - riddles come in random order, one at a time;
  *  - reading: the word / rhyme + up to 8 pictures (the answer + 7 others from the task);
  *  - maths: the child picks the result among MATHS_CHOICES numbers (one tap, no keyboard);
- *  - every correct answer removes one random piece of the puzzle over the cartoon;
+ *  - one attempt per riddle shown; every correct answer removes one random piece of the puzzle over the cartoon;
  *    as many correct answers as there are pieces (per level, PUZZLE_PIECES by default) open it;
- *  - one attempt per riddle shown; out of attempts before the puzzle is solved → lost.
+ *  - a lesson cannot be lost (little kids learn fear of mistakes, not care, from "game over"):
+ *    a wrongly answered riddle goes to the end of the queue and comes round again until the puzzle is solved.
+ *    No retries on the spot and no dimmed options: they would turn reading into tapping by elimination.
  */
 import type { MathsRiddle, ReadingRiddle, Riddle } from '~~/shared/types/content'
 
@@ -14,10 +16,10 @@ export const MAX_READING_OPTIONS = 8
 export const MATHS_CHOICES = 4
 
 export type Rng = () => number
-export type GameStatus = 'playing' | 'won' | 'lost'
+export type GameStatus = 'playing' | 'won'
 
 export interface GameState {
-  /** Riddles in the order they are shown */
+  /** Riddles in the order they are shown; a wrongly answered riddle is appended again */
   queue: Riddle[]
   /** Index of the current riddle in `queue` */
   index: number
@@ -25,8 +27,8 @@ export interface GameState {
   options: ReadingRiddle[]
   /** Numbers offered for the current maths riddle (includes the right one), ascending */
   choices: number[]
+  /** Correct answers (= pieces removed) */
   correct: number
-  attemptsLeft: number
   /** Puzzle pieces already removed */
   revealed: boolean[]
   status: GameStatus
@@ -61,7 +63,8 @@ export function readingOptions(active: ReadingRiddle, all: readonly Riddle[], rn
 
 function withRound(state: GameState, index: number, rng: Rng): GameState {
   const riddle = state.queue[index]
-  if (!riddle) return { ...state, index, options: [], choices: [], status: 'lost' }
+  // only if the lesson has fewer riddles than pieces (content mistake): never leave the child stuck
+  if (!riddle) return { ...state, index, options: [], choices: [], revealed: state.revealed.map(() => true), status: 'won' }
   return {
     ...state,
     index,
@@ -78,7 +81,6 @@ export function createGame(riddles: readonly Riddle[], rng: Rng = Math.random, p
     options: [],
     choices: [],
     correct: 0,
-    attemptsLeft: queue.length,
     revealed: Array.from({ length: pieces }, () => false),
     status: 'playing',
   }
@@ -92,16 +94,14 @@ function revealRandomPiece(revealed: boolean[], rng: Rng): boolean[] {
   return revealed.map((open, i) => open || i === pick)
 }
 
-/** Register an answer for the current riddle and move on. */
+/** Register an answer for the current riddle and move on; a wrong one comes round again later. */
 export function answer(state: GameState, isCorrect: boolean, rng: Rng = Math.random): GameState {
-  if (state.status !== 'playing') return state
+  const riddle = currentRiddle(state)
+  if (!riddle) return state
+  if (!isCorrect) return withRound({ ...state, queue: [...state.queue, riddle] }, state.index + 1, rng)
 
-  let next: GameState = { ...state, attemptsLeft: state.attemptsLeft - 1 }
-  if (isCorrect) {
-    next = { ...next, correct: next.correct + 1, revealed: revealRandomPiece(next.revealed, rng) }
-    if (next.correct >= next.revealed.length) return { ...next, options: [], choices: [], status: 'won' }
-  }
-  if (next.attemptsLeft <= 0) return { ...next, options: [], choices: [], status: 'lost' }
+  const next = { ...state, correct: state.correct + 1, revealed: revealRandomPiece(state.revealed, rng) }
+  if (next.correct >= next.revealed.length) return { ...next, options: [], choices: [], status: 'won' }
   return withRound(next, next.index + 1, rng)
 }
 

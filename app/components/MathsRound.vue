@@ -10,34 +10,33 @@ const props = defineProps<{
   /** Numbers to pick from (includes the right one) */
   choices: number[]
   feedback: Feedback | null
+  /** «Let's count first» pause after rushed mistakes: the example glows, answers wait */
+  calm?: boolean
 }>()
 defineEmits<{ pick: [value: number] }>()
 
 const sign = computed(() => SIGNS[props.riddle.sign] ?? props.riddle.sign)
-const result = computed(() => mathsResult(props.riddle))
 
 /** The slot shows the picked number while the answer is being checked */
 const picked = computed(() => props.feedback?.optionId)
 
 const slotClass = computed(() => {
-  if (props.feedback?.kind === 'correct') return 'animate-tada border-solid border-candy-green bg-candy-green text-white'
   if (props.feedback?.kind === 'wrong') return 'animate-shake border-solid border-red-400 bg-red-400 text-white'
+  if (props.feedback) return 'animate-tada border-solid border-candy-green bg-candy-green text-white'
   return 'border-dashed border-white bg-white/60 text-nixie-ink'
 })
 
-/** Same feedback as the reading pictures: tada for the right number, shake for a wrong pick */
+/** Same feedback as the reading pictures: tada for the right number, a shake for a wrong one; the right one stays hidden */
 function wrapperClass(value: number) {
   const f = props.feedback
   if (!f) return 'animate-pop-in'
   if (f.optionId === String(value)) return f.kind === 'correct' ? 'animate-tada' : 'animate-shake'
-  if (f.kind === 'wrong' && value === result.value) return 'animate-tada'
-  return 'opacity-50 transition-opacity duration-300'
+  return f.kind === 'correct' ? 'opacity-50 transition-opacity duration-300' : ''
 }
 
 function ringClass(value: number) {
   const f = props.feedback
-  if (f && value === result.value) return 'ring-candy-green'
-  if (f?.optionId === String(value)) return 'ring-red-400'
+  if (f?.optionId === String(value)) return f.kind === 'correct' ? 'ring-candy-green' : 'ring-red-400'
   return 'ring-white'
 }
 
@@ -46,7 +45,10 @@ const NUMBER = 'tile-3d grid h-24 min-w-24 place-items-center rounded-3xl bg-(--
 
 <template>
   <div class="flex flex-col items-center gap-10">
-    <div class="flex animate-pop-in flex-wrap items-center justify-center gap-3 font-reading text-6xl font-black sm:gap-5 sm:text-8xl">
+    <div
+      class="flex flex-wrap items-center justify-center gap-3 font-reading text-6xl font-black sm:gap-5 sm:text-8xl"
+      :class="calm ? 'animate-calm' : 'animate-pop-in'"
+    >
       <span
         :class="NUMBER"
         style="--tile: var(--color-candy-blue)"
@@ -89,7 +91,7 @@ const NUMBER = 'tile-3d grid h-24 min-w-24 place-items-center rounded-3xl bg-(--
           class="btn-3d grid size-24 place-items-center rounded-full bg-(--tile) font-reading text-5xl font-black text-white ring-4 text-shadow-md transition-[box-shadow,transform] sm:size-32 sm:text-7xl"
           :class="ringClass(value)"
           :style="{ '--tile': candyColor(i + 2) }"
-          :disabled="!!feedback"
+          :disabled="!!feedback || calm"
           :aria-label="`Відповідь ${value}`"
           @click="$emit('pick', value)"
         >

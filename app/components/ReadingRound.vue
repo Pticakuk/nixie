@@ -6,6 +6,8 @@ const props = defineProps<{
   riddle: ReadingRiddle
   options: ReadingRiddle[]
   feedback: Feedback | null
+  /** «Let's read first» pause after rushed mistakes: the text glows, answers wait */
+  calm?: boolean
 }>()
 defineEmits<{ pick: [option: ReadingRiddle] }>()
 
@@ -24,20 +26,21 @@ const gridClass = computed(() => (props.options.length === 5 || props.options.le
   ? 'sm:grid-cols-3 lg:max-w-xl'
   : 'sm:grid-cols-4 lg:max-w-2xl'))
 
-/** Animation of the card wrapper: pop in, then tada/shake for the picked one */
+/**
+ * Animation of the card wrapper: pop in; tada for the right pick, a shake for a wrong one.
+ * A wrong pick does not reveal the right picture: the riddle comes round again and the child should read it then.
+ */
 function wrapperClass(option: ReadingRiddle) {
   const f = props.feedback
   if (!f) return 'animate-pop-in'
   if (f.optionId === option.id) return f.kind === 'correct' ? 'animate-tada' : 'animate-shake'
-  if (f.kind === 'wrong' && option.id === props.riddle.id) return 'animate-tada'
-  return 'opacity-50 transition-opacity duration-300'
+  return f.kind === 'correct' ? 'opacity-50 transition-opacity duration-300' : ''
 }
 
-/** Coloured ring: green for the right picture, red for a wrong pick */
+/** Coloured ring: green for a right pick, red for a wrong one — clear, no guessing what happened */
 function ringClass(option: ReadingRiddle) {
   const f = props.feedback
-  if (f && option.id === props.riddle.id) return 'ring-candy-green'
-  if (f?.optionId === option.id) return 'ring-red-400'
+  if (f?.optionId === option.id) return f.kind === 'correct' ? 'ring-candy-green' : 'ring-red-400'
   return 'ring-white'
 }
 </script>
@@ -45,7 +48,7 @@ function ringClass(option: ReadingRiddle) {
 <template>
   <div class="flex flex-col items-center gap-8 lg:gap-10">
     <!-- the word is the focus of the round: a wide white card with a softly breathing glow -->
-    <div class="animate-pop-in">
+    <div :class="calm ? 'animate-calm' : 'animate-pop-in'">
       <div class="animate-halo rounded-[2.5rem] bg-white px-10 py-6 sm:px-14 sm:py-8 lg:min-w-lg">
         <div
           v-if="riddle.riddleLines.length"
@@ -93,7 +96,7 @@ function ringClass(option: ReadingRiddle) {
           class="btn-3d block aspect-square w-full overflow-hidden rounded-3xl bg-white p-2 ring-4 transition-[box-shadow,transform]"
           :class="ringClass(option)"
           style="--tile: #ffffff"
-          :disabled="!!feedback"
+          :disabled="!!feedback || calm"
           :aria-label="option.answer?.title || 'Картинка'"
           @click="$emit('pick', option)"
         >

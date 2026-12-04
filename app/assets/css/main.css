@@ -24,6 +24,10 @@
 
   --animate-pop-in: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   --animate-shake: shake 0.5s ease-in-out;
+  /* a soft «not this one»: a small tilt instead of a shake that reads as «no!» */
+  --animate-wiggle: wiggle 0.6s ease-in-out;
+  /* «let's read first»: the riddle text breathes with a warm glow while answers wait */
+  --animate-calm: calm 1.5s ease-in-out infinite;
   --animate-tada: tada 0.7s ease-in-out;
   --animate-float: float 14s ease-in-out infinite;
   --animate-bob: bob 3s ease-in-out infinite;
@@ -40,6 +44,15 @@
     100% { opacity: 1; transform: scale(1); }
   }
 
+  @keyframes calm {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgb(255 201 77 / 0)); }
+    50% { transform: scale(1.04); filter: drop-shadow(0 0 22px rgb(255 201 77 / 0.9)); }
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-4deg); }
+    75% { transform: rotate(4deg); }
+  }
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
     20%, 60% { transform: translateX(-10px) rotate(-3deg); }

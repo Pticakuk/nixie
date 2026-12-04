@@ -14,7 +14,7 @@ watch(() => [props.mood, props.message], () => beat.value++)
 
 const bodyClass = computed(() => {
   if (props.mood === 'happy') return 'animate-hop'
-  if (props.mood === 'sad') return 'animate-shake'
+  if (props.mood === 'sad') return 'animate-wiggle'
   return 'animate-bob'
 })
 </script>

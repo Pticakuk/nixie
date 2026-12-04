@@ -8,8 +8,8 @@ export interface Feedback {
 }
 
 const CORRECT_DELAY_MS = 800
-/** A bit longer: the right picture is highlighted so the child sees the answer */
-const WRONG_DELAY_MS = 1100
+/** The red frame is seen, then the riddle goes to the back of the queue (the right answer is not shown) */
+const WRONG_DELAY_MS = 900
 
 /**
  * Vue wrapper around the pure rules in utils/game.ts.
@@ -19,6 +19,14 @@ export function useNixieGame(task: Ref<Task | null | undefined>) {
   const state = shallowRef<GameState | null>(null)
   const feedback = shallowRef<Feedback | null>(null)
   let timer: ReturnType<typeof setTimeout> | undefined
+
+  /** «Let's read first»: answers are locked for a moment after a few rushed mistakes in a row (utils/rush.ts) */
+  const calm = ref(false)
+  let calmTimer: ReturnType<typeof setTimeout> | undefined
+  let rushCount = 0
+  /** When the current riddle became answerable */
+  let shownAt = 0
+  const markShown = () => (shownAt = performance.now())
 
   const riddle = computed(() => (state.value ? currentRiddle(state.value) : undefined))
   const status = computed<GameStatus>(() => state.value?.status ?? 'playing')
@@ -31,22 +39,43 @@ export function useNixieGame(task: Ref<Task | null | undefined>) {
   function stopTimer() {
     clearTimeout(timer)
     timer = undefined
+    clearTimeout(calmTimer)
+    calmTimer = undefined
   }
 
   function start() {
     stopTimer()
     feedback.value = null
+    calm.value = false
+    rushCount = 0
     state.value = task.value?.riddles.length ? createGame(task.value.riddles, Math.random, total.value) : null
+    markShown()
+  }
+
+  /** Lock answers while the new riddle's text glows; reading time starts again after it */
+  function calmDown() {
+    rushCount = 0
+    calm.value = true
+    calmTimer = setTimeout(() => {
+      calmTimer = undefined
+      calm.value = false
+      markShown()
+    }, CALM_PAUSE_MS)
   }
 
   /** Show the result first, then apply it (piece flies away / next riddle). Input is locked meanwhile. */
-  function respond(isCorrect: boolean, optionId?: string) {
-    if (!state.value || feedback.value) return
+  function respond(isCorrect: boolean, optionId: string) {
+    if (!state.value || feedback.value || calm.value || !riddle.value) return
+    const rushed = performance.now() - shownAt < minReadMs(riddle.value)
+    rushCount = nextRushCount(rushCount, { rushed, correct: isCorrect })
     feedback.value = { kind: isCorrect ? 'correct' : 'wrong', optionId }
     timer = setTimeout(() => {
       timer = undefined
       feedback.value = null
-      if (state.value) state.value = answer(state.value, isCorrect)
+      if (!state.value) return
+      state.value = answer(state.value, isCorrect)
+      markShown()
+      if (rushCount >= RUSH_LIMIT && state.value.status === 'playing') calmDown()
     }, isCorrect ? CORRECT_DELAY_MS : WRONG_DELAY_MS)
   }
 
@@ -64,5 +93,5 @@ export function useNixieGame(task: Ref<Task | null | undefined>) {
   onBeforeUnmount(stopTimer)
   watch(() => task.value?.id, (id, prev) => id !== prev && start())
 
-  return { state, riddle, status, correct, feedback, total, start, pickPicture, pickNumber }
+  return { state, riddle, status, correct, feedback, calm, total, start, pickPicture, pickNumber }
 }
