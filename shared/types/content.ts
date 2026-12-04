@@ -47,7 +47,23 @@ export interface MathsRiddle {
   secondNumber: number
 }
 
-export type Riddle = ReadingRiddle | MathsRiddle
+/** Contentful `listeningRiddle`: an English word is spoken (and shown by syllables), answered with a picture */
+export interface ListeningRiddle {
+  kind: 'listening'
+  id: string
+  /** English word or phrase, syllables split with hyphens: "ap-ple", "ted-dy bear" */
+  word: string
+  /** Ukrainian translation, shown after the right answer */
+  translation: string
+  /** Recorded pronunciation; null → the browser's speech synthesis */
+  audioUrl: string | null
+  answer: Picture | null
+}
+
+/** Riddles answered by picking a picture */
+export type PictureRiddle = ReadingRiddle | ListeningRiddle
+
+export type Riddle = ReadingRiddle | MathsRiddle | ListeningRiddle
 
 /** Contentful `task`: a lesson — riddles plus a cartoon hidden behind the puzzle */
 export interface Task {

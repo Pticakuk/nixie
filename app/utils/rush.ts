@@ -19,10 +19,14 @@ const MS_PER_LETTER = 110
 const MAX_READ_MS = 6000
 /** "9 − 2": look at both numbers and count */
 const MATHS_READ_MS = 1500
+/** An English word: hear it, look at it */
+const LISTEN_MS = 1500
 
 /** The shortest time in which the riddle could be read (and an answer be more than a guess) */
 export function minReadMs(riddle: Riddle): number {
   if (riddle.kind === 'maths') return MATHS_READ_MS
+  // the word is heard (≈1 s) and shown; give a moment to listen and look
+  if (riddle.kind === 'listening') return LISTEN_MS
   const text = riddle.riddleLines.length ? riddle.riddleLines.join('') : riddle.question
   const letters = text.replace(/[^\p{L}]/gu, '').length
   return Math.min(MAX_READ_MS, Math.max(MIN_READ_MS, letters * MS_PER_LETTER))

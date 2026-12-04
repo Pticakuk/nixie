@@ -9,7 +9,7 @@
  *    a wrongly answered riddle goes to the end of the queue and comes round again until the puzzle is solved.
  *    No retries on the spot and no dimmed options: they would turn reading into tapping by elimination.
  */
-import type { MathsRiddle, ReadingRiddle, Riddle } from '~~/shared/types/content'
+import type { MathsRiddle, PictureRiddle, Riddle } from '~~/shared/types/content'
 
 export const PUZZLE_PIECES = 4
 export const MAX_READING_OPTIONS = 8
@@ -23,8 +23,8 @@ export interface GameState {
   queue: Riddle[]
   /** Index of the current riddle in `queue` */
   index: number
-  /** Pictures offered for the current reading riddle (includes the right one) */
-  options: ReadingRiddle[]
+  /** Pictures offered for the current reading / listening riddle (includes the right one) */
+  options: PictureRiddle[]
   /** Numbers offered for the current maths riddle (includes the right one), ascending */
   choices: number[]
   /** Correct answers (= pieces removed) */
@@ -47,13 +47,13 @@ export function currentRiddle(state: GameState): Riddle | undefined {
   return state.status === 'playing' ? state.queue[state.index] : undefined
 }
 
-/** Wrong pictures come from the other reading riddles of the same task; no duplicate pictures. */
-export function readingOptions(active: ReadingRiddle, all: readonly Riddle[], rng: Rng = Math.random): ReadingRiddle[] {
+/** Wrong pictures come from the other picture riddles of the same task; no duplicate pictures. */
+export function readingOptions(active: PictureRiddle, all: readonly Riddle[], rng: Rng = Math.random): PictureRiddle[] {
   const usedPictures = new Set([active.answer?.url])
-  const others: ReadingRiddle[] = []
+  const others: PictureRiddle[] = []
   for (const riddle of shuffle(all, rng)) {
     if (others.length >= MAX_READING_OPTIONS - 1) break
-    if (riddle.kind !== 'reading' || riddle.id === active.id || !riddle.answer) continue
+    if (riddle.kind === 'maths' || riddle.id === active.id || !riddle.answer) continue
     if (usedPictures.has(riddle.answer.url)) continue
     usedPictures.add(riddle.answer.url)
     others.push(riddle)
@@ -68,7 +68,7 @@ function withRound(state: GameState, index: number, rng: Rng): GameState {
   return {
     ...state,
     index,
-    options: riddle.kind === 'reading' ? readingOptions(riddle, state.queue, rng) : [],
+    options: riddle.kind === 'maths' ? [] : readingOptions(riddle, state.queue, rng),
     choices: riddle.kind === 'maths' ? mathsChoices(riddle, rng) : [],
   }
 }

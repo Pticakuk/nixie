@@ -15,6 +15,14 @@ type RawRiddle
     answer: { url: string, title: string | null, width: number | null, height: number | null } | null
   }
   | {
+    __typename: 'ListeningRiddle'
+    sys: { id: string }
+    word: string | null
+    translation: string | null
+    audio: { url: string } | null
+    answer: { url: string, title: string | null, width: number | null, height: number | null } | null
+  }
+  | {
     __typename: 'MathsRiddle'
     sys: { id: string }
     firstNumber: number | null
@@ -62,6 +70,18 @@ const QUERY = /* GraphQL */ `
                 height
               }
             }
+            ... on ListeningRiddle {
+              sys { id }
+              word
+              translation
+              audio { url }
+              answer {
+                url(transform: { width: 480, format: WEBP, quality: 80 })
+                title
+                width
+                height
+              }
+            }
             ... on MathsRiddle {
               sys { id }
               firstNumber
@@ -90,6 +110,19 @@ function mapRiddle(raw: RawRiddle): Riddle | null {
       id: raw.sys.id,
       question: raw.question,
       riddleLines: richTextParagraphs(raw.riddle?.json),
+      answer: raw.answer
+        ? { url: raw.answer.url, title: raw.answer.title ?? '', width: raw.answer.width, height: raw.answer.height }
+        : null,
+    }
+  }
+  if (raw.__typename === 'ListeningRiddle') {
+    if (!raw.word) return null
+    return {
+      kind: 'listening',
+      id: raw.sys.id,
+      word: raw.word.trim(),
+      translation: raw.translation?.trim() ?? '',
+      audioUrl: raw.audio?.url ?? null,
       answer: raw.answer
         ? { url: raw.answer.url, title: raw.answer.title ?? '', width: raw.answer.width, height: raw.answer.height }
         : null,

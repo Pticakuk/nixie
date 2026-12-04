@@ -29,7 +29,7 @@ watch([status, feedback, () => riddle.value?.id, calm], ([now, f, , calming], [,
   }
   else if (f?.kind === 'correct') guideMessage.value = guideLine('correct')
   else if (f) guideMessage.value = guideLine(maths ? 'wrongMaths' : 'wrong')
-  else if (calming && !wasCalm) guideMessage.value = guideLine(maths ? 'rushMaths' : 'rush')
+  else if (calming && !wasCalm) guideMessage.value = guideLine(maths ? 'rushMaths' : riddle.value?.kind === 'listening' ? 'rushListening' : 'rush')
   // the pause is over: back to the usual hint for this riddle
   else if (!calming && wasCalm && riddle.value) guideMessage.value = guideLine(hintFor(riddle.value))
   // keep the praise / "try again" on screen while the next riddle slides in
@@ -41,7 +41,8 @@ watch([status, feedback, () => riddle.value?.id, calm], ([now, f, , calming], [,
 })
 
 function hintFor(r: NonNullable<typeof riddle.value>): GuideLine {
-  if (r.kind !== 'reading') return 'mathsHint'
+  if (r.kind === 'maths') return 'mathsHint'
+  if (r.kind === 'listening') return 'listeningHint'
   return props.task.level > 1 ? 'riddleHint' : 'readingHint'
 }
 
@@ -140,11 +141,19 @@ watch(status, async (now) => {
       >
         <div
           v-if="riddle"
-          :key="riddle.id"
+          :key="`${riddle.id}-${state?.index}`"
           class="w-full [grid-area:1/1]"
         >
           <ReadingRound
             v-if="riddle.kind === 'reading'"
+            :riddle="riddle"
+            :options="state?.options ?? []"
+            :feedback="feedback"
+            :calm="calm"
+            @pick="pickPicture"
+          />
+          <ListeningRound
+            v-else-if="riddle.kind === 'listening'"
             :riddle="riddle"
             :options="state?.options ?? []"
             :feedback="feedback"
