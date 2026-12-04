@@ -8,6 +8,8 @@ export interface Feedback {
 }
 
 const CORRECT_DELAY_MS = 800
+/** Listening: the translation appears and the word is said once more — time to hear it and read it */
+const LISTENING_CORRECT_DELAY_MS = 2500
 /** The red frame is seen, then the riddle goes to the back of the queue (the right answer is not shown) */
 const WRONG_DELAY_MS = 900
 
@@ -69,6 +71,7 @@ export function useNixieGame(task: Ref<Task | null | undefined>) {
     const rushed = performance.now() - shownAt < minReadMs(riddle.value)
     rushCount = nextRushCount(rushCount, { rushed, correct: isCorrect })
     feedback.value = { kind: isCorrect ? 'correct' : 'wrong', optionId }
+    const correctDelay = riddle.value.kind === 'listening' ? LISTENING_CORRECT_DELAY_MS : CORRECT_DELAY_MS
     timer = setTimeout(() => {
       timer = undefined
       feedback.value = null
@@ -76,7 +79,7 @@ export function useNixieGame(task: Ref<Task | null | undefined>) {
       state.value = answer(state.value, isCorrect)
       markShown()
       if (rushCount >= RUSH_LIMIT && state.value.status === 'playing') calmDown()
-    }, isCorrect ? CORRECT_DELAY_MS : WRONG_DELAY_MS)
+    }, isCorrect ? correctDelay : WRONG_DELAY_MS)
   }
 
   function pickPicture(option: PictureRiddle) {

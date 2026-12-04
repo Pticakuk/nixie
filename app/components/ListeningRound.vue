@@ -41,14 +41,22 @@ watch(() => props.calm, (now) => {
       class="flex items-center gap-5 sm:gap-8"
       :class="calm ? 'animate-calm' : 'animate-pop-in'"
     >
-      <div class="flex animate-halo flex-col items-center gap-2 rounded-[2.5rem] bg-white px-10 py-6 sm:px-14 sm:py-8">
-        <SyllableWord
-          :word="riddle.word"
-          compact
-        />
+      <!-- the word and its translation share one place: after the right answer the word turns into the translation.
+           Both stay in the same grid cell (the hidden one invisible), so the card keeps the size of the wider one -->
+      <div class="grid animate-halo place-items-center rounded-[2.5rem] bg-white px-10 py-6 sm:px-14 sm:py-8">
+        <div
+          class="col-start-1 row-start-1"
+          :class="{ invisible: solved && riddle.translation }"
+        >
+          <SyllableWord
+            :word="riddle.word"
+            compact
+          />
+        </div>
         <p
-          v-if="solved && riddle.translation"
-          class="animate-pop-in text-3xl text-nixie-ink/70"
+          v-if="riddle.translation"
+          class="col-start-1 row-start-1 font-reading text-6xl font-bold whitespace-nowrap text-nixie-ink sm:text-7xl"
+          :class="solved ? 'animate-pop-in' : 'invisible'"
         >
           {{ riddle.translation }}
         </p>
