@@ -3,7 +3,8 @@
  * (1 = easiest); levels grow in order, so lists show the easy ones first.
  *  - reading: 1 — words by syllables ("со-ба-ка"), 8 puzzle pieces; 2 — rhyme riddles, 4 pieces;
  *  - maths:   1 — plus / minus one, 2 — adding and subtracting other numbers; 8 pieces each;
- *  - listening (English): 1 — words, 2 — a word with a quality («big dog», «green flower»); 8 pieces each.
+ *  - listening (English): 1 — words, 2 — a word with a quality («big dog», «green flower»); 8 pieces each;
+ *  - spelling («Збери слово»): 1 — build the word from syllables, 2 — add the missing letter; 8 pieces each.
  */
 export interface Level {
   level: number
@@ -22,6 +23,10 @@ const LEVELS: Record<string, Level[]> = {
   listening: [
     { level: 1, title: 'Слова', hint: 'Слухаємо англійські слова', emoji: '🎧', pieces: 8 },
     { level: 2, title: 'Слово й ознака', hint: 'Великий, маленький, кольоровий', emoji: '🎨', pieces: 8 },
+  ],
+  spelling: [
+    { level: 1, title: 'Склади', hint: 'Складаємо слово зі складів', emoji: '🧩', pieces: 8 },
+    { level: 2, title: 'Додай букву', hint: 'Вставляємо пропущену літеру', emoji: '✏️', pieces: 8 },
   ],
   mathematics: [
     { level: 1, title: 'Плюс-мінус один', hint: 'Додаємо й віднімаємо одиничку', emoji: '☝️', pieces: 8 },

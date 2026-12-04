@@ -3,7 +3,7 @@ import type { MathsRiddle, PictureRiddle, Task } from '~~/shared/types/content'
 /** What the child just answered: shown for a moment before moving to the next riddle. */
 export interface Feedback {
   kind: 'correct' | 'wrong'
-  /** Picked picture id (reading) or picked number (maths) */
+  /** Picked picture id (reading), picked number (maths) or the riddle id (a built word) */
   optionId?: string
 }
 
@@ -12,6 +12,8 @@ const CORRECT_DELAY_MS = 800
 const LISTENING_CORRECT_DELAY_MS = 2500
 /** The red frame is seen, then the riddle goes to the back of the queue (the right answer is not shown) */
 const WRONG_DELAY_MS = 900
+/** «Збери слово»: the built word stays on screen for a moment, with or without slips */
+const SPELLING_DELAY_MS = 1400
 
 /**
  * Vue wrapper around the pure rules in utils/game.ts.
@@ -66,12 +68,14 @@ export function useNixieGame(task: Ref<Task | null | undefined>) {
   }
 
   /** Show the result first, then apply it (piece flies away / next riddle). Input is locked meanwhile. */
-  function respond(isCorrect: boolean, optionId: string) {
+  function respond(isCorrect: boolean, optionId: string, { countRush = true } = {}) {
     if (!state.value || feedback.value || calm.value || !riddle.value) return
     const rushed = performance.now() - shownAt < minReadMs(riddle.value)
-    rushCount = nextRushCount(rushCount, { rushed, correct: isCorrect })
+    if (countRush) rushCount = nextRushCount(rushCount, { rushed, correct: isCorrect })
     feedback.value = { kind: isCorrect ? 'correct' : 'wrong', optionId }
-    const correctDelay = riddle.value.kind === 'listening' ? LISTENING_CORRECT_DELAY_MS : CORRECT_DELAY_MS
+    const kind = riddle.value.kind
+    const correctDelay = kind === 'listening' ? LISTENING_CORRECT_DELAY_MS : kind === 'spelling' ? SPELLING_DELAY_MS : CORRECT_DELAY_MS
+    const wrongDelay = kind === 'spelling' ? SPELLING_DELAY_MS : WRONG_DELAY_MS
     timer = setTimeout(() => {
       timer = undefined
       feedback.value = null
@@ -79,11 +83,31 @@ export function useNixieGame(task: Ref<Task | null | undefined>) {
       state.value = answer(state.value, isCorrect)
       markShown()
       if (rushCount >= RUSH_LIMIT && state.value.status === 'playing') calmDown()
-    }, isCorrect ? correctDelay : WRONG_DELAY_MS)
+    }, isCorrect ? correctDelay : wrongDelay)
+  }
+
+  /**
+   * «Збери слово» reports every tap. A right syllable only restarts the «thinking time»; a wrong one is a slip:
+   * slips faster than SPELLING_TAP_MS in a row lead to the calm pause, like rushed answers elsewhere.
+   */
+  function spellTap(right: boolean) {
+    if (riddle.value?.kind !== 'spelling' || feedback.value || calm.value) return
+    if (!right) {
+      const rushed = performance.now() - shownAt < minReadMs(riddle.value)
+      rushCount = nextRushCount(rushCount, { rushed, correct: false })
+    }
+    markShown()
+    if (rushCount >= RUSH_LIMIT) calmDown()
+  }
+
+  /** The word is complete: a clean one earns a piece, one with slips comes round again (its slips already counted) */
+  function finishWord(clean: boolean) {
+    if (riddle.value?.kind !== 'spelling') return
+    respond(clean, riddle.value.id, { countRush: false })
   }
 
   function pickPicture(option: PictureRiddle) {
-    if (!riddle.value || riddle.value.kind === 'maths') return
+    if (!riddle.value || riddle.value.kind === 'maths' || riddle.value.kind === 'spelling') return
     respond(option.id === riddle.value.id, option.id)
   }
 
@@ -96,5 +120,5 @@ export function useNixieGame(task: Ref<Task | null | undefined>) {
   onBeforeUnmount(stopTimer)
   watch(() => task.value?.id, (id, prev) => id !== prev && start())
 
-  return { state, riddle, status, correct, feedback, calm, total, start, pickPicture, pickNumber }
+  return { state, riddle, status, correct, feedback, calm, total, start, pickPicture, pickNumber, spellTap, finishWord }
 }

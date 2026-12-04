@@ -8,7 +8,7 @@ const props = defineProps<{
   prev?: TaskSummary
   next?: TaskSummary
 }>()
-const { state, riddle, status, feedback, calm, pickPicture, pickNumber }
+const { state, riddle, status, feedback, calm, pickPicture, pickNumber, spellTap, finishWord }
   = useNixieGame(toRef(props, 'task'))
 
 /** Знайка reacts to every answer and to the end of the game; between answers it gives a hint */
@@ -22,14 +22,15 @@ let greeted = false
 /** Win-screen line: the lesson's own phrase from the CMS, otherwise a random one; picked once per win */
 const finishMessage = ref('')
 watch([status, feedback, () => riddle.value?.id, calm], ([now, f, , calming], [, prevFeedback, , wasCalm]) => {
-  const maths = riddle.value?.kind === 'maths'
+  const kind = riddle.value?.kind
+  const maths = kind === 'maths'
   if (now === 'won') {
     guideMessage.value = guideLine('won')
     finishMessage.value ||= props.task.finishMessage || guideLine('finish')
   }
   else if (f?.kind === 'correct') guideMessage.value = guideLine('correct')
-  else if (f) guideMessage.value = guideLine(maths ? 'wrongMaths' : 'wrong')
-  else if (calming && !wasCalm) guideMessage.value = guideLine(maths ? 'rushMaths' : riddle.value?.kind === 'listening' ? 'rushListening' : 'rush')
+  else if (f) guideMessage.value = guideLine(maths ? 'wrongMaths' : kind === 'spelling' ? 'wrongSpelling' : 'wrong')
+  else if (calming && !wasCalm) guideMessage.value = guideLine(RUSH_LINES[kind ?? 'reading'])
   // the pause is over: back to the usual hint for this riddle
   else if (!calming && wasCalm && riddle.value) guideMessage.value = guideLine(hintFor(riddle.value))
   // keep the praise / "try again" on screen while the next riddle slides in
@@ -40,9 +41,12 @@ watch([status, feedback, () => riddle.value?.id, calm], ([now, f, , calming], [,
   }
 })
 
+const RUSH_LINES = { reading: 'rush', listening: 'rushListening', maths: 'rushMaths', spelling: 'rushSpelling' } as const
+
 function hintFor(r: NonNullable<typeof riddle.value>): GuideLine {
   if (r.kind === 'maths') return 'mathsHint'
   if (r.kind === 'listening') return 'listeningHint'
+  if (r.kind === 'spelling') return 'spellingHint'
   return props.task.level > 1 ? 'riddleHint' : 'readingHint'
 }
 
@@ -159,6 +163,14 @@ watch(status, async (now) => {
             :feedback="feedback"
             :calm="calm"
             @pick="pickPicture"
+          />
+          <SpellingRound
+            v-else-if="riddle.kind === 'spelling'"
+            :riddle="riddle"
+            :feedback="feedback"
+            :calm="calm"
+            @tap="spellTap"
+            @done="finishWord"
           />
           <MathsRound
             v-else

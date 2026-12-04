@@ -3,6 +3,7 @@
  *  - riddles come in random order, one at a time;
  *  - reading: the word / rhyme + up to 8 pictures (the answer + 7 others from the task);
  *  - maths: the child picks the result among MATHS_CHOICES numbers (one tap, no keyboard);
+ *  - spelling: the child builds the word from syllable tiles (utils/spelling.ts); a word built with slips counts as wrong;
  *  - one attempt per riddle shown; every correct answer removes one random piece of the puzzle over the cartoon;
  *    as many correct answers as there are pieces (per level, PUZZLE_PIECES by default) open it;
  *  - a lesson cannot be lost (little kids learn fear of mistakes, not care, from "game over"):
@@ -53,7 +54,7 @@ export function readingOptions(active: PictureRiddle, all: readonly Riddle[], rn
   const others: PictureRiddle[] = []
   for (const riddle of shuffle(all, rng)) {
     if (others.length >= MAX_READING_OPTIONS - 1) break
-    if (riddle.kind === 'maths' || riddle.id === active.id || !riddle.answer) continue
+    if (riddle.kind === 'maths' || riddle.kind === 'spelling' || riddle.id === active.id || !riddle.answer) continue
     if (usedPictures.has(riddle.answer.url)) continue
     usedPictures.add(riddle.answer.url)
     others.push(riddle)
@@ -68,7 +69,7 @@ function withRound(state: GameState, index: number, rng: Rng): GameState {
   return {
     ...state,
     index,
-    options: riddle.kind === 'maths' ? [] : readingOptions(riddle, state.queue, rng),
+    options: riddle.kind === 'maths' || riddle.kind === 'spelling' ? [] : readingOptions(riddle, state.queue, rng),
     choices: riddle.kind === 'maths' ? mathsChoices(riddle, rng) : [],
   }
 }

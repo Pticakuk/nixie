@@ -3,7 +3,7 @@
  * The server maps Contentful GraphQL responses into these, so components never see the CMS shape.
  */
 
-/** Contentful `taskType`: Читання, Математика, Правопис, Аудіювання */
+/** Contentful `taskType`: Читання, Математика, Збери слово, Аудіювання */
 export interface Category {
   id: string
   name: string
@@ -60,10 +60,21 @@ export interface ListeningRiddle {
   answer: Picture | null
 }
 
+/** Contentful `spellingRiddle` («Збери слово»): the child builds the word for a picture from syllable tiles */
+export interface SpellingRiddle {
+  kind: 'spelling'
+  id: string
+  /** The word, syllables split with hyphens: «ма-ши-на» — each syllable is a tile */
+  word: string
+  /** Extra syllable tiles that do not belong to the word (harder lessons) */
+  extraSyllables: string[]
+  answer: Picture | null
+}
+
 /** Riddles answered by picking a picture */
 export type PictureRiddle = ReadingRiddle | ListeningRiddle
 
-export type Riddle = ReadingRiddle | MathsRiddle | ListeningRiddle
+export type Riddle = ReadingRiddle | MathsRiddle | ListeningRiddle | SpellingRiddle
 
 /** Contentful `task`: a lesson — riddles plus a cartoon hidden behind the puzzle */
 export interface Task {
