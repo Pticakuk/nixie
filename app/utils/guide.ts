@@ -1,5 +1,21 @@
-/** What Знайка says during a lesson; one line is picked at random for every reaction */
+/** What Знайка says on the pages and during a lesson; one line is picked at random for every reaction */
 export const GUIDE_LINES = {
+  /** Start page: a warm hello and an invitation to pick a category */
+  homeHello: [
+    'Привіт! Я Знайка 🦉 Обирай, чим займемося!',
+    'Привіт-привіт! Сьогодні читаємо, рахуємо чи слухаємо? 🙂',
+    'Ух-ух! Як добре, що ти тут! Обери картку 👇',
+    'Привіт! За кожен урок — мультик. З чого почнемо? 📺',
+    'Радий тебе бачити! Тицяй на будь-яку картку 🦉',
+    'Доброго дня! Я вже приготував цікаві завдання ✨',
+  ],
+  /** Lesson list of any category */
+  lessonsHint: [
+    'Обери урок — почни з найпершого!',
+    'Уроки йдуть від легких до складніших ⬇️',
+    'Кожен урок ховає мультик. Який відкриємо? 🧩',
+    'Урок можна пройти ще раз — це теж корисно 🙂',
+  ],
   hello: ['Привіт! Я Знайка 🦉'],
   readingHint: ['Прочитай слово і знайди картинку!', 'Читай по складах — у тебе вийде!'],
   riddleHint: ['Прочитай загадку і знайди відгадку!'],
@@ -63,5 +79,18 @@ export type GuideLine = keyof typeof GUIDE_LINES
 
 export function guideLine(kind: GuideLine, rng = Math.random): string {
   const lines = GUIDE_LINES[kind]
+  return lines[Math.floor(rng() * lines.length)]!
+}
+
+/** What Знайка says on a category's lesson list: a line about this category or a general one */
+const CATEGORY_LINES: Record<string, string[]> = {
+  reading: ['Тут ми читаємо слова й загадки 📖', 'Читаємо по складах — і знаходимо картинку!'],
+  spelling: ['Тут збираємо слова зі складів і букв 🧩', 'Подивись на картинку — і збери слово!'],
+  listening: ['Тут слухаємо англійські слова 🎧', 'Слухай уважно — і знайди картинку!'],
+  mathematics: ['Тут рахуємо! Плюс чи мінус? 🔢', 'Порахуй — і обери правильне число!'],
+}
+
+export function lessonsLine(category: string, rng = Math.random): string {
+  const lines = [...(CATEGORY_LINES[category] ?? []), ...GUIDE_LINES.lessonsHint]
   return lines[Math.floor(rng() * lines.length)]!
 }

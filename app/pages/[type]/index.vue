@@ -11,6 +11,11 @@ const category = computed(() => categories.value.find(c => c.slug === type.value
 const look = computed(() => categoryLook(type.value))
 
 useHead({ title: () => category.value?.name ?? 'nixie' })
+
+// Знайка tells what this category is about and how to start; picked on the client (no SSR mismatch)
+const hint = ref('')
+onMounted(() => (hint.value = lessonsLine(type.value)))
+watch(type, now => (hint.value = lessonsLine(now)))
 </script>
 
 <template>
@@ -26,6 +31,13 @@ useHead({ title: () => category.value?.name ?? 'nixie' })
         {{ category?.name ?? type }}
       </h1>
     </header>
+
+    <ZnaykaGuide
+      class="-mt-4"
+      mood="idle"
+      :message="hint"
+      small
+    />
 
     <p
       v-if="error"

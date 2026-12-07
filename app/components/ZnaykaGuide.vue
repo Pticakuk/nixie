@@ -6,7 +6,12 @@
  */
 export type GuideMood = 'idle' | 'happy' | 'sad'
 
-const props = defineProps<{ mood: GuideMood, message: string }>()
+const props = defineProps<{
+  mood: GuideMood
+  message: string
+  /** A smaller owl for the start page and the lesson lists */
+  small?: boolean
+}>()
 
 /** A new number on every reaction so the hop / shake animation replays */
 const beat = ref(0)
@@ -23,8 +28,8 @@ const bodyClass = computed(() => {
   <div class="flex items-end gap-3">
     <div
       :key="beat"
-      class="w-40 shrink-0 origin-bottom drop-shadow-lg"
-      :class="bodyClass"
+      class="shrink-0 origin-bottom drop-shadow-lg"
+      :class="[bodyClass, small ? 'w-28 sm:w-32' : 'w-40']"
     >
       <ZnaykaOwl :mood="mood" />
     </div>
@@ -36,7 +41,9 @@ const bodyClass = computed(() => {
       leave-active-class="transition duration-150 ease-in"
       leave-to-class="opacity-0"
     >
+      <!-- no empty bubble while the line is not picked yet (pages pick it on the client) -->
       <p
+        v-if="message"
         :key="message"
         class="relative mb-16 max-w-60 origin-left rounded-3xl bg-white px-5 py-3 text-xl leading-snug text-nixie-ink shadow-md"
         role="status"

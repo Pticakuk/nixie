@@ -1,20 +1,23 @@
 <script setup lang="ts">
 const { data: categories, error } = await useFetch('/api/categories', { default: () => [] })
+
+// picked on the client: a random line during SSR would not match the hydrated page
+const hello = ref('')
+onMounted(() => (hello.value = guideLine('homeHello')))
 </script>
 
 <template>
   <div class="flex w-full flex-col items-center gap-10">
     <header class="flex animate-pop-in flex-col items-center gap-1">
       <!-- Знайка, the guide of every lesson, greets the child already on the start page -->
-      <div class="w-28 animate-bob drop-shadow-lg sm:w-32">
-        <ZnaykaOwl />
-      </div>
+      <ZnaykaGuide
+        mood="idle"
+        :message="hello"
+        small
+      />
       <h1 class="title-pop text-7xl text-white sm:text-8xl">
         Nixie
       </h1>
-      <p class="text-2xl text-nixie-ink/70 sm:text-3xl">
-        Обери категорію
-      </p>
     </header>
 
     <p
