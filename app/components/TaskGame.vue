@@ -92,13 +92,17 @@ watch(status, async (now) => {
       ? 'max-w-5xl'
       : 'max-w-5xl lg:grid lg:max-w-6xl lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:gap-y-8 short:grid short:max-w-none short:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] short:items-center short:gap-x-6 short:gap-y-0'"
   >
-    <!-- title and level in one row at the very top of the page (level with the back button), so the work area below stays uncluttered -->
-    <header class="flex animate-pop-in flex-col items-center gap-2 sm:gap-3 lg:absolute lg:inset-x-0 lg:top-5 lg:flex-row lg:justify-center lg:gap-5 short:absolute short:inset-x-0 short:top-2.5 short:flex-row short:justify-center short:gap-3">
-      <h1 class="title-pop text-center text-3xl text-white sm:text-5xl short:text-2xl">
+    <!--
+      Title and level in one row at the very top of the page (level with the back button), so the work area below stays uncluttered.
+      An upright phone shows only the title up there: the level badge does not fit next to the back button, and every pixel goes to the answers.
+    -->
+    <header class="absolute inset-x-0 top-5 flex animate-pop-in flex-col items-center gap-2 sm:static sm:gap-3 lg:absolute lg:inset-x-0 lg:top-5 lg:flex-row lg:justify-center lg:gap-5 short:absolute short:inset-x-0 short:top-2.5 short:flex-row short:justify-center short:gap-3">
+      <h1 class="title-pop text-center text-2xl text-white sm:text-5xl short:text-2xl">
         {{ task.name }}
       </h1>
       <LevelBadge
         v-if="task.category"
+        class="max-sm:hidden"
         :category="task.category.slug"
         :level="task.level"
       />
@@ -109,7 +113,7 @@ watch(status, async (now) => {
       <div
         ref="prize"
         class="w-full transition-[max-width] duration-1000 ease-out"
-        :class="prizeLayout ? 'max-w-3xl' : 'max-w-72 sm:max-w-sm lg:max-w-none short:max-w-none'"
+        :class="prizeLayout ? 'max-w-3xl' : 'max-w-44 sm:max-w-sm lg:max-w-none short:max-w-none'"
       >
         <CartoonPuzzle
           :url="task.cartoonUrl"
