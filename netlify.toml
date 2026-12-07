@@ -1,0 +1,8 @@
+# Netlify: `nuxt build` picks the Netlify preset by itself (it sees the NETLIFY env var).
+[build]
+  command = "yarn build"
+  publish = "dist"
+
+[build.environment]
+  # Netlify Functions run on AWS Lambda, which has no Node 26 yet; .nvmrc (26) stays for local work.
+  NODE_VERSION = "24"
