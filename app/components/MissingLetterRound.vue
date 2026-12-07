@@ -44,27 +44,27 @@ function ringClass(letter: string) {
 </script>
 
 <template>
-  <div class="flex flex-col items-center gap-8 lg:gap-10">
+  <div class="flex flex-col items-center gap-5 sm:gap-8 lg:gap-10 short:gap-3">
     <div
-      class="flex flex-col items-center gap-5"
+      class="flex flex-col items-center gap-3 sm:gap-5 short:flex-row short:gap-4"
       :class="calm ? 'animate-calm' : 'animate-pop-in'"
     >
       <img
         v-if="riddle.answer"
         :src="riddle.answer.url"
         :alt="riddle.answer.title"
-        class="size-32 object-contain drop-shadow-lg sm:size-40"
+        class="size-24 object-contain drop-shadow-lg sm:size-40 short:size-20"
         draggable="false"
       >
 
       <!-- the word with its gap: a fixed-size slot, so the word does not move when a letter lands in it -->
       <p
         v-if="gap"
-        class="flex animate-halo items-center gap-1 rounded-[2.5rem] bg-white px-10 py-5 font-reading text-6xl leading-none font-black text-nixie-ink sm:px-14 sm:text-7xl"
+        class="flex animate-halo items-center gap-0.5 rounded-[2rem] bg-white px-5 py-3 font-reading text-4xl leading-none font-black whitespace-nowrap text-nixie-ink sm:gap-1 sm:rounded-[2.5rem] sm:px-14 sm:py-5 sm:text-7xl short:rounded-3xl short:px-5 short:py-2 short:text-4xl"
       >
         <span v-if="gap.before">{{ shownLetters(gap.before) }}</span>
         <span
-          class="mx-1 grid h-20 w-16 place-items-center rounded-2xl border-4 transition-colors duration-300 sm:h-24 sm:w-20"
+          class="mx-0.5 grid h-14 w-11 place-items-center rounded-xl border-4 transition-colors duration-300 sm:mx-1 sm:h-24 sm:w-20 sm:rounded-2xl short:h-12 short:w-10"
           :class="slotClass"
           role="status"
           aria-live="polite"
@@ -84,7 +84,7 @@ function ringClass(letter: string) {
     </div>
 
     <div
-      class="flex flex-wrap justify-center gap-4 sm:gap-6"
+      class="flex flex-wrap justify-center gap-3 sm:gap-6 short:gap-3"
       role="group"
       aria-label="Букви"
     >
@@ -96,7 +96,7 @@ function ringClass(letter: string) {
       >
         <button
           type="button"
-          class="btn-3d grid size-24 place-items-center rounded-full bg-(--tile) font-reading text-6xl font-black text-white ring-4 text-shadow-md transition-[box-shadow,transform] sm:size-28 sm:text-7xl"
+          class="btn-3d grid size-18 place-items-center rounded-full bg-(--tile) font-reading text-5xl font-black text-white ring-4 text-shadow-md transition-[box-shadow,transform] sm:size-28 sm:text-7xl short:size-16 short:text-4xl"
           :class="ringClass(letter)"
           :style="{ '--tile': candyColor(i + 2) }"
           :disabled="!!feedback || calm"

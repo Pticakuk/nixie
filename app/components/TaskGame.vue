@@ -87,14 +87,14 @@ watch(status, async (now) => {
     Narrower screens keep the single column.
   -->
   <section
-    class="flex w-full flex-col items-center gap-6"
+    class="flex w-full flex-col items-center gap-4 sm:gap-5"
     :class="prizeLayout
       ? 'max-w-5xl'
-      : 'max-w-5xl lg:grid lg:max-w-6xl lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:gap-y-8'"
+      : 'max-w-5xl lg:grid lg:max-w-6xl lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:gap-y-8 short:grid short:max-w-none short:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] short:items-center short:gap-x-6 short:gap-y-0'"
   >
     <!-- title and level in one row at the very top of the page (level with the back button), so the work area below stays uncluttered -->
-    <header class="flex animate-pop-in flex-col items-center gap-3 lg:absolute lg:inset-x-0 lg:top-5 lg:flex-row lg:justify-center lg:gap-5">
-      <h1 class="title-pop text-center text-4xl text-white sm:text-5xl">
+    <header class="flex animate-pop-in flex-col items-center gap-2 sm:gap-3 lg:absolute lg:inset-x-0 lg:top-5 lg:flex-row lg:justify-center lg:gap-5 short:absolute short:inset-x-0 short:top-2.5 short:flex-row short:justify-center short:gap-3">
+      <h1 class="title-pop text-center text-3xl text-white sm:text-5xl short:text-2xl">
         {{ task.name }}
       </h1>
       <LevelBadge
@@ -109,7 +109,7 @@ watch(status, async (now) => {
       <div
         ref="prize"
         class="w-full transition-[max-width] duration-1000 ease-out"
-        :class="prizeLayout ? 'max-w-3xl' : 'max-w-xl lg:max-w-none'"
+        :class="prizeLayout ? 'max-w-3xl' : 'max-w-72 sm:max-w-sm lg:max-w-none short:max-w-none'"
       >
         <CartoonPuzzle
           :url="task.cartoonUrl"
@@ -119,10 +119,10 @@ watch(status, async (now) => {
         />
       </div>
 
-      <!-- desktop only for now; the mobile layout comes later -->
+      <!-- next to the puzzle where there is a side column (desktop, phone held sideways); an upright phone has no room -->
       <ZnaykaGuide
         v-if="!prizeLayout"
-        class="mt-2 hidden self-start lg:flex"
+        class="mt-2 hidden self-start lg:flex short:mt-0 short:flex"
         :mood="guideMood"
         :message="guideMessage"
       />
@@ -136,7 +136,7 @@ watch(status, async (now) => {
     -->
     <div
       v-if="status === 'playing'"
-      class="mt-2 grid w-full lg:col-start-2 lg:mt-0"
+      class="mt-1 grid w-full sm:mt-2 lg:col-start-2 lg:mt-0 short:col-start-2 short:mt-0"
     >
       <Transition
         enter-from-class="opacity-0 scale-90"

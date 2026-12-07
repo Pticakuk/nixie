@@ -19,21 +19,22 @@ watch(type, now => (hint.value = lessonsLine(now)))
 </script>
 
 <template>
-  <div class="flex w-full max-w-6xl flex-col items-center gap-10">
+  <div class="flex w-full max-w-6xl flex-col items-center gap-6 sm:gap-10 lg:gap-6 short:gap-3">
     <BackLink to="/" />
 
-    <header class="flex animate-pop-in items-center gap-4">
+    <header class="flex animate-pop-in items-center gap-3 sm:gap-4 short:absolute short:inset-x-0 short:top-3 short:justify-center">
       <span
-        class="inline-block animate-bob text-6xl sm:text-7xl"
+        class="inline-block animate-bob text-5xl sm:text-7xl short:text-3xl"
         aria-hidden="true"
       >{{ look.emoji }}</span>
-      <h1 class="title-pop text-5xl text-white sm:text-6xl">
+      <h1 class="title-pop text-4xl text-white sm:text-6xl short:text-3xl">
         {{ category?.name ?? type }}
       </h1>
     </header>
 
+    <!-- no room for Знайка on a phone held sideways: the lessons come first -->
     <ZnaykaGuide
-      class="-mt-4"
+      class="-mt-2 sm:-mt-4 short:hidden"
       mood="idle"
       :message="hint"
       small

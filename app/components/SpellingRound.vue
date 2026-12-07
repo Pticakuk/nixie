@@ -83,15 +83,15 @@ function wrapperClass(tile: SyllableTile) {
 </script>
 
 <template>
-  <div class="flex flex-col items-center gap-8 lg:gap-10">
+  <div class="flex flex-col items-center gap-5 sm:gap-8 lg:gap-10 short:gap-3">
     <!-- the picture says which word to build -->
     <div :class="calm ? 'animate-calm' : 'animate-pop-in'">
-      <div class="animate-halo rounded-[2.5rem] bg-white p-4 sm:p-5">
+      <div class="animate-halo rounded-[2rem] bg-white p-3 sm:rounded-[2.5rem] sm:p-5 short:rounded-3xl short:p-2">
         <img
           v-if="riddle.answer"
           :src="riddle.answer.url"
           :alt="riddle.answer.title"
-          class="size-36 object-contain sm:size-48"
+          class="size-28 object-contain sm:size-48 short:size-20"
           draggable="false"
         >
       </div>
@@ -110,11 +110,11 @@ function wrapperClass(tile: SyllableTile) {
       >
         <span
           v-if="i"
-          class="font-reading text-4xl font-black text-white/70"
+          class="font-reading text-3xl font-black text-white/70 sm:text-4xl"
           aria-hidden="true"
         >-</span>
         <span
-          class="grid h-20 min-w-24 place-items-center rounded-3xl border-4 px-4 font-reading text-5xl font-black transition-colors duration-300 sm:h-24 sm:min-w-28 sm:text-6xl"
+          class="grid h-16 min-w-18 place-items-center rounded-2xl border-4 px-3 font-reading text-4xl font-black transition-colors duration-300 sm:h-24 sm:min-w-28 sm:rounded-3xl sm:px-4 sm:text-6xl short:h-14 short:min-w-16 short:rounded-2xl short:text-4xl"
           :class="[slotClass(i), i % 2 ? 'text-syllable-b' : 'text-syllable-a']"
         >
           <span
@@ -127,7 +127,7 @@ function wrapperClass(tile: SyllableTile) {
 
     <!-- syllable tiles, mixed -->
     <div
-      class="flex flex-wrap justify-center gap-3 sm:gap-4"
+      class="flex flex-wrap justify-center gap-2.5 sm:gap-4"
       role="group"
       aria-label="Склади"
     >
@@ -139,7 +139,7 @@ function wrapperClass(tile: SyllableTile) {
       >
         <button
           type="button"
-          class="btn-3d grid h-20 min-w-24 place-items-center rounded-3xl bg-(--tile) px-5 font-reading text-5xl font-black text-white ring-4 text-shadow-md transition-[box-shadow,transform] sm:h-24 sm:min-w-28 sm:text-6xl"
+          class="btn-3d grid h-16 min-w-18 place-items-center rounded-2xl bg-(--tile) px-4 font-reading text-4xl font-black text-white ring-4 text-shadow-md transition-[box-shadow,transform] sm:h-24 sm:min-w-28 sm:rounded-3xl sm:px-5 sm:text-6xl short:h-14 short:min-w-16 short:text-4xl"
           :class="shaking === tile.id ? 'ring-red-400' : 'ring-transparent'"
           :style="{ '--tile': shaking === tile.id ? 'var(--color-red-400)' : candyColor(i + 1) }"
           :disabled="locked"

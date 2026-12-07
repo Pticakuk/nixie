@@ -5,13 +5,13 @@ defineProps<{ to: string }>()
 <template>
   <NuxtLink
     :to="to"
-    class="btn-3d fixed top-4 left-4 z-20 grid size-14 place-items-center rounded-full bg-white text-nixie-ink sm:size-16"
+    class="btn-3d fixed top-3 left-3 z-20 grid size-12 place-items-center rounded-full bg-white text-nixie-ink sm:top-4 sm:left-4 sm:size-16 short:top-2 short:left-2 short:size-11"
     style="--tile: #ffffff"
     aria-label="Назад"
   >
     <svg
       viewBox="0 0 24 24"
-      class="size-8"
+      class="size-7 sm:size-8"
       fill="none"
       stroke="currentColor"
       stroke-width="3"

@@ -28,9 +28,9 @@ const solved = computed(() => props.feedback?.kind === 'correct')
 /** The translation shares the card with the word: long ones («маленький ведмідь») get smaller so the card stays on screen */
 const translationSize = computed(() => {
   const letters = props.riddle.translation?.replace(/\s/g, '').length ?? 0
-  if (letters > 12) return 'text-3xl sm:text-4xl'
-  if (letters > 7) return 'text-4xl sm:text-5xl'
-  return 'text-6xl sm:text-7xl'
+  if (letters > 12) return 'text-2xl sm:text-4xl short:text-2xl'
+  if (letters > 7) return 'text-3xl sm:text-5xl short:text-3xl'
+  return 'text-5xl sm:text-7xl short:text-4xl'
 })
 
 onMounted(play)
@@ -44,14 +44,14 @@ watch(() => props.calm, (now) => {
 </script>
 
 <template>
-  <div class="flex flex-col items-center gap-8 lg:gap-10">
+  <div class="flex flex-col items-center gap-5 sm:gap-8 lg:gap-10 short:gap-3">
     <div
-      class="flex items-center gap-5 sm:gap-8"
+      class="flex items-center gap-3 sm:gap-8 short:gap-4"
       :class="calm ? 'animate-calm' : 'animate-pop-in'"
     >
       <!-- the word and its translation share one place: after the right answer the word turns into the translation.
            Both stay in the same grid cell (the hidden one invisible), so the card keeps the size of the wider one -->
-      <div class="grid animate-halo place-items-center rounded-[2.5rem] bg-white px-10 py-6 sm:px-14 sm:py-8">
+      <div class="grid animate-halo place-items-center rounded-[2rem] bg-white px-6 py-4 sm:rounded-[2.5rem] sm:px-14 sm:py-8 short:rounded-3xl short:px-6 short:py-2">
         <div
           class="col-start-1 row-start-1"
           :class="{ invisible: solved && riddle.translation }"
@@ -72,7 +72,7 @@ watch(() => props.calm, (now) => {
       <!-- the speaker stands apart, on the right: the child can listen again whenever they want -->
       <button
         type="button"
-        class="btn-3d grid size-20 shrink-0 place-items-center rounded-full bg-candy-blue text-4xl sm:size-24 sm:text-5xl"
+        class="btn-3d grid size-16 shrink-0 place-items-center rounded-full bg-candy-blue text-3xl sm:size-24 sm:text-5xl short:size-14 short:text-3xl"
         style="--tile: var(--color-candy-blue)"
         aria-label="Прослухати слово"
         @click="play"

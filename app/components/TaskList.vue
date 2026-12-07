@@ -16,7 +16,7 @@ const steps = computed(() => Math.max(levelCount(props.category), ...groups.valu
   <!-- Levels go left → right on desktop (top → bottom on narrow screens); each level's lessons in two rows -->
   <div
     v-if="tasks.length"
-    class="flex w-full flex-col items-center gap-6 lg:flex-row lg:items-stretch lg:justify-center"
+    class="flex w-full flex-col items-center gap-4 sm:gap-6 lg:flex-row lg:items-stretch lg:justify-center short:flex-row short:items-stretch short:justify-center short:gap-3"
   >
     <template
       v-for="(group, g) in groups"
@@ -24,12 +24,12 @@ const steps = computed(() => Math.max(levelCount(props.category), ...groups.valu
     >
       <span
         v-if="g"
-        class="animate-bob self-center text-4xl text-white/80 lg:-rotate-90"
+        class="animate-bob self-center text-3xl text-white/80 sm:text-4xl lg:-rotate-90 short:-rotate-90"
         aria-hidden="true"
       >⬇</span>
 
       <section
-        class="flex w-full animate-pop-in flex-col items-center gap-6 rounded-[2.5rem] lg:w-auto bg-white/35 px-4 py-6 shadow-lg ring-4 ring-white/50 sm:px-8"
+        class="flex w-full animate-pop-in flex-col items-center gap-4 rounded-[2rem] bg-white/35 px-3 py-4 shadow-lg ring-4 ring-white/50 sm:gap-6 sm:rounded-[2.5rem] sm:px-8 sm:py-6 lg:w-auto lg:gap-4 lg:py-5 short:w-auto short:gap-3 short:px-4 short:py-3"
         :style="{ animationDelay: `${g * 120}ms` }"
         :aria-label="`Рівень ${group.level}`"
       >
@@ -40,13 +40,13 @@ const steps = computed(() => Math.max(levelCount(props.category), ...groups.valu
             :steps="steps"
             size="lg"
           />
-          <p class="text-lg text-nixie-ink/70">
+          <p class="text-base text-nixie-ink/70 sm:text-lg short:hidden">
             {{ levelInfo(category, group.level).hint }}
           </p>
         </div>
 
         <div
-          class="grid gap-x-6 gap-y-8"
+          class="grid gap-x-3 gap-y-4 sm:gap-x-6 sm:gap-y-8 lg:gap-y-5 short:gap-x-3 short:gap-y-3"
           :style="{ gridTemplateColumns: `repeat(${Math.ceil(group.tasks.length / 2)}, minmax(0, auto))` }"
         >
           <div
@@ -57,13 +57,13 @@ const steps = computed(() => Math.max(levelCount(props.category), ...groups.valu
           >
             <NuxtLink
               :to="`/${category}/${task.slug}`"
-              class="btn-3d grid size-24 place-items-center rounded-full bg-(--tile) font-reading text-5xl font-black text-white text-shadow-md sm:size-28 sm:text-6xl"
+              class="btn-3d grid size-16 place-items-center rounded-full bg-(--tile) font-reading text-3xl font-black text-white text-shadow-md sm:size-28 sm:text-6xl lg:size-24 lg:text-5xl short:size-14 short:text-3xl"
               :style="{ '--tile': candyColor(i + g * 2) }"
               :aria-label="task.name"
             >
               {{ lessonNumber(task.name, i) }}
             </NuxtLink>
-            <span class="text-lg text-nixie-ink/80">{{ task.name }}</span>
+            <span class="hidden text-lg text-nixie-ink/80 sm:block lg:hidden short:hidden">{{ task.name }}</span>
           </div>
         </div>
       </section>

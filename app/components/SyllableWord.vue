@@ -12,13 +12,14 @@ const wordSize = computed(() => {
   const letters = syllables.value.join('').length
   // one line, never split mid-word: the speaker button sits right of it
   if (props.compact) {
-    if (letters > 9) return 'whitespace-nowrap text-4xl sm:text-5xl'
-    if (letters > 6) return 'whitespace-nowrap text-5xl sm:text-6xl'
-    return 'whitespace-nowrap text-6xl sm:text-7xl'
+    if (letters > 9) return 'whitespace-nowrap text-3xl sm:text-5xl short:text-3xl'
+    if (letters > 6) return 'whitespace-nowrap text-4xl sm:text-6xl short:text-4xl'
+    return 'whitespace-nowrap text-5xl sm:text-7xl short:text-4xl'
   }
-  if (letters > 9) return 'text-5xl sm:text-7xl'
-  if (letters > 6) return 'text-6xl sm:text-8xl'
-  return 'text-7xl sm:text-9xl'
+  // a phone held sideways (short:) has little height: the word gets one step smaller than on a tablet
+  if (letters > 9) return 'text-4xl sm:text-7xl short:text-4xl'
+  if (letters > 6) return 'text-5xl sm:text-8xl short:text-5xl'
+  return 'text-6xl sm:text-9xl short:text-5xl'
 })
 </script>
 

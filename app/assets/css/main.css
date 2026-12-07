@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/*
+ * `short:` — a phone held sideways: wide but very low. The lesson then sits in two columns (puzzle | riddle)
+ * like on desktop, and everything is a step smaller so the riddle and its answers fit without scrolling.
+ */
+@custom-variant short (@media (orientation: landscape) and (max-height: 32rem));
+
 @font-face {
   font-family: "Adigiana";
   src: url("../fonts/Adigiana2.woff2") format("woff2"),

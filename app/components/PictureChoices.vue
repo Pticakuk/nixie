@@ -11,10 +11,14 @@ const props = defineProps<{
 }>()
 defineEmits<{ pick: [option: PictureRiddle] }>()
 
-/** 5–6 pictures (riddle lessons) sit in an even 3 × 2 grid instead of a ragged 4 + 2 */
+/**
+ * Always two rows, so the answers fit under the riddle without scrolling even on a phone:
+ * 5–6 pictures (riddle lessons) in an even 3 × 2 grid, 7–8 in 4 × 2. A phone held sideways has little height,
+ * so the grid is narrower there (smaller tiles).
+ */
 const gridClass = computed(() => (props.options.length === 5 || props.options.length === 6
-  ? 'sm:grid-cols-3 lg:max-w-xl'
-  : 'sm:grid-cols-4 lg:max-w-2xl'))
+  ? 'grid-cols-3 max-w-sm sm:max-w-md lg:max-w-xl short:max-w-xs'
+  : 'grid-cols-4 sm:max-w-2xl short:max-w-md'))
 
 /**
  * Animation of the card wrapper: pop in; tada for the right pick, a shake for a wrong one.
@@ -38,7 +42,7 @@ function ringClass(option: PictureRiddle) {
 <template>
   <!-- answers a step smaller than the word on desktop, so the word stays the main thing -->
   <div
-    class="grid w-full max-w-4xl grid-cols-2 gap-4 sm:gap-6 lg:gap-5"
+    class="grid w-full gap-2.5 sm:gap-4 lg:gap-5 short:gap-2.5"
     :class="gridClass"
   >
     <div
@@ -49,7 +53,7 @@ function ringClass(option: PictureRiddle) {
     >
       <button
         type="button"
-        class="btn-3d block aspect-square w-full overflow-hidden rounded-3xl bg-white p-2 ring-4 transition-[box-shadow,transform]"
+        class="btn-3d block aspect-square w-full overflow-hidden rounded-2xl bg-white p-1.5 ring-4 transition-[box-shadow,transform] sm:rounded-3xl sm:p-2"
         :class="ringClass(option)"
         style="--tile: #ffffff"
         :disabled="!!feedback || calm"
@@ -60,7 +64,7 @@ function ringClass(option: PictureRiddle) {
           v-if="option.answer"
           :src="option.answer.url"
           :alt="option.answer.title"
-          class="size-full rounded-2xl object-contain"
+          class="size-full rounded-xl object-contain sm:rounded-2xl"
           draggable="false"
           decoding="async"
         >

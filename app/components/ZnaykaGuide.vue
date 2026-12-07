@@ -29,7 +29,7 @@ const bodyClass = computed(() => {
     <div
       :key="beat"
       class="shrink-0 origin-bottom drop-shadow-lg"
-      :class="[bodyClass, small ? 'w-28 sm:w-32' : 'w-40']"
+      :class="[bodyClass, small ? 'w-24 sm:w-32 short:w-20' : 'w-40 short:w-20']"
     >
       <ZnaykaOwl :mood="mood" />
     </div>
@@ -45,7 +45,7 @@ const bodyClass = computed(() => {
       <p
         v-if="message"
         :key="message"
-        class="relative mb-16 max-w-60 origin-left rounded-3xl bg-white px-5 py-3 text-xl leading-snug text-nixie-ink shadow-md"
+        class="relative mb-12 max-w-52 origin-left rounded-3xl bg-white px-4 py-2.5 text-lg leading-snug text-nixie-ink shadow-md sm:mb-16 sm:max-w-60 sm:px-5 sm:py-3 sm:text-xl short:mb-8 short:text-base"
         role="status"
         aria-live="polite"
       >

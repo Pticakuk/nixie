@@ -7,15 +7,16 @@ onMounted(() => (hello.value = guideLine('homeHello')))
 </script>
 
 <template>
-  <div class="flex w-full flex-col items-center gap-10">
-    <header class="flex animate-pop-in flex-col items-center gap-1">
+  <div class="flex w-full flex-col items-center gap-6 sm:gap-10 short:gap-3">
+    <!-- sideways phone: the owl and the title in one row, so the four cards fit below -->
+    <header class="flex animate-pop-in flex-col items-center gap-1 short:flex-row short:gap-6">
       <!-- Знайка, the guide of every lesson, greets the child already on the start page -->
       <ZnaykaGuide
         mood="idle"
         :message="hello"
         small
       />
-      <h1 class="title-pop text-7xl text-white sm:text-8xl">
+      <h1 class="title-pop text-6xl text-white sm:text-8xl short:order-first short:text-5xl">
         Nixie
       </h1>
     </header>

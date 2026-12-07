@@ -15,7 +15,7 @@ const stepCount = computed(() => Math.max(props.steps ?? levelCount(props.catego
 <template>
   <div
     class="flex items-center gap-3 rounded-full bg-white/80 shadow-md"
-    :class="size === 'lg' ? 'px-6 py-3' : 'px-4 py-1.5'"
+    :class="size === 'lg' ? 'px-4 py-2 sm:px-6 sm:py-3 short:py-1.5' : 'px-3 py-1 sm:px-4 sm:py-1.5'"
   >
     <span
       class="flex items-end gap-1"
@@ -32,7 +32,7 @@ const stepCount = computed(() => Math.max(props.steps ?? levelCount(props.catego
         :style="{ height: `${(size === 'lg' ? 0.6 : 0.45) + step * (size === 'lg' ? 0.45 : 0.3)}rem` }"
       />
     </span>
-    <span :class="size === 'lg' ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-xl'">
+    <span :class="size === 'lg' ? 'text-xl sm:text-3xl short:text-lg' : 'text-base sm:text-xl'">
       {{ info.emoji }} Рівень {{ level }} · {{ info.title }}
     </span>
   </div>
