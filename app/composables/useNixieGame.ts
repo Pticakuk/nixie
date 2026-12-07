@@ -106,6 +106,12 @@ export function useNixieGame(task: Ref<Task | null | undefined>) {
     respond(clean, riddle.value.id, { countRush: false })
   }
 
+  /** «Додай букву»: one try, like a picture answer */
+  function pickLetter(letter: string) {
+    if (riddle.value?.kind !== 'spelling') return
+    respond(letter === parseGap(riddle.value.gap)?.letter, letter)
+  }
+
   function pickPicture(option: PictureRiddle) {
     if (!riddle.value || riddle.value.kind === 'maths' || riddle.value.kind === 'spelling') return
     respond(option.id === riddle.value.id, option.id)
@@ -120,5 +126,5 @@ export function useNixieGame(task: Ref<Task | null | undefined>) {
   onBeforeUnmount(stopTimer)
   watch(() => task.value?.id, (id, prev) => id !== prev && start())
 
-  return { state, riddle, status, correct, feedback, calm, total, start, pickPicture, pickNumber, spellTap, finishWord }
+  return { state, riddle, status, correct, feedback, calm, total, start, pickPicture, pickNumber, spellTap, finishWord, pickLetter }
 }

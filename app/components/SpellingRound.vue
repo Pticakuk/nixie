@@ -117,7 +117,10 @@ function wrapperClass(tile: SyllableTile) {
           class="grid h-20 min-w-24 place-items-center rounded-3xl border-4 px-4 font-reading text-5xl font-black transition-colors duration-300 sm:h-24 sm:min-w-28 sm:text-6xl"
           :class="[slotClass(i), i % 2 ? 'text-syllable-b' : 'text-syllable-a']"
         >
-          {{ placed[i] ? textOf(placed[i]!) : '' }}
+          <span
+            v-if="placed[i]"
+            class="glyph-center"
+          >{{ textOf(placed[i]!) }}</span>
         </span>
       </template>
     </div>
@@ -143,7 +146,7 @@ function wrapperClass(tile: SyllableTile) {
           :aria-label="`Склад ${tile.text}`"
           @click="tap(tile)"
         >
-          {{ tile.text }}
+          <span class="glyph-center">{{ tile.text }}</span>
         </button>
       </div>
     </div>

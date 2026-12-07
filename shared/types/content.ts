@@ -60,7 +60,10 @@ export interface ListeningRiddle {
   answer: Picture | null
 }
 
-/** Contentful `spellingRiddle` («Збери слово»): the child builds the word for a picture from syllable tiles */
+/**
+ * Contentful `spellingRiddle` («Збери слово»). Level 1: the child builds the word for a picture from syllable tiles.
+ * Level 2 (`gap` set): one letter is missing — «к[і]т» — and the child picks it.
+ */
 export interface SpellingRiddle {
   kind: 'spelling'
   id: string
@@ -68,6 +71,10 @@ export interface SpellingRiddle {
   word: string
   /** Extra syllable tiles that do not belong to the word (harder lessons) */
   extraSyllables: string[]
+  /** Level 2: the word with the missing letter in brackets, «к[і]т»; '' for level 1 */
+  gap: string
+  /** Level 2: wrong letters to offer; empty → look-alike letters (utils/spelling.ts) */
+  choices: string[]
   answer: Picture | null
 }
 

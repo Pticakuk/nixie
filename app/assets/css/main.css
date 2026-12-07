@@ -176,3 +176,12 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Lowercase letters centred by their own body, not by the line box: the line box keeps room for capitals and
+ * accents above, so «о» in a round button sat visibly low. Trims the box to the x-height and the baseline.
+ * Put it on a block (a grid item is one), not on inline text.
+ */
+@utility glyph-center {
+  text-box: trim-both ex alphabetic;
+}

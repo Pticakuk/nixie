@@ -8,7 +8,7 @@ const props = defineProps<{
   prev?: TaskSummary
   next?: TaskSummary
 }>()
-const { state, riddle, status, feedback, calm, pickPicture, pickNumber, spellTap, finishWord }
+const { state, riddle, status, feedback, calm, pickPicture, pickNumber, spellTap, finishWord, pickLetter }
   = useNixieGame(toRef(props, 'task'))
 
 /** Знайка reacts to every answer and to the end of the game; between answers it gives a hint */
@@ -22,14 +22,13 @@ let greeted = false
 /** Win-screen line: the lesson's own phrase from the CMS, otherwise a random one; picked once per win */
 const finishMessage = ref('')
 watch([status, feedback, () => riddle.value?.id, calm], ([now, f, , calming], [, prevFeedback, , wasCalm]) => {
-  const kind = riddle.value?.kind
-  const maths = kind === 'maths'
+  const kind = riddle.value?.kind === 'spelling' && riddle.value.gap ? 'letter' : riddle.value?.kind
   if (now === 'won') {
     guideMessage.value = guideLine('won')
     finishMessage.value ||= props.task.finishMessage || guideLine('finish')
   }
   else if (f?.kind === 'correct') guideMessage.value = guideLine('correct')
-  else if (f) guideMessage.value = guideLine(maths ? 'wrongMaths' : kind === 'spelling' ? 'wrongSpelling' : 'wrong')
+  else if (f) guideMessage.value = guideLine(WRONG_LINES[kind ?? 'reading'])
   else if (calming && !wasCalm) guideMessage.value = guideLine(RUSH_LINES[kind ?? 'reading'])
   // the pause is over: back to the usual hint for this riddle
   else if (!calming && wasCalm && riddle.value) guideMessage.value = guideLine(hintFor(riddle.value))
@@ -41,12 +40,14 @@ watch([status, feedback, () => riddle.value?.id, calm], ([now, f, , calming], [,
   }
 })
 
-const RUSH_LINES = { reading: 'rush', listening: 'rushListening', maths: 'rushMaths', spelling: 'rushSpelling' } as const
+/** «letter» = «Збери слово» level 2 (a spelling riddle with a gap) */
+const RUSH_LINES = { reading: 'rush', listening: 'rushListening', maths: 'rushMaths', spelling: 'rushSpelling', letter: 'rushLetter' } as const
+const WRONG_LINES = { reading: 'wrong', listening: 'wrong', maths: 'wrongMaths', spelling: 'wrongSpelling', letter: 'wrongLetter' } as const
 
 function hintFor(r: NonNullable<typeof riddle.value>): GuideLine {
   if (r.kind === 'maths') return 'mathsHint'
   if (r.kind === 'listening') return 'listeningHint'
-  if (r.kind === 'spelling') return 'spellingHint'
+  if (r.kind === 'spelling') return r.gap ? 'letterHint' : 'spellingHint'
   return props.task.level > 1 ? 'riddleHint' : 'readingHint'
 }
 
@@ -163,6 +164,13 @@ watch(status, async (now) => {
             :feedback="feedback"
             :calm="calm"
             @pick="pickPicture"
+          />
+          <MissingLetterRound
+            v-else-if="riddle.kind === 'spelling' && riddle.gap"
+            :riddle="riddle"
+            :feedback="feedback"
+            :calm="calm"
+            @pick="pickLetter"
           />
           <SpellingRound
             v-else-if="riddle.kind === 'spelling'"

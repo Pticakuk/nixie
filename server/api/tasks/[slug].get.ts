@@ -27,6 +27,8 @@ type RawRiddle
     sys: { id: string }
     word: string | null
     extraSyllables: string[] | null
+    gap: string | null
+    choices: string[] | null
     answer: { url: string, title: string | null, width: number | null, height: number | null } | null
   }
   | {
@@ -93,6 +95,8 @@ const QUERY = /* GraphQL */ `
               sys { id }
               word
               extraSyllables
+              gap
+              choices
               answer {
                 url(transform: { width: 480, format: WEBP, quality: 80 })
                 title
@@ -153,6 +157,8 @@ function mapRiddle(raw: RawRiddle): Riddle | null {
       id: raw.sys.id,
       word: raw.word.trim(),
       extraSyllables: (raw.extraSyllables ?? []).map(s => s.trim()).filter(Boolean),
+      gap: raw.gap?.trim() ?? '',
+      choices: (raw.choices ?? []).map(s => s.trim()).filter(Boolean),
       answer: raw.answer
         ? { url: raw.answer.url, title: raw.answer.title ?? '', width: raw.answer.width, height: raw.answer.height }
         : null,

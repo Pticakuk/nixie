@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { SpellingRiddle } from '../shared/types/content'
-import { isNextSyllable, syllablesOf, syllableTiles } from '../app/utils/spelling'
+import { isNextSyllable, letterChoices, parseGap, shownLetters, syllablesOf, syllableTiles } from '../app/utils/spelling'
 import { minReadMs } from '../app/utils/rush'
 
 const riddle = (word: string, extraSyllables: string[] = []): SpellingRiddle =>
-  ({ kind: 'spelling', id: word, word, extraSyllables, answer: null })
+  ({ kind: 'spelling', id: word, word, extraSyllables, gap: '', choices: [], answer: null })
 
 describe('syllablesOf', () => {
   it('splits by hyphens', () => {
@@ -46,5 +46,40 @@ describe('isNextSyllable', () => {
 describe('rush time for spelling', () => {
   it('is per tap, short', () => {
     expect(minReadMs(riddle('ко-за'))).toBe(800)
+  })
+})
+
+describe('parseGap', () => {
+  it('finds the missing letter', () => {
+    expect(parseGap('к[і]т')).toEqual({ before: 'к', letter: 'і', after: 'т' })
+    expect(parseGap('[б]джола')).toEqual({ before: '', letter: 'б', after: 'джола' })
+    expect(parseGap('кін[ь]')).toEqual({ before: 'кін', letter: 'ь', after: '' })
+    expect(parseGap('кіт')).toBeNull()
+  })
+})
+
+describe('letterChoices', () => {
+  const gapRiddle = (gap: string, choices: string[] = []): SpellingRiddle =>
+    ({ ...riddle(gap.replace(/[[\]]/g, '')), gap, choices })
+
+  it('offers the right letter and look-alikes', () => {
+    expect(letterChoices(gapRiddle('с[и]р')).sort()).toEqual(['е', 'и', 'і'])
+    expect(letterChoices(gapRiddle('зу[б]')).sort()).toEqual(['б', 'в', 'п'])
+    expect(letterChoices(gapRiddle('м[\']яч')).sort()).toEqual(['\'', 'й', 'ь'])
+  })
+
+  it('uses the CMS choices when given, at most 4 letters', () => {
+    expect(letterChoices(gapRiddle('к[о]за', ['а', 'у', 'и', 'е'])).length).toBe(4)
+    expect(letterChoices(gapRiddle('к[о]за', ['а'])).sort()).toEqual(['а', 'о'])
+  })
+
+  it('has no letters without a gap', () => {
+    expect(letterChoices(riddle('ко-за'))).toEqual([])
+  })
+})
+
+describe('shownLetters', () => {
+  it('shows the typographic apostrophe', () => {
+    expect(shownLetters('м\'яч')).toBe('мʼяч')
   })
 })
