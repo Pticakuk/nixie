@@ -12,7 +12,7 @@ const props = defineProps<{
   /** A smaller owl for the start page and the lesson lists */
   small?: boolean
   /**
-   * An upright phone in a lesson: the owl sits at the bottom edge (the parent pins it there),
+   * An upright phone in a lesson: the owl sits under the answers (the parent places it),
    * and the bubble floats to its right instead of taking a place in the layout
    */
   overlay?: boolean

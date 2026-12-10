@@ -1,4 +1,4 @@
-import type { MathsRiddle, PictureRiddle, Task } from '~~/shared/types/content'
+import type { PictureRiddle, Task } from '~~/shared/types/content'
 
 /** What the child just answered: shown for a moment before moving to the next riddle. */
 export interface Feedback {
@@ -113,13 +113,14 @@ export function useNixieGame(task: Ref<Task | null | undefined>) {
   }
 
   function pickPicture(option: PictureRiddle) {
-    if (!riddle.value || riddle.value.kind === 'maths' || riddle.value.kind === 'spelling') return
+    if (!riddle.value || !isPictureRiddle(riddle.value)) return
     respond(option.id === riddle.value.id, option.id)
   }
 
   function pickNumber(value: number) {
-    if (riddle.value?.kind !== 'maths') return
-    respond(isMathsAnswerCorrect(riddle.value as MathsRiddle, value), String(value))
+    const r = riddle.value
+    if (r?.kind === 'maths') respond(isMathsAnswerCorrect(r, value), String(value))
+    else if (r?.kind === 'counting') respond(value === r.count, String(value))
   }
 
   onMounted(start)

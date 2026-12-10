@@ -26,20 +26,6 @@ const slotClass = computed(() => {
   return 'border-dashed border-white bg-white/60 text-nixie-ink'
 })
 
-/** Same feedback as the reading pictures: tada for the right number, a shake for a wrong one; the right one stays hidden */
-function wrapperClass(value: number) {
-  const f = props.feedback
-  if (!f) return 'animate-pop-in'
-  if (f.optionId === String(value)) return f.kind === 'correct' ? 'animate-tada' : 'animate-shake'
-  return f.kind === 'correct' ? 'opacity-50 transition-opacity duration-300' : ''
-}
-
-function ringClass(value: number) {
-  const f = props.feedback
-  if (f?.optionId === String(value)) return f.kind === 'correct' ? 'ring-candy-green' : 'ring-red-400'
-  return 'ring-white'
-}
-
 /** Phones (and phones held sideways, `short:`) get smaller tiles so «12 − 3 = ?» stays on one line */
 const NUMBER = 'tile-3d grid h-16 min-w-16 place-items-center rounded-2xl bg-(--tile) px-3 text-white text-shadow-md sm:h-32 sm:min-w-32 sm:rounded-3xl sm:px-5 short:h-16 short:min-w-16 short:rounded-2xl short:px-3'
 </script>
@@ -76,29 +62,11 @@ const NUMBER = 'tile-3d grid h-16 min-w-16 place-items-center rounded-2xl bg-(--
       </span>
     </div>
 
-    <div
-      class="flex flex-wrap justify-center gap-3 sm:gap-6 short:gap-3"
-      role="group"
-      aria-label="Варіанти відповіді"
-    >
-      <div
-        v-for="(value, i) in choices"
-        :key="value"
-        :class="wrapperClass(value)"
-        :style="feedback ? undefined : { animationDelay: `${150 + i * 70}ms` }"
-      >
-        <button
-          type="button"
-          class="btn-3d grid size-18 place-items-center rounded-full bg-(--tile) font-reading text-4xl font-black text-white ring-4 text-shadow-md transition-[box-shadow,transform] sm:size-32 sm:text-7xl short:size-16 short:text-4xl"
-          :class="ringClass(value)"
-          :style="{ '--tile': candyColor(i + 2) }"
-          :disabled="!!feedback || calm"
-          :aria-label="`Відповідь ${value}`"
-          @click="$emit('pick', value)"
-        >
-          {{ value }}
-        </button>
-      </div>
-    </div>
+    <NumberChoices
+      :choices="choices"
+      :feedback="feedback"
+      :calm="calm"
+      @pick="$emit('pick', $event)"
+    />
   </div>
 </template>

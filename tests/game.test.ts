@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { MathsRiddle, ReadingRiddle } from '../shared/types/content'
+import type { CountingRiddle, MathsRiddle, ReadingRiddle } from '../shared/types/content'
 import {
   MATHS_CHOICES,
   MAX_READING_OPTIONS,
   PUZZLE_PIECES,
   answer,
+  countingChoices,
   createGame,
   currentRiddle,
   isMathsAnswerCorrect,
@@ -32,6 +33,13 @@ const sum = (id: string, a: number, sign: string, b: number): MathsRiddle => ({
   firstNumber: a,
   sign,
   secondNumber: b,
+})
+
+const counting = (id: string, count: number): CountingRiddle => ({
+  kind: 'counting',
+  id,
+  count,
+  picture: { url: `https://img/${id}.webp`, title: id, width: 200, height: 200 },
 })
 
 const words = Array.from({ length: 12 }, (_, i) => word(`w${i}`))
@@ -144,5 +152,31 @@ describe('puzzle size per level', () => {
       expect(game.status).toBe('won')
       expect(game.revealed.every(Boolean)).toBe(true)
     }
+  })
+})
+
+describe('counting («Порахуй»)', () => {
+  it('offers the count among close numbers within 1–10, ascending', () => {
+    for (const n of [1, 2, 5, 9, 10]) {
+      const choices = countingChoices(counting('c', n), seeded(n))
+      expect(choices).toHaveLength(MATHS_CHOICES)
+      expect(choices).toContain(n)
+      expect(choices.every(x => x >= 1 && x <= 10 && Math.abs(x - n) <= 3)).toBe(true)
+      expect(choices).toEqual([...choices].sort((x, y) => x - y))
+    }
+  })
+
+  it('game state carries number choices and no picture options', () => {
+    const game = createGame([counting('a', 3), counting('b', 4), word('w')], seeded())
+    const riddle = currentRiddle(game)!
+    if (riddle.kind === 'counting') {
+      expect(game.choices).toContain(riddle.count)
+      expect(game.options).toEqual([])
+    }
+  })
+
+  it('counting riddles are never offered as pictures in reading options', () => {
+    const options = readingOptions(word('w0'), [word('w0'), counting('c', 3), word('w1')], seeded())
+    expect(options.map(o => o.id).sort()).toEqual(['w0', 'w1'])
   })
 })

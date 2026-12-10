@@ -46,7 +46,7 @@ const guideMood = computed<GuideMood>(() => {
 const guideMessage = ref(guideLine('hello'))
 let greeted = false
 /**
- * An upright phone has no room for the owl's bubble all the time: the owl at the bottom edge only reacts,
+ * An upright phone has no room for the owl's bubble all the time: the owl under the answers only reacts,
  * and its words pop up beside it at the moments that matter — the first hint, a mistake, «don't rush»
  * (for as long as the pause lasts) — then go. A right answer gets the owl's hop, no words.
  */
@@ -97,11 +97,12 @@ watch([status, feedback, () => riddle.value?.id, calm], ([now, f, , calming], [,
 })
 
 /** «letter» = «Збери слово» level 2 (a spelling riddle with a gap) */
-const RUSH_LINES = { reading: 'rush', listening: 'rushListening', maths: 'rushMaths', spelling: 'rushSpelling', letter: 'rushLetter' } as const
-const WRONG_LINES = { reading: 'wrong', listening: 'wrong', maths: 'wrongMaths', spelling: 'wrongSpelling', letter: 'wrongLetter' } as const
+const RUSH_LINES = { reading: 'rush', listening: 'rushListening', maths: 'rushMaths', counting: 'rushMaths', spelling: 'rushSpelling', letter: 'rushLetter' } as const
+const WRONG_LINES = { reading: 'wrong', listening: 'wrong', maths: 'wrongMaths', counting: 'wrongCounting', spelling: 'wrongSpelling', letter: 'wrongLetter' } as const
 
 function hintFor(r: NonNullable<typeof riddle.value>): GuideLine {
   if (r.kind === 'maths') return 'mathsHint'
+  if (r.kind === 'counting') return 'countingHint'
   if (r.kind === 'listening') return 'listeningHint'
   if (r.kind === 'spelling') return r.gap ? 'letterHint' : 'spellingHint'
   return props.task.level > 1 ? 'riddleHint' : 'readingHint'
@@ -215,7 +216,7 @@ watch(status, async (now) => {
         </CartoonPuzzle>
       </div>
 
-      <!-- next to the puzzle where there is a side column (desktop, phone held sideways); an upright phone has the small one at the bottom -->
+      <!-- next to the puzzle where there is a side column (desktop, phone held sideways); an upright phone has the small one under the answers -->
       <ZnaykaGuide
         v-if="!prizeLayout"
         class="mt-2 hidden self-start lg:flex short:mt-0 short:flex"
@@ -276,6 +277,14 @@ watch(status, async (now) => {
             @tap="onSpellTap"
             @done="finishWord"
           />
+          <CountingRound
+            v-else-if="riddle.kind === 'counting'"
+            :riddle="riddle"
+            :choices="state?.choices ?? []"
+            :feedback="feedback"
+            :calm="calm"
+            @pick="pickNumber"
+          />
           <MathsRound
             v-else
             :riddle="riddle"
@@ -288,6 +297,18 @@ watch(status, async (now) => {
       </Transition>
     </div>
 
+    <!--
+      Upright phone only: Знайка right under the answers (not pinned to the screen bottom, where Netlify's badge
+      covered it); its words pop up beside it now and then. `relative` anchors the floating bubble.
+    -->
+    <ZnaykaGuide
+      v-if="!prizeLayout && status === 'playing'"
+      overlay
+      class="relative mt-3 self-start sm:hidden"
+      :mood="guideMood"
+      :message="phoneMessage"
+    />
+
     <LessonNav
       v-if="status === 'won'"
       class="mt-4 justify-self-center"
@@ -299,19 +320,6 @@ watch(status, async (now) => {
         {{ finishMessage }}
       </p>
     </LessonNav>
-
-    <!--
-      Upright phone only: Знайка sits at the bottom edge, under the answers,
-      and its words pop up beside it now and then. Here, outside the animated column: a transformed parent
-      would pin a `fixed` element to itself instead of the screen.
-    -->
-    <ZnaykaGuide
-      v-if="!prizeLayout"
-      overlay
-      class="fixed bottom-1 left-2 z-30 sm:hidden"
-      :mood="guideMood"
-      :message="phoneMessage"
-    />
 
     <ConfettiBurst v-if="status === 'won'" />
   </section>

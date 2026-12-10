@@ -47,6 +47,18 @@ export interface MathsRiddle {
   secondNumber: number
 }
 
+/**
+ * Contentful `countingRiddle` (maths level «Порахуй», before any sums): the picture is shown `count` times,
+ * the child counts and picks the number
+ */
+export interface CountingRiddle {
+  kind: 'counting'
+  id: string
+  /** How many pictures, 1–10 */
+  count: number
+  picture: Picture
+}
+
 /** Contentful `listeningRiddle`: an English word is spoken (and shown by syllables), answered with a picture */
 export interface ListeningRiddle {
   kind: 'listening'
@@ -81,7 +93,7 @@ export interface SpellingRiddle {
 /** Riddles answered by picking a picture */
 export type PictureRiddle = ReadingRiddle | ListeningRiddle
 
-export type Riddle = ReadingRiddle | MathsRiddle | ListeningRiddle | SpellingRiddle
+export type Riddle = ReadingRiddle | MathsRiddle | CountingRiddle | ListeningRiddle | SpellingRiddle
 
 /** Contentful `task`: a lesson — riddles plus a cartoon hidden behind the puzzle */
 export interface Task {

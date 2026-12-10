@@ -32,6 +32,12 @@ type RawRiddle
     answer: { url: string, title: string | null, width: number | null, height: number | null } | null
   }
   | {
+    __typename: 'CountingRiddle'
+    sys: { id: string }
+    count: number | null
+    picture: { url: string, title: string | null, width: number | null, height: number | null } | null
+  }
+  | {
     __typename: 'MathsRiddle'
     sys: { id: string }
     firstNumber: number | null
@@ -104,6 +110,16 @@ const QUERY = /* GraphQL */ `
                 height
               }
             }
+            ... on CountingRiddle {
+              sys { id }
+              count
+              picture {
+                url(transform: { width: 200, format: WEBP, quality: 80 })
+                title
+                width
+                height
+              }
+            }
             ... on MathsRiddle {
               sys { id }
               firstNumber
@@ -162,6 +178,15 @@ function mapRiddle(raw: RawRiddle): Riddle | null {
       answer: raw.answer
         ? { url: raw.answer.url, title: raw.answer.title ?? '', width: raw.answer.width, height: raw.answer.height }
         : null,
+    }
+  }
+  if (raw.__typename === 'CountingRiddle') {
+    if (!raw.count || !raw.picture) return null
+    return {
+      kind: 'counting',
+      id: raw.sys.id,
+      count: raw.count,
+      picture: { url: raw.picture.url, title: raw.picture.title ?? '', width: raw.picture.width, height: raw.picture.height },
     }
   }
   if (raw.firstNumber == null || raw.secondNumber == null) return null
