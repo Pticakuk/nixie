@@ -136,8 +136,9 @@ watch(status, async (now) => {
       />
     </header>
 
-    <!-- Above the riddle column, so a flying puzzle piece passes over the word card, not under it -->
-    <aside class="relative z-10 flex w-full flex-col items-center gap-4 lg:gap-5">
+    <!-- Above the riddle column, so a flying puzzle piece passes over the word card, not under it
+         (z-20: the answers inside the rounds are z-10, to stay above the card's glow) -->
+    <aside class="relative z-20 flex w-full flex-col items-center gap-4 lg:gap-5">
       <div
         ref="prize"
         class="w-full transition-[max-width] duration-1000 ease-out"

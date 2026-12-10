@@ -90,7 +90,7 @@ function wrapperClass(tile: SyllableTile) {
   <div class="flex flex-col items-center gap-5 sm:gap-8 lg:gap-10 short:gap-3">
     <!-- the picture says which word to build -->
     <div :class="calm ? 'animate-calm' : 'animate-pop-in'">
-      <div class="card-halo rounded-[2rem] bg-white p-3 sm:rounded-[2.5rem] sm:p-5 short:rounded-3xl short:p-2">
+      <div class="animate-halo rounded-[2rem] bg-white p-3 sm:rounded-[2.5rem] sm:p-5 short:rounded-3xl short:p-2">
         <img
           v-if="riddle.answer"
           :src="riddle.answer.url"
@@ -102,8 +102,9 @@ function wrapperClass(tile: SyllableTile) {
     </div>
 
     <!-- slots: one per syllable; filled ones show the syllables in the reading colours -->
+    <!-- slots and tiles: relative z-10, above the picture card's glow whatever their animation (see PictureChoices) -->
     <div
-      class="flex flex-wrap items-center justify-center gap-2 sm:gap-3"
+      class="relative z-10 flex flex-wrap items-center justify-center gap-2 sm:gap-3"
       :class="slotsClass"
       role="status"
       aria-live="polite"
@@ -131,7 +132,7 @@ function wrapperClass(tile: SyllableTile) {
 
     <!-- syllable tiles, mixed -->
     <div
-      class="flex flex-wrap justify-center gap-2.5 sm:gap-4"
+      class="relative z-10 flex flex-wrap justify-center gap-2.5 sm:gap-4"
       role="group"
       aria-label="Склади"
     >

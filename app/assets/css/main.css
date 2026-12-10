@@ -39,6 +39,7 @@
   --animate-bob: bob 3s ease-in-out infinite;
   --animate-hop: hop 0.5s ease-out;
   --animate-wink: wink 4s ease-in-out infinite;
+  --animate-halo: halo 3s ease-in-out infinite;
   --animate-flap: flap 0.22s ease-in-out 4 alternate;
   /*
    * Знайка waiting: hovers in a slow loop, with a few wing beats on each lift (wings: flutter, same beat).
@@ -129,6 +130,11 @@
     to { transform: rotate(calc(var(--flap, 1) * 28deg)); }
   }
 
+  @keyframes halo {
+    0%, 100% { box-shadow: 0 0 0 8px #fff, 0 12px 40px 6px rgb(255 95 150 / 0.45); }
+    50% { box-shadow: 0 0 0 8px #fff, 0 12px 70px 18px rgb(255 95 150 / 0.75); }
+  }
+
   @keyframes blink {
     50% { opacity: 0; }
   }
@@ -158,14 +164,6 @@
  * "Chunky" 3D look: a darker edge under the element, computed from its --tile colour.
  * tile-3d is static (cards), btn-3d also lifts on hover and presses down on tap.
  */
-/*
- * The riddle card (word, picture, phrase): a white rim and a soft neutral shadow, still.
- * It used to pulse with a wide pink glow that spilled over the answers and syllables below — distracting.
- */
-@utility card-halo {
-  box-shadow: 0 0 0 8px #fff, 0 6px 18px rgb(61 58 79 / 0.12);
-}
-
 @utility tile-3d {
   --edge: color-mix(in oklab, var(--tile, #fff) 72%, black);
   box-shadow: 0 6px 0 var(--edge), 0 14px 22px rgb(61 58 79 / 0.18);

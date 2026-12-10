@@ -41,8 +41,12 @@ function ringClass(option: PictureRiddle) {
 
 <template>
   <!-- answers a step smaller than the word on desktop, so the word stays the main thing -->
+  <!--
+    relative z-10: always above the riddle card's pink glow. After a pick the other answers drop their pop-in transform
+    and fall back to normal flow, which paints under the still-transformed card, so its glow spread over them.
+  -->
   <div
-    class="grid w-full gap-2.5 sm:gap-4 lg:gap-5 short:gap-2.5"
+    class="relative z-10 grid w-full gap-2.5 sm:gap-4 lg:gap-5 short:gap-2.5"
     :class="gridClass"
   >
     <div

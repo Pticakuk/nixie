@@ -22,5 +22,5 @@ export default defineCachedEventHandler(async (): Promise<Category[]> => {
     name: (item.name ?? item.slug).replace(/^A/, 'А'),
     slug: item.slug,
     active: Boolean(item.active),
-  }))
+  })).sort(byCategoryOrder)
 }, { ...contentCache, name: 'categories' })

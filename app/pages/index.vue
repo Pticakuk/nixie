@@ -31,5 +31,8 @@ onMounted(() => (hello.value = guideLine('homeHello')))
       v-else
       :categories="categories"
     />
+
+    <!-- for parents, under the cards: Nixie on the home screen (the browser's own offer shows only once) -->
+    <InstallApp class="short:hidden" />
   </div>
 </template>
