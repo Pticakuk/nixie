@@ -51,7 +51,7 @@ watch(() => props.calm, (now) => {
     >
       <!-- the word and its translation share one place: after the right answer the word turns into the translation.
            Both stay in the same grid cell (the hidden one invisible), so the card keeps the size of the wider one -->
-      <div class="grid animate-halo place-items-center rounded-[2rem] bg-white px-6 py-4 sm:rounded-[2.5rem] sm:px-14 sm:py-8 short:rounded-3xl short:px-6 short:py-2">
+      <div class="grid card-halo place-items-center rounded-[2rem] bg-white px-6 py-4 sm:rounded-[2.5rem] sm:px-14 sm:py-8 short:rounded-3xl short:px-6 short:py-2">
         <div
           class="col-start-1 row-start-1"
           :class="{ invisible: solved && riddle.translation }"

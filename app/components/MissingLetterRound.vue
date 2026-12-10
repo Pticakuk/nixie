@@ -60,7 +60,7 @@ function ringClass(letter: string) {
       <!-- the word with its gap: a fixed-size slot, so the word does not move when a letter lands in it -->
       <p
         v-if="gap"
-        class="flex animate-halo items-center gap-0.5 rounded-[2rem] bg-white px-5 py-3 font-reading text-4xl leading-none font-black whitespace-nowrap text-nixie-ink sm:gap-1 sm:rounded-[2.5rem] sm:px-14 sm:py-5 sm:text-7xl short:rounded-3xl short:px-5 short:py-2 short:text-4xl"
+        class="flex card-halo items-center gap-0.5 rounded-[2rem] bg-white px-5 py-3 font-reading text-4xl leading-none font-black whitespace-nowrap text-nixie-ink sm:gap-1 sm:rounded-[2.5rem] sm:px-14 sm:py-5 sm:text-7xl short:rounded-3xl short:px-5 short:py-2 short:text-4xl"
       >
         <span v-if="gap.before">{{ shownLetters(gap.before) }}</span>
         <span
