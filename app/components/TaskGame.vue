@@ -15,6 +15,23 @@ const { state, riddle, status, feedback, calm, pickPicture, pickNumber, spellTap
 const { markDone } = useProgress()
 watch(status, now => now === 'won' && markDone(props.task.slug))
 
+/** Quiet sounds: a bell + the piece's pop for a right answer, a neutral «tuk» for a mistake, a little tune for the win */
+const { play } = useSounds()
+watch(feedback, (f) => {
+  if (f?.kind === 'correct') {
+    play('correct')
+    play('piece', 250)
+  }
+  else if (f?.kind === 'wrong') play('wrong')
+})
+watch(status, now => now === 'won' && play('win', 400))
+
+/** Building a word: a tick for every right syllable, the same neutral «tuk» for a slip */
+function onSpellTap(right: boolean) {
+  play(right ? 'tap' : 'wrong')
+  spellTap(right)
+}
+
 /** Знайка reacts to every answer and to the end of the game; between answers it gives a hint */
 const guideMood = computed<GuideMood>(() => {
   if (status.value === 'won' || feedback.value?.kind === 'correct') return 'happy'
@@ -222,7 +239,7 @@ watch(status, async (now) => {
             :riddle="riddle"
             :feedback="feedback"
             :calm="calm"
-            @tap="spellTap"
+            @tap="onSpellTap"
             @done="finishWord"
           />
           <MathsRound
