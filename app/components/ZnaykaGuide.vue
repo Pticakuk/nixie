@@ -20,7 +20,7 @@ watch(() => [props.mood, props.message], () => beat.value++)
 const bodyClass = computed(() => {
   if (props.mood === 'happy') return 'animate-hop'
   if (props.mood === 'sad') return 'animate-wiggle'
-  return 'animate-bob'
+  return 'animate-fly'
 })
 </script>
 
@@ -31,7 +31,10 @@ const bodyClass = computed(() => {
       class="shrink-0 origin-bottom drop-shadow-lg"
       :class="[bodyClass, small ? 'w-24 sm:w-32 short:w-20' : 'w-40 short:w-20']"
     >
-      <ZnaykaOwl :mood="mood" />
+      <ZnaykaOwl
+        :mood="mood"
+        :flying="mood === 'idle'"
+      />
     </div>
 
     <Transition

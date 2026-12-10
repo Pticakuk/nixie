@@ -2,13 +2,22 @@
 import type { GuideMood } from '~/components/ZnaykaGuide.vue'
 
 /** Знайка the owl itself (an original drawing): pure SVG, sized by the parent's width; the mood changes eyes and beak */
-withDefaults(defineProps<{ mood?: GuideMood }>(), { mood: 'idle' })
+const props = withDefaults(defineProps<{
+  mood?: GuideMood
+  /** Hovering while it waits: the wings beat in time with the body's `animate-fly` (set by the parent) */
+  flying?: boolean
+}>(), { mood: 'idle' })
+
+const wingClass = computed(() => {
+  if (props.mood === 'happy') return 'animate-flap'
+  return props.flying ? 'animate-flutter' : ''
+})
 </script>
 
 <template>
   <svg
     viewBox="0 0 120 130"
-    class="block w-full"
+    class="block w-full overflow-visible"
     role="img"
     aria-label="Знайка"
   >
@@ -46,7 +55,7 @@ withDefaults(defineProps<{ mood?: GuideMood }>(), { mood: 'idle' })
       fill="#ffa26b"
     />
 
-    <!-- wings (behind the body), flap when happy -->
+    <!-- wings (behind the body): flap when happy, beat now and then while flying; at full swing they reach past the viewBox, so the svg is overflow-visible -->
     <ellipse
       cx="20"
       cy="82"
@@ -54,7 +63,7 @@ withDefaults(defineProps<{ mood?: GuideMood }>(), { mood: 'idle' })
       ry="24"
       fill="#8a5cf0"
       class="origin-top-right [transform-box:fill-box]"
-      :class="{ 'animate-flap': mood === 'happy' }"
+      :class="wingClass"
       style="--flap: 1"
     />
     <ellipse
@@ -64,7 +73,7 @@ withDefaults(defineProps<{ mood?: GuideMood }>(), { mood: 'idle' })
       ry="24"
       fill="#8a5cf0"
       class="origin-top-left [transform-box:fill-box]"
-      :class="{ 'animate-flap': mood === 'happy' }"
+      :class="wingClass"
       style="--flap: -1"
     />
 

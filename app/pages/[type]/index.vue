@@ -24,7 +24,7 @@ watch(type, now => (hint.value = lessonsLine(now)))
 
     <header class="flex animate-pop-in items-center gap-3 sm:gap-4 short:absolute short:inset-x-0 short:top-3 short:justify-center">
       <span
-        class="inline-block animate-bob text-5xl sm:text-7xl short:text-3xl"
+        class="inline-block text-5xl sm:text-7xl short:text-3xl"
         aria-hidden="true"
       >{{ look.emoji }}</span>
       <h1 class="title-pop text-4xl text-white sm:text-6xl short:text-3xl">

@@ -9,8 +9,14 @@ const groups = computed(() => {
   for (const task of props.tasks) byLevel.set(task.level, [...(byLevel.get(task.level) ?? []), task])
   return [...byLevel].sort(([a], [b]) => a - b).map(([level, tasks]) => ({ level, tasks }))
 })
-/** Finished lessons get a star; the first unfinished one gently bobs: «go on here» */
+/**
+ * Finished lessons get a star; the first unfinished one gently bobs: «go on here».
+ * For now: the owl flies instead of bobbing and the category emoji stands still, so the bob is the only one on the page.
+ * Rings, an outline and a «breathing» button were tried and felt too pushy; a calmer cue is still to be thought out.
+ */
 const { isDone, progress, ready } = useProgress()
+/** The same soft tick as a tapped category card */
+const { play } = useSounds()
 const nextSlug = computed(() => (ready.value ? nextLessonSlug(props.tasks.map(t => t.slug), progress.value) : undefined))
 
 const steps = computed(() => Math.max(levelCount(props.category), ...groups.value.map(g => g.level)))
@@ -28,7 +34,7 @@ const steps = computed(() => Math.max(levelCount(props.category), ...groups.valu
     >
       <span
         v-if="g"
-        class="animate-bob self-center text-3xl text-white/80 sm:text-4xl lg:-rotate-90 short:-rotate-90"
+        class="self-center text-3xl text-white/80 sm:text-4xl lg:-rotate-90 short:-rotate-90"
         aria-hidden="true"
       >⬇</span>
 
@@ -69,6 +75,7 @@ const steps = computed(() => Math.max(levelCount(props.category), ...groups.valu
                 class="btn-3d grid size-16 place-items-center rounded-full bg-(--tile) font-reading text-3xl font-black text-white text-shadow-md sm:size-28 sm:text-6xl lg:size-24 lg:text-5xl short:size-14 short:text-3xl"
                 :style="{ '--tile': candyColor(i + g * 2) }"
                 :aria-label="isDone(task.slug) ? `${task.name}, пройдено` : task.name"
+                @click="play('tap')"
               >
                 {{ lessonNumber(task.name, i) }}
               </NuxtLink>

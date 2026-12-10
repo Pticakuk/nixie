@@ -15,6 +15,8 @@ const { state, riddle, status, feedback, calm, pickPicture, pickNumber, spellTap
 const { markDone } = useProgress()
 watch(status, now => now === 'won' && markDone(props.task.slug))
 
+const isSyllableWord = computed(() => riddle.value?.kind === 'spelling' && !riddle.value.gap)
+
 /** Quiet sounds: a bell + the piece's pop for a right answer, a neutral «tuk» for a mistake, a little tune for the win */
 const { play } = useSounds()
 watch(feedback, (f) => {
@@ -22,6 +24,9 @@ watch(feedback, (f) => {
     play('correct')
     play('piece', 250)
   }
+  // A word built from syllables with slips ends as «wrong» (no piece, it comes round again), but the child has just
+  // put the last syllable in right and the word turns green: the bell, without the piece's pop. Each slip had its «tuk».
+  else if (f?.kind === 'wrong' && isSyllableWord.value) play('correct')
   else if (f?.kind === 'wrong') play('wrong')
 })
 watch(status, now => now === 'won' && play('win', 400))

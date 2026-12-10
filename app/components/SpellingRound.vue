@@ -66,11 +66,15 @@ function tap(tile: SyllableTile) {
   if (done.value) emit('done', slips.value === 0)
 }
 
-/** Slots: dashed while empty; the whole word does a tada when it is built cleanly */
-const slotsClass = computed(() => (props.feedback?.kind === 'correct' ? 'animate-tada' : ''))
+/**
+ * Slots: dashed while empty. A built word always turns green and does a tada, slips or not: the child did put
+ * every syllable in place. Whether it earns a piece is the game's business (with slips it comes round again).
+ */
+const built = computed(() => done.value && !!props.feedback)
+const slotsClass = computed(() => (built.value ? 'animate-tada' : ''))
 function slotClass(i: number) {
   if (i >= placed.value.length) return 'border-dashed border-white bg-white/50'
-  if (props.feedback?.kind === 'correct') return 'border-solid border-candy-green bg-white'
+  if (built.value) return 'border-solid border-candy-green bg-white'
   return 'border-solid border-white bg-white animate-pop-in'
 }
 
