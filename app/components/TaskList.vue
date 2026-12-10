@@ -9,6 +9,10 @@ const groups = computed(() => {
   for (const task of props.tasks) byLevel.set(task.level, [...(byLevel.get(task.level) ?? []), task])
   return [...byLevel].sort(([a], [b]) => a - b).map(([level, tasks]) => ({ level, tasks }))
 })
+/** Finished lessons get a star; the first unfinished one gently bobs: «go on here» */
+const { isDone, progress, ready } = useProgress()
+const nextSlug = computed(() => (ready.value ? nextLessonSlug(props.tasks.map(t => t.slug), progress.value) : undefined))
+
 const steps = computed(() => Math.max(levelCount(props.category), ...groups.value.map(g => g.level)))
 </script>
 
@@ -55,14 +59,25 @@ const steps = computed(() => Math.max(levelCount(props.category), ...groups.valu
             class="flex animate-pop-in flex-col items-center gap-2"
             :style="{ animationDelay: `${150 + g * 120 + i * 70}ms` }"
           >
-            <NuxtLink
-              :to="`/${category}/${task.slug}`"
-              class="btn-3d grid size-16 place-items-center rounded-full bg-(--tile) font-reading text-3xl font-black text-white text-shadow-md sm:size-28 sm:text-6xl lg:size-24 lg:text-5xl short:size-14 short:text-3xl"
-              :style="{ '--tile': candyColor(i + g * 2) }"
-              :aria-label="task.name"
+            <!-- the bob sits on a wrapper: the link's own transform is the 3D press -->
+            <div
+              class="relative"
+              :class="{ 'animate-bob': task.slug === nextSlug }"
             >
-              {{ lessonNumber(task.name, i) }}
-            </NuxtLink>
+              <NuxtLink
+                :to="`/${category}/${task.slug}`"
+                class="btn-3d grid size-16 place-items-center rounded-full bg-(--tile) font-reading text-3xl font-black text-white text-shadow-md sm:size-28 sm:text-6xl lg:size-24 lg:text-5xl short:size-14 short:text-3xl"
+                :style="{ '--tile': candyColor(i + g * 2) }"
+                :aria-label="isDone(task.slug) ? `${task.name}, пройдено` : task.name"
+              >
+                {{ lessonNumber(task.name, i) }}
+              </NuxtLink>
+              <span
+                v-if="isDone(task.slug)"
+                class="pointer-events-none absolute -top-1 -right-1 grid size-7 animate-pop-in place-items-center rounded-full bg-white text-base drop-shadow-md sm:size-10 sm:text-2xl short:size-6 short:text-sm"
+                aria-hidden="true"
+              >⭐</span>
+            </div>
             <span class="hidden text-lg text-nixie-ink/80 sm:block lg:hidden short:hidden">{{ task.name }}</span>
           </div>
         </div>

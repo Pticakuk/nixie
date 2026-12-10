@@ -11,6 +11,10 @@ const props = defineProps<{
 const { state, riddle, status, feedback, calm, pickPicture, pickNumber, spellTap, finishWord, pickLetter }
   = useNixieGame(toRef(props, 'task'))
 
+/** The puzzle is solved = the lesson is finished: it gets its star in the lesson list */
+const { markDone } = useProgress()
+watch(status, now => now === 'won' && markDone(props.task.slug))
+
 /** Знайка reacts to every answer and to the end of the game; between answers it gives a hint */
 const guideMood = computed<GuideMood>(() => {
   if (status.value === 'won' || feedback.value?.kind === 'correct') return 'happy'
