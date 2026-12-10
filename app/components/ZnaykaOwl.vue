@@ -8,6 +8,13 @@ const props = withDefaults(defineProps<{
   flying?: boolean
 }>(), { mood: 'idle' })
 
+/**
+ * Own gradient id per owl: a lesson page has two owls (the tiny phone one and the big one), and `url(#id)` takes the
+ * first element with that id in the page. With a shared id the visible owl borrowed the gradient of the hidden one
+ * (display: none), which Safari and Firefox do not paint: the owl's body came out transparent.
+ */
+const bodyGradient = `znayka-body-${useId()}`
+
 const wingClass = computed(() => {
   if (props.mood === 'happy') return 'animate-flap'
   return props.flying ? 'animate-flutter' : ''
@@ -23,7 +30,7 @@ const wingClass = computed(() => {
   >
     <defs>
       <radialGradient
-        id="znayka-body"
+        :id="bodyGradient"
         cx="40%"
         cy="30%"
         r="75%"
@@ -93,7 +100,7 @@ const wingClass = computed(() => {
       cy="74"
       rx="44"
       ry="50"
-      fill="url(#znayka-body)"
+      :fill="`url(#${bodyGradient})`"
     />
     <ellipse
       cx="60"

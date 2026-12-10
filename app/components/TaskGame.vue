@@ -45,6 +45,20 @@ const guideMood = computed<GuideMood>(() => {
 })
 const guideMessage = ref(guideLine('hello'))
 let greeted = false
+/**
+ * An upright phone has no room for the owl's bubble all the time: the owl at the bottom edge only reacts,
+ * and its words pop up beside it at the moments that matter — the first hint, a mistake, «don't rush»
+ * (for as long as the pause lasts) — then go. A right answer gets the owl's hop, no words.
+ */
+const phoneMessage = ref('')
+let phoneTimer: ReturnType<typeof setTimeout> | undefined
+function sayOnPhone(line: string, ms?: number) {
+  clearTimeout(phoneTimer)
+  phoneMessage.value = line
+  if (ms) phoneTimer = setTimeout(() => (phoneMessage.value = ''), ms)
+}
+onBeforeUnmount(() => clearTimeout(phoneTimer))
+
 /** Знайка's line over the ended cartoon */
 const endLine = ref('')
 /** Win-screen line: the lesson's own phrase from the CMS, otherwise a random one; picked once per win */
@@ -52,17 +66,31 @@ const finishMessage = ref('')
 watch([status, feedback, () => riddle.value?.id, calm], ([now, f, , calming], [, prevFeedback, , wasCalm]) => {
   const kind = riddle.value?.kind === 'spelling' && riddle.value.gap ? 'letter' : riddle.value?.kind
   if (now === 'won') {
+    sayOnPhone('')
     guideMessage.value = guideLine('won')
     finishMessage.value ||= props.task.finishMessage || guideLine('finish')
   }
-  else if (f?.kind === 'correct') guideMessage.value = guideLine('correct')
-  else if (f) guideMessage.value = guideLine(WRONG_LINES[kind ?? 'reading'])
-  else if (calming && !wasCalm) guideMessage.value = guideLine(RUSH_LINES[kind ?? 'reading'])
+  else if (f?.kind === 'correct') {
+    guideMessage.value = guideLine('correct')
+    sayOnPhone('')
+  }
+  else if (f) {
+    guideMessage.value = guideLine(WRONG_LINES[kind ?? 'reading'])
+    sayOnPhone(guideMessage.value, 3000)
+  }
+  else if (calming && !wasCalm) {
+    guideMessage.value = guideLine(RUSH_LINES[kind ?? 'reading'])
+    sayOnPhone(guideMessage.value)
+  }
   // the pause is over: back to the usual hint for this riddle
-  else if (!calming && wasCalm && riddle.value) guideMessage.value = guideLine(hintFor(riddle.value))
+  else if (!calming && wasCalm && riddle.value) {
+    guideMessage.value = guideLine(hintFor(riddle.value))
+    sayOnPhone('')
+  }
   // keep the praise / "try again" on screen while the next riddle slides in
   else if (!prevFeedback && riddle.value) {
     const line = guideLine(hintFor(riddle.value))
+    if (!greeted) sayOnPhone(line, 3500)
     guideMessage.value = greeted ? line : `${guideLine('hello')} ${line}`
     greeted = true
   }
@@ -141,7 +169,7 @@ watch(status, async (now) => {
     <aside class="relative z-20 flex w-full flex-col items-center gap-4 lg:gap-5">
       <div
         ref="prize"
-        class="w-full transition-[max-width] duration-1000 ease-out"
+        class="relative w-full transition-[max-width] duration-1000 ease-out"
         :class="prizeLayout ? 'max-w-3xl' : 'max-w-44 sm:max-w-sm lg:max-w-none short:max-w-none'"
       >
         <CartoonPuzzle
@@ -187,7 +215,7 @@ watch(status, async (now) => {
         </CartoonPuzzle>
       </div>
 
-      <!-- next to the puzzle where there is a side column (desktop, phone held sideways); an upright phone has no room -->
+      <!-- next to the puzzle where there is a side column (desktop, phone held sideways); an upright phone has the small one at the bottom -->
       <ZnaykaGuide
         v-if="!prizeLayout"
         class="mt-2 hidden self-start lg:flex short:mt-0 short:flex"
@@ -271,6 +299,19 @@ watch(status, async (now) => {
         {{ finishMessage }}
       </p>
     </LessonNav>
+
+    <!--
+      Upright phone only: Знайка sits at the bottom edge, under the answers,
+      and its words pop up beside it now and then. Here, outside the animated column: a transformed parent
+      would pin a `fixed` element to itself instead of the screen.
+    -->
+    <ZnaykaGuide
+      v-if="!prizeLayout"
+      overlay
+      class="fixed bottom-1 left-2 z-30 sm:hidden"
+      :mood="guideMood"
+      :message="phoneMessage"
+    />
 
     <ConfettiBurst v-if="status === 'won'" />
   </section>

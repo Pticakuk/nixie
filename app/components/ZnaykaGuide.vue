@@ -11,6 +11,11 @@ const props = defineProps<{
   message: string
   /** A smaller owl for the start page and the lesson lists */
   small?: boolean
+  /**
+   * An upright phone in a lesson: the owl sits at the bottom edge (the parent pins it there),
+   * and the bubble floats to its right instead of taking a place in the layout
+   */
+  overlay?: boolean
 }>()
 
 /** A new number on every reaction so the hop / shake animation replays */
@@ -25,11 +30,12 @@ const bodyClass = computed(() => {
 </script>
 
 <template>
-  <div class="flex items-end gap-3">
+  <!-- overlay: the parent positions this (absolute), which also anchors the floating bubble; no own position here -->
+  <div :class="overlay ? '' : 'flex items-end gap-3'">
     <div
       :key="beat"
       class="shrink-0 origin-bottom drop-shadow-lg"
-      :class="[bodyClass, small ? 'w-24 sm:w-32 short:w-20' : 'w-40 short:w-20']"
+      :class="[bodyClass, overlay ? 'w-20' : small ? 'w-24 sm:w-32 short:w-20' : 'w-40 short:w-20']"
     >
       <ZnaykaOwl
         :mood="mood"
@@ -48,7 +54,10 @@ const bodyClass = computed(() => {
       <p
         v-if="message"
         :key="message"
-        class="relative mb-12 max-w-52 origin-left rounded-3xl bg-white px-4 py-2.5 text-lg leading-snug text-nixie-ink shadow-md sm:mb-16 sm:max-w-60 sm:px-5 sm:py-3 sm:text-xl short:mb-8 short:text-base"
+        class="origin-left rounded-3xl bg-white leading-snug text-nixie-ink shadow-md"
+        :class="overlay
+          ? 'absolute bottom-6 left-full ml-1 w-56 px-3 py-2 text-base'
+          : 'relative mb-12 max-w-52 px-4 py-2.5 text-lg sm:mb-16 sm:max-w-60 sm:px-5 sm:py-3 sm:text-xl short:mb-8 short:text-base'"
         role="status"
         aria-live="polite"
       >
