@@ -4,7 +4,8 @@ import type { JigsawPiece } from '~/utils/jigsaw'
 /**
  * The cartoon is loaded from the start but covered by jigsaw pieces;
  * each correct answer makes one piece fly away. When the puzzle is solved the frame grows,
- * glows and the cartoon starts playing.
+ * glows and the cartoon starts playing. When the cartoon ends Знайка covers the frame (slot `ended`),
+ * so YouTube's grid of other videos is never left there to tap.
  */
 const props = defineProps<{
   url: string
@@ -12,6 +13,7 @@ const props = defineProps<{
   revealed: boolean[]
   open: boolean
 }>()
+const emit = defineEmits<{ ended: [] }>()
 
 const VIEW_W = 160
 const VIEW_H = 90 // 16:9, same as the frame, so the SVG is not distorted
@@ -23,17 +25,38 @@ const pieces = computed(() => jigsawPieces(cols.value, rows.value, VIEW_W, VIEW_
 /** The "?" shrinks with the cells so it fits 8 small pieces too */
 const markSize = computed(() => Math.min(28, Math.min(VIEW_W / cols.value, VIEW_H / rows.value) * 0.55))
 
-const src = computed(() => {
-  if (!props.open || !props.url) return props.url
-  try {
-    const url = new URL(props.url)
-    url.searchParams.set('autoplay', '1')
-    return url.toString()
-  }
-  catch {
-    return props.url
-  }
-})
+const src = computed(() => cartoonSrc(props.url, props.open))
+
+/** The cartoon has played to the end: the frame is covered until the child asks to watch again */
+const ended = ref(false)
+const player = useTemplateRef<HTMLIFrameElement>('player')
+
+function post(messages: readonly object[]) {
+  const target = player.value?.contentWindow
+  messages.forEach(message => target?.postMessage(JSON.stringify(message), '*'))
+}
+
+/** Every (re)load of the player: ask it to report its state */
+function onPlayerLoad() {
+  post(PLAYER_MESSAGES.listen)
+}
+
+function onMessage(event: MessageEvent) {
+  if (event.source !== player.value?.contentWindow || !isPlayerOrigin(event.origin)) return
+  if (!props.open || ended.value || !isEndedMessage(event.data)) return
+  ended.value = true
+  // a fullscreen player would keep showing YouTube's grid above Знайка
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+  emit('ended')
+}
+
+function replay() {
+  ended.value = false
+  post(PLAYER_MESSAGES.replay)
+}
+
+onMounted(() => window.addEventListener('message', onMessage))
+onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 
 /**
  * Pieces sit outside the clipped frame so a flying piece is not cut off at the edge;
@@ -80,12 +103,30 @@ function pieceStyle(piece: JigsawPiece) {
       >
         <iframe
           v-if="url"
+          ref="player"
           :src="src"
           :title="title"
           class="absolute inset-0 size-full"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowfullscreen
+          @load="onPlayerLoad"
         />
+
+        <!-- opaque, over the whole player: nothing of YouTube's end screen shows through or can be tapped -->
+        <Transition
+          enter-from-class="opacity-0"
+          enter-active-class="transition-opacity duration-500"
+        >
+          <div
+            v-if="open && ended"
+            class="absolute inset-0 z-20 grid place-items-center bg-linear-to-br from-candy-purple to-candy-pink p-3 sm:p-6"
+          >
+            <slot
+              name="ended"
+              :replay="replay"
+            />
+          </div>
+        </Transition>
       </div>
       <svg
         ref="overlay"

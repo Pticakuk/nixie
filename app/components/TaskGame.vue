@@ -19,6 +19,8 @@ const guideMood = computed<GuideMood>(() => {
 })
 const guideMessage = ref(guideLine('hello'))
 let greeted = false
+/** Знайка's line over the ended cartoon */
+const endLine = ref('')
 /** Win-screen line: the lesson's own phrase from the CMS, otherwise a random one; picked once per win */
 const finishMessage = ref('')
 watch([status, feedback, () => riddle.value?.id, calm], ([now, f, , calming], [, prevFeedback, , wasCalm]) => {
@@ -120,7 +122,42 @@ watch(status, async (now) => {
           :title="task.name"
           :revealed="state?.revealed ?? []"
           :open="status === 'won'"
-        />
+          @ended="endLine = guideLine(next ? 'cartoonEnd' : 'cartoonEndLast')"
+        >
+          <!-- the cartoon is over: Знайка leads on to the next lesson instead of leaving YouTube's other videos there -->
+          <template #ended="{ replay }">
+            <div class="flex items-center gap-3 sm:gap-6">
+              <div class="w-16 shrink-0 animate-hop drop-shadow-lg sm:w-32">
+                <ZnaykaOwl mood="happy" />
+              </div>
+              <div class="flex flex-col items-center gap-2 sm:gap-4">
+                <p
+                  class="max-w-64 text-center text-lg leading-tight text-balance text-white text-shadow-md sm:max-w-sm sm:text-3xl"
+                  role="status"
+                >
+                  {{ endLine }}
+                </p>
+                <div class="flex flex-wrap justify-center gap-2 sm:gap-4">
+                  <button
+                    type="button"
+                    class="btn-3d h-11 rounded-full bg-white px-4 text-base text-nixie-ink sm:h-16 sm:px-6 sm:text-2xl"
+                    style="--tile: #ffffff"
+                    @click="replay"
+                  >
+                    ↻ Ще раз
+                  </button>
+                  <NuxtLink
+                    :to="next ? `/${task.category?.slug}/${next.slug}` : `/${task.category?.slug ?? ''}`"
+                    class="btn-3d grid h-11 animate-bob place-items-center rounded-full bg-candy-green px-4 text-base text-white text-shadow-md sm:h-16 sm:px-6 sm:text-2xl"
+                    style="--tile: var(--color-candy-green)"
+                  >
+                    {{ next ? 'Далі ➜' : 'До уроків' }}
+                  </NuxtLink>
+                </div>
+              </div>
+            </div>
+          </template>
+        </CartoonPuzzle>
       </div>
 
       <!-- next to the puzzle where there is a side column (desktop, phone held sideways); an upright phone has no room -->
