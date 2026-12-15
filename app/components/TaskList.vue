@@ -10,14 +10,17 @@ const groups = computed(() => {
   return [...byLevel].sort(([a], [b]) => a - b).map(([level, tasks]) => ({ level, tasks }))
 })
 /**
- * Finished lessons get a star; the first unfinished one gently bobs: «go on here».
+ * Finished lessons get a star; the first unfinished one gently bobs: «go on here»
+ * (in a category with the trip the ant stands there instead, and nothing bobs).
  * For now: the owl flies instead of bobbing and the category emoji stands still, so the bob is the only one on the page.
  * Rings, an outline and a «breathing» button were tried and felt too pushy; a calmer cue is still to be thought out.
  */
 const { isDone, progress, ready } = useProgress()
-/** The same soft tick as a tapped category card */
-const { play } = useSounds()
 const nextSlug = computed(() => (ready.value ? nextLessonSlug(props.tasks.map(t => t.slug), progress.value) : undefined))
+const trip = computed(() => hasTrip(props.category))
+/** The ant waits at the next lesson; when all are finished — at the last one, next to the town */
+const heroSlug = computed(() => nextSlug.value ?? (ready.value ? props.tasks.at(-1)?.slug : undefined))
+const crew = computed(() => (heroSlug.value ? episodeOf(heroSlug.value).crew : []))
 
 const steps = computed(() => Math.max(levelCount(props.category), ...groups.value.map(g => g.level)))
 </script>
@@ -40,10 +43,15 @@ const steps = computed(() => Math.max(levelCount(props.category), ...groups.valu
 
       <section
         class="flex w-full animate-pop-in flex-col items-center gap-4 rounded-[2rem] bg-white/35 px-3 py-4 shadow-lg ring-4 ring-white/50 sm:gap-6 sm:rounded-[2.5rem] sm:px-8 sm:py-6 lg:w-auto lg:gap-4 lg:py-5 short:w-auto short:gap-3 short:px-4 short:py-3"
+        :class="{ 'lg:px-5': trip }"
         :style="{ animationDelay: `${g * 120}ms` }"
         :aria-label="`Рівень ${group.level}`"
       >
-        <div class="flex flex-col items-center gap-1">
+        <!-- three maps side by side: the level's name must not push a panel wider than its map -->
+        <div
+          class="flex flex-col items-center gap-1 text-center"
+          :class="{ 'lg:max-w-52 xl:max-w-68 short:max-w-40': trip }"
+        >
           <LevelBadge
             :category="category"
             :level="group.level"
@@ -55,7 +63,20 @@ const steps = computed(() => Math.max(levelCount(props.category), ...groups.valu
           </p>
         </div>
 
+        <!-- «Мураха та друзі»: the lessons are places on a road, the ant stands at the next one -->
+        <TripPath
+          v-if="trip"
+          class="w-full max-w-md lg:w-52 xl:w-68 short:w-40"
+          :category="category"
+          :level="group.level"
+          :tasks="group.tasks"
+          :color-offset="g * 2"
+          :hero-slug="heroSlug"
+          :crew="crew"
+          :done="ready && isLevelDone(tasks, group.level, progress)"
+        />
         <div
+          v-else
           class="grid gap-x-3 gap-y-4 sm:gap-x-6 sm:gap-y-8 lg:gap-y-5 short:gap-x-3 short:gap-y-3"
           :style="{ gridTemplateColumns: `repeat(${Math.ceil(group.tasks.length / 2)}, minmax(0, auto))` }"
         >
@@ -66,25 +87,15 @@ const steps = computed(() => Math.max(levelCount(props.category), ...groups.valu
             :style="{ animationDelay: `${150 + g * 120 + i * 70}ms` }"
           >
             <!-- the bob sits on a wrapper: the link's own transform is the 3D press -->
-            <div
-              class="relative"
+            <LessonBubble
+              class="size-16 text-3xl sm:size-28 sm:text-6xl lg:size-24 lg:text-5xl short:size-14 short:text-3xl"
               :class="{ 'animate-bob': task.slug === nextSlug }"
-            >
-              <NuxtLink
-                :to="`/${category}/${task.slug}`"
-                class="btn-3d grid size-16 place-items-center rounded-full bg-(--tile) font-reading text-3xl font-black text-white text-shadow-md sm:size-28 sm:text-6xl lg:size-24 lg:text-5xl short:size-14 short:text-3xl"
-                :style="{ '--tile': candyColor(i + g * 2) }"
-                :aria-label="isDone(task.slug) ? `${task.name}, пройдено` : task.name"
-                @click="play('tap')"
-              >
-                {{ lessonNumber(task.name, i) }}
-              </NuxtLink>
-              <span
-                v-if="isDone(task.slug)"
-                class="pointer-events-none absolute -top-1 -right-1 grid size-7 animate-pop-in place-items-center rounded-full bg-white text-base drop-shadow-md sm:size-10 sm:text-2xl short:size-6 short:text-sm"
-                aria-hidden="true"
-              >⭐</span>
-            </div>
+              :category="category"
+              :task="task"
+              :index="i"
+              :color="candyColor(i + g * 2)"
+              :done="isDone(task.slug)"
+            />
             <span class="hidden text-lg text-nixie-ink/80 sm:block lg:hidden short:hidden">{{ task.name }}</span>
           </div>
         </div>

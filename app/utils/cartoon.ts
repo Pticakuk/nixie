@@ -5,6 +5,13 @@
  * to cover the frame with Знайка before that grid matters.
  */
 
+/**
+ * The YouTube cartoon behind a puzzle as the prize of a lesson: switched off since 2026-12-15 in favour of our own story
+ * (utils/story.ts, TripStage). Everything for it is still here: `true` brings the puzzle, the cartoon
+ * and Знайка's lines about it back.
+ */
+export const CARTOON_PRIZE: boolean = false
+
 /** Embed hosts whose player answers the IFrame API messages */
 const YOUTUBE_HOSTS = ['www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com', 'youtube-nocookie.com']
 

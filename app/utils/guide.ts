@@ -1,3 +1,5 @@
+import { CARTOON_PRIZE } from './cartoon'
+
 /** What Знайка says on the pages and during a lesson; one line is picked at random for every reaction */
 export const GUIDE_LINES = {
   /** Start page: a warm hello and an invitation to pick a category */
@@ -6,6 +8,7 @@ export const GUIDE_LINES = {
     'Привіт-привіт! Сьогодні читаємо, рахуємо чи слухаємо? 🙂',
     'Ух-ух! Як добре, що ти тут! Обери картку 👇',
     'Привіт! За кожен урок — мультик. З чого почнемо? 📺',
+    'Привіт! Мураха Мандрик вирушає в дорогу. Допоможеш йому? 🐜',
     'Радий тебе бачити! Тицяй на будь-яку картку 🦉',
     'Доброго дня! Я вже приготував цікаві завдання ✨',
   ],
@@ -14,6 +17,7 @@ export const GUIDE_LINES = {
     'Обери урок — почни з найпершого!',
     'Уроки йдуть від легких до складніших ⬇️',
     'Кожен урок ховає мультик. Який відкриємо? 🧩',
+    'На кожному уроці Мандрикові потрібна допомога 🐜',
     'Урок можна пройти ще раз — це теж корисно 🙂',
   ],
   hello: ['Привіт! Я Знайка 🦉'],
@@ -83,8 +87,15 @@ export const GUIDE_LINES = {
 
 export type GuideLine = keyof typeof GUIDE_LINES
 
+/** Lines about the cartoon rest together with it (CARTOON_PRIZE); a list never ends up empty */
+function inUse(lines: readonly string[]): readonly string[] {
+  if (CARTOON_PRIZE) return lines
+  const rest = lines.filter(line => !/мультик/i.test(line))
+  return rest.length ? rest : lines
+}
+
 export function guideLine(kind: GuideLine, rng = Math.random): string {
-  const lines = GUIDE_LINES[kind]
+  const lines = inUse(GUIDE_LINES[kind])
   return lines[Math.floor(rng() * lines.length)]!
 }
 
@@ -97,6 +108,6 @@ const CATEGORY_LINES: Record<string, string[]> = {
 }
 
 export function lessonsLine(category: string, rng = Math.random): string {
-  const lines = [...(CATEGORY_LINES[category] ?? []), ...GUIDE_LINES.lessonsHint]
+  const lines = [...(CATEGORY_LINES[category] ?? []), ...inUse(GUIDE_LINES.lessonsHint)]
   return lines[Math.floor(rng() * lines.length)]!
 }

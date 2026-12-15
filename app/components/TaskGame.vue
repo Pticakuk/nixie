@@ -8,12 +8,27 @@ const props = defineProps<{
   prev?: TaskSummary
   next?: TaskSummary
 }>()
-const { state, riddle, status, feedback, calm, pickPicture, pickNumber, spellTap, finishWord, pickLetter }
+const { state, riddle, status, feedback, calm, correct, total, pickPicture, pickNumber, spellTap, finishWord, pickLetter }
   = useNixieGame(toRef(props, 'task'))
 
 /** The puzzle is solved = the lesson is finished: it gets its star in the lesson list */
 const { markDone } = useProgress()
 watch(status, now => now === 'won' && markDone(props.task.slug))
+
+/**
+ * The lesson as an episode of the story (utils/story.ts): first a page to read — what happened and how to help;
+ * then the riddles, while the sketch on the stage gets its pieces; then the sketch comes alive.
+ */
+const episode = computed(() => episodeOf(props.task.slug))
+const intro = ref(!CARTOON_PRIZE)
+const told = ref(false)
+const stage = useTemplateRef<{ replay: () => void }>('stage')
+watch(status, () => (told.value = false))
+function begin() {
+  intro.value = false
+  play('tap')
+  if (riddle.value) sayOnPhone(guideLine(hintFor(riddle.value)), 3500)
+}
 
 const isSyllableWord = computed(() => riddle.value?.kind === 'spelling' && !riddle.value.gap)
 
@@ -115,6 +130,8 @@ function hintFor(r: NonNullable<typeof riddle.value>): GuideLine {
  */
 const prize = useTemplateRef<HTMLElement>('prize')
 const prizeLayout = ref(false)
+/** One column with the stage big in the middle: before the first riddle and after the last one */
+const wide = computed(() => intro.value || prizeLayout.value)
 
 watch(status, async (now) => {
   const el = prize.value
@@ -145,7 +162,7 @@ watch(status, async (now) => {
   -->
   <section
     class="flex w-full flex-col items-center gap-4 sm:gap-5"
-    :class="prizeLayout
+    :class="wide
       ? 'max-w-5xl'
       : 'max-w-5xl lg:grid lg:max-w-6xl lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:gap-y-8 short:grid short:max-w-none short:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] short:items-center short:gap-x-6 short:gap-y-0'"
   >
@@ -171,9 +188,23 @@ watch(status, async (now) => {
       <div
         ref="prize"
         class="relative w-full transition-[max-width] duration-1000 ease-out"
-        :class="prizeLayout ? 'max-w-3xl' : 'max-w-44 sm:max-w-sm lg:max-w-none short:max-w-none'"
+        :class="wide ? 'max-w-[min(48rem,80dvh)] short:max-w-60' : CARTOON_PRIZE ? 'max-w-44 sm:max-w-sm lg:max-w-none short:max-w-none' : 'max-w-60 sm:max-w-sm lg:max-w-none short:max-w-none'"
       >
+        <div
+          v-if="!CARTOON_PRIZE"
+          class="aspect-video overflow-hidden rounded-3xl bg-white shadow-2xl ring-4 ring-white sm:rounded-[2rem] sm:ring-8"
+        >
+          <TripStage
+            ref="stage"
+            :episode="episode"
+            :pieces="total"
+            :built="status === 'won' ? total : correct"
+            :live="status === 'won'"
+            @done="told = true"
+          />
+        </div>
         <CartoonPuzzle
+          v-else
           :url="task.cartoonUrl"
           :title="task.name"
           :revealed="state?.revealed ?? []"
@@ -218,12 +249,38 @@ watch(status, async (now) => {
 
       <!-- next to the puzzle where there is a side column (desktop, phone held sideways); an upright phone has the small one under the answers -->
       <ZnaykaGuide
-        v-if="!prizeLayout"
+        v-if="!wide"
         class="mt-2 hidden self-start lg:flex short:mt-0 short:flex"
         :mood="guideMood"
         :message="guideMessage"
       />
     </aside>
+
+    <!-- the page before the riddles: read aloud by a grown-up or by the child -->
+    <div
+      v-if="intro"
+      class="flex max-w-2xl animate-pop-in flex-col items-center gap-5 short:gap-3"
+    >
+      <div class="rounded-[2rem] bg-white px-6 py-4 text-center shadow-xl sm:px-10 sm:py-6 short:py-3">
+        <p
+          v-if="episode.chapter"
+          class="mb-2 text-lg text-nixie-pink-deep sm:text-2xl short:mb-1 short:text-base"
+        >
+          {{ episode.chapter }}
+        </p>
+        <p class="text-xl leading-relaxed text-pretty sm:text-3xl sm:leading-relaxed short:text-lg short:leading-snug">
+          {{ episode.before }}
+        </p>
+      </div>
+      <button
+        type="button"
+        class="btn-3d rounded-full bg-candy-green px-8 py-3 text-2xl text-white text-shadow-md sm:px-12 sm:py-4 sm:text-4xl short:py-2 short:text-xl"
+        style="--tile: var(--color-candy-green)"
+        @click="begin"
+      >
+        Допоможемо!
+      </button>
+    </div>
 
     <!--
       The old riddle fades out and the new one fades in inside the same grid cell at the same time,
@@ -232,7 +289,7 @@ watch(status, async (now) => {
       layout does not shift under the prize animation; the win card has its own entrance.
     -->
     <div
-      v-if="status === 'playing'"
+      v-if="status === 'playing' && !intro"
       class="mt-1 grid w-full sm:mt-2 lg:col-start-2 lg:mt-0 short:col-start-2 short:mt-0"
     >
       <Transition
@@ -302,7 +359,7 @@ watch(status, async (now) => {
       covered it); its words pop up beside it now and then. `relative` anchors the floating bubble.
     -->
     <ZnaykaGuide
-      v-if="!prizeLayout && status === 'playing'"
+      v-if="!wide && status === 'playing'"
       overlay
       class="relative mt-3 self-start sm:hidden"
       :mood="guideMood"
@@ -316,9 +373,23 @@ watch(status, async (now) => {
       :prev="prev"
       :next="next"
     >
-      <p class="max-w-md animate-tada rounded-[2rem] bg-white px-8 py-3 text-center text-2xl text-balance shadow-xl sm:max-w-xl sm:text-3xl">
-        {{ finishMessage }}
+      <p class="max-w-md animate-tada rounded-[2rem] bg-white px-6 py-3 text-center text-xl text-balance shadow-xl sm:max-w-xl sm:text-2xl short:max-w-xs short:text-lg short:leading-snug">
+        <template v-if="CARTOON_PRIZE">
+          {{ finishMessage }}
+        </template>
+        <template v-else>
+          {{ told ? episode.after : 'Усе готово! Дивись, що буде 👀' }}
+        </template>
       </p>
+      <button
+        v-if="!CARTOON_PRIZE && told"
+        type="button"
+        class="btn-3d rounded-full bg-white px-5 py-3 text-xl text-nixie-ink"
+        style="--tile: #ffffff"
+        @click="stage?.replay()"
+      >
+        ↻ Ще раз
+      </button>
     </LessonNav>
 
     <ConfettiBurst v-if="status === 'won'" />
