@@ -1,3 +1,4 @@
+import type { RunName } from './house'
 import type { SceneName } from './scenes'
 import type { TripFriend } from './trip'
 
@@ -11,17 +12,26 @@ import type { TripFriend } from './trip'
  * Own characters and plot on purpose: nobody is lost, nobody rides other insects home, nobody fights.
  * In the other categories Мандрик travels alone: the same scenes without the friends, with their own words.
  */
-export interface Episode {
-  scene: SceneName
-  /** Shown one after another while the cartoon plays */
-  lines: [string, string, string, string]
+interface EpisodeBase {
   /** Friends who travel with the ant in this episode (also on the map) */
   crew: TripFriend[]
   /** Friends met for the first time here */
   guest?: TripFriend
+}
+/** A sketch that gets its pieces and comes alive (utils/scenes.ts) */
+export interface SceneEpisode extends EpisodeBase {
+  scene: SceneName
+  /** Shown one after another while the cartoon plays */
+  lines: [string, string, string, string]
   /** Without friends on the stage */
   solo?: boolean
 }
+/** A level to run through, one obstacle for every right answer (utils/run.ts); one short line for the finale */
+export interface RunEpisode extends EpisodeBase {
+  run: RunName
+  lines: [string]
+}
+export type Episode = SceneEpisode | RunEpisode
 
 const MATHS_BOOK: Record<string, Episode> = {
   // 1. The snail: «I am too slow»
@@ -136,43 +146,11 @@ const MATHS_BOOK: Record<string, Episode> = {
     ],
   },
 
-  // 3. The frog: «I only sing when nobody hears»
-  'math-9': {
-    scene: 'notes', crew: ['snail', 'ladybug'], guest: 'frog',
-    lines: [
-      'Увечері над болотом попливла пісенька: ля-ля, ква-ля…',
-      'Друзі пішли за нотками. Тихо-тихо, навшпиньки.',
-      'З очерету визирнула жабка Рося — і сховалася. «Я співаю, коли ніхто не чує…»',
-      '«Тоді ми відвернемося», — сказав Мандрик. І пісенька залунала знову.',
-    ],
-  },
-  'math-10': {
-    scene: 'boat', crew: ['snail', 'ladybug', 'frog'],
-    lines: [
-      'Вітрило готове! Друзі попливли через озеро.',
-      'А посеред озера вітер ліг спати. Кораблик зупинився…',
-      'Рося штовхнула його ззаду: раз, два! І тихенько заспівала в такт.',
-      'Друзі вдали, що не чують. Тільки Тихон трішки пританцьовував.',
-    ],
-  },
-  'math-11': {
-    scene: 'xylophone', crew: ['snail', 'ladybug', 'frog'],
-    lines: [
-      'Мандрик стрибнув на дощечку, а вона — дзень! І друга — дзень!',
-      'Тихон проїхав скейтом по всіх одразу: трррень-дзелень!',
-      'Рося не втрималась і підспівала. Один куплет. А тоді ще один.',
-      '«Ой… Ви чули?» — «Чули. Заспівай ще!»',
-    ],
-  },
-  'math-12': {
-    scene: 'train', crew: ['snail', 'ladybug', 'frog'],
-    lines: [
-      'Усі по вагончиках! Час додому, готувати свято.',
-      'Тух-тух, тух-тух! Повз дерева, повз хмари.',
-      '«А хто буде гудком?» — спитав Мандрик. І всі подивилися на Росю.',
-      'Вона набрала повітря: «КВА-А-А-А!» Аж листя полетіло. Оце голос!',
-    ],
-  },
+  // 3. The old house with ghosts (the first place made as a run), and the frog: «I only sing when nobody hears»
+  'math-9': { run: 'hall', crew: ['snail', 'ladybug'], lines: ['Привид боявся темряви!'] },
+  'math-10': { run: 'library', crew: ['snail', 'ladybug'], lines: ['Привид загубив свою ковдру!'] },
+  'math-11': { run: 'kitchen', crew: ['snail', 'ladybug'], lines: ['Рятуйся, каша тікає!'] },
+  'math-12': { run: 'attic', crew: ['snail', 'ladybug'], guest: 'frog', lines: ['Страшний голос — це жабка Рося!'] },
   'math-13': {
     scene: 'berries', crew: ['snail', 'ladybug', 'frog'],
     lines: [
@@ -212,7 +190,7 @@ const MATHS_BOOK: Record<string, Episode> = {
 }
 
 /** Мандрик alone: one scene for every lesson of a category without a book (they have up to 16) */
-const ALONE: [SceneName, Episode['lines']][] = [
+const ALONE: [SceneName, SceneEpisode['lines']][] = [
   ['bridge', ['Місток готовий! Мандрик побіг на той бік.', 'Аж раптом унизу щось хлюпнуло. Він вернувся подивитися.', 'Під містком пливла качка, а за нею — троє каченят.', 'Добре, що не поспішав!']],
   ['sun', ['Зійшло сонце й полоскотало променями мурашник.', 'Мандрик прокинувся і стрибнув просто в новий день.', 'Що сьогодні робити? Він мав аж сто ідей!', 'Почати він вирішив з першої. Рюкзак на спину — і в дорогу!']],
   ['kite', ['Без хвостика змій падав у траву. А з хвостиком — полетів!', 'Вище за кущі! Вище за дерева!', 'Змій смикав мотузку: «Ходи зі мною!»', '«Лети, — сміявся Мандрик. — А я тебе потримаю».']],

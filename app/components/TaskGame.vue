@@ -194,7 +194,18 @@ watch(status, async (now) => {
           v-if="!CARTOON_PRIZE"
           class="aspect-video overflow-hidden rounded-3xl bg-white shadow-2xl ring-4 ring-white sm:rounded-[2rem] sm:ring-8"
         >
+          <TripRun
+            v-if="'run' in episode"
+            ref="stage"
+            :run="episode.run"
+            :pieces="total"
+            :built="status === 'won' ? total : correct + (feedback?.kind === 'correct' ? 1 : 0)"
+            :live="status === 'won'"
+            :label="episode.lines[0]"
+            @done="told = true"
+          />
           <TripStage
+            v-else
             ref="stage"
             :episode="episode"
             :pieces="total"

@@ -29,6 +29,11 @@ function place(item: Item): string {
         v-if="shape.text"
         :font-size="shape.size"
         :fill="shape.f"
+        :stroke="shape.stroke"
+        :stroke-width="shape.w"
+        stroke-linejoin="round"
+        paint-order="stroke"
+        font-weight="800"
         text-anchor="middle"
       >
         {{ shape.text }}

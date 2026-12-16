@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { Item, Moment } from '~/utils/stage'
-import type { Episode } from '~/utils/story'
+import type { SceneEpisode } from '~/utils/story'
 
 /**
  * The stage of an episode. While the lesson goes on it is a pencil sketch on paper: what is missing is dashed, and every
  * right answer (`built` of `pieces`) adds one real piece. With `live` the paper fades, the colours come and the scene
  * plays (utils/scenes.ts); `line` tells which of the four lines of the text belongs to the moment.
  */
-const props = defineProps<{ episode: Episode, pieces: number, built: number, live: boolean }>()
+const props = defineProps<{ episode: SceneEpisode, pieces: number, built: number, live: boolean }>()
 const emit = defineEmits<{ line: [index: number], done: [] }>()
 
 const { width: W, height: H, ground: G } = STAGE

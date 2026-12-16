@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { HOUSE } from '../app/utils/house'
+import { FINALE_SECONDS, SLOT, WAIT } from '../app/utils/run'
 import { SCENES } from '../app/utils/scenes'
 import { STAGE, STORY_SECONDS, pieceX, poseAt, stageLift, tidy } from '../app/utils/stage'
 import { episodeOf } from '../app/utils/story'
@@ -10,7 +12,7 @@ describe('the maths book', () => {
   const episodes = BOOK.map(episodeOf)
 
   it('never repeats a scene or a line', () => {
-    expect(new Set(episodes.map(e => e.scene)).size).toBe(BOOK.length)
+    expect(new Set(episodes.map(e => 'run' in e ? e.run : e.scene)).size).toBe(BOOK.length)
     const lines = episodes.flatMap(e => e.lines)
     expect(new Set(lines).size).toBe(lines.length)
   })
@@ -24,8 +26,18 @@ describe('the maths book', () => {
     expect(met.size).toBe(3)
   })
 
+  it('the old house takes one short line for a lesson, up to eight words', () => {
+    const house = episodes.filter(e => 'run' in e)
+    expect(house).toHaveLength(4)
+    for (const e of house) {
+      expect(e.lines).toHaveLength(1)
+      expect(e.lines[0].split(/\s+/).filter(word => word !== '—').length).toBeLessThanOrEqual(8)
+    }
+  })
+
   it('shows exactly the ant, the friends and the new guest', () => {
     for (const e of episodes) {
+      if ('run' in e) continue
       const onStage = SCENES[e.scene]().cast.map(a => a.who).sort()
       expect(onStage, e.scene).toEqual(['ant', ...e.crew, ...(e.guest ? [e.guest] : [])].sort())
     }
@@ -34,7 +46,7 @@ describe('the maths book', () => {
 
 describe('lessons without a book', () => {
   it('get sixteen different episodes, always the same for a lesson', () => {
-    const scenes = Array.from({ length: 16 }, (_, i) => episodeOf(`reading-${i + 1}`).scene)
+    const scenes = Array.from({ length: 16 }, (_, i) => episodeOf(`reading-${i + 1}`)).map(e => 'scene' in e && e.scene)
     expect(new Set(scenes).size).toBe(16)
     expect(episodeOf('reading-3')).toEqual(episodeOf('reading-3'))
     expect(episodeOf('something-new').lines).toHaveLength(4)
@@ -60,6 +72,32 @@ describe('scenes', () => {
       }
     }
   })
+})
+
+describe('the old house', () => {
+  for (const [name, run] of Object.entries(HOUSE)) {
+    it(`${name}: eight different obstacles, each ends where the next one starts`, () => {
+      expect(new Set(run.obstacles).size).toBe(8)
+      for (const obstacle of run.obstacles) {
+        expect(poseAt(obstacle.hero, 0)).toMatchObject({ x: WAIT, y: 0, r: 0, o: 1 })
+        const end = poseAt(obstacle.hero, obstacle.seconds)
+        expect(end.x).toBe(WAIT + SLOT)
+        expect(end.y).toBeCloseTo(0)
+        expect(end).toMatchObject({ r: 0, s: 1, o: 1 })
+        expect(obstacle.seconds).toBeLessThan(3)
+      }
+    })
+
+    it(`${name}: can be drawn at any moment`, () => {
+      const layers = [...run.obstacles, run.finale]
+      for (const layer of layers) {
+        for (let t = 0; t <= FINALE_SECONDS; t += 0.1) {
+          const text = JSON.stringify([layer.back(t), layer.front?.(t) ?? [], poseAt(layer.hero, t)])
+          expect(text, `${t} s`).not.toMatch(/NaN|null|Infinity/)
+        }
+      }
+    })
+  }
 })
 
 describe('the stage', () => {
