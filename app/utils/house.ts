@@ -64,7 +64,7 @@ const WINDOW: Shape[] = [
 ]
 const PICTURE = (c: string): Shape[] => [both(box(-19, -23, 38, 46, 3), '#f6e3bd', '#b8863c', 5), fill('M-13 16Q-13 -2 0 -2Q13 -2 13 16Z', c), fill(oval(0, -8, 8), '#ffe3cf')]
 const BOOK = (c: string): Shape[] => [both(box(-21, -6, 42, 12, 3), c, '#fff', 1.5), line('M-14 -6V6', '#fff', 2)]
-const MOUSE: Shape[] = [
+export const MOUSE: Shape[] = [
   line('M-14 -4q-12 -2 -14 -12', '#b49ab0', 2.5),
   fill('M-16 0Q-16 -15 0 -15Q16 -14 20 -3Q16 1 10 0Z', '#b9b3c9'), fill(oval(6, -15, 5), '#ffc3d2'), fill(oval(13, -8, 1.6), INK), fill(oval(20, -4, 2), '#ff8fb1'),
 ]

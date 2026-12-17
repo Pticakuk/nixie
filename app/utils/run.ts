@@ -4,7 +4,7 @@ import type { TripFriend } from './trip'
 /**
  * A run: a lesson as a level of a side-scrolling game. The hero waits in front of an obstacle; every right answer
  * lets them through it (about two seconds), the last one leads into the finale. Nothing is ever lost.
- * trip/Run.vue plays it; the places with their obstacles are in their own files (house.ts, desert.ts, forest.ts).
+ * trip/Run.vue plays it; the places with their obstacles are in their own files (meadow.ts, forest.ts, desert.ts, house.ts).
  */
 
 /** Every obstacle takes one slot of the road; the hero waits at WAIT and ends at WAIT of the next slot */
@@ -35,7 +35,7 @@ export interface Finale {
   /** Darkness 0–1 */
   night?: (t: number) => number
   /** One of the friends plays a part */
-  friend?: { who: TripFriend, track: Track, onFoot?: boolean }
+  friend?: { who: TripFriend, track: Track, onFoot?: boolean | ((t: number) => boolean) }
 }
 
 export interface Room {

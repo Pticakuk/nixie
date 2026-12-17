@@ -34,10 +34,10 @@ function mushroom(h: number, colour: string, squash = 0): Shape[] {
   ]
 }
 /** A bush or a hedge `h` high */
-const BUSH = (h: number, w = 38): Shape[] => [fill(`${oval(-w * 0.5, -h * 0.34, w * 0.6, h * 0.36)}${oval(w * 0.5, -h * 0.34, w * 0.6, h * 0.36)}${oval(0, -h * 0.6, w * 0.72, h * 0.4)}`, GREEN), fill(box(-w, -h * 0.36, w * 2, h * 0.36, 8), GREEN), line(`M${-w * 0.5} ${-h * 0.5}q6 -8 12 0M${w * 0.1} ${-h * 0.75}q6 -8 12 0M${w * 0.3} ${-h * 0.3}q6 -8 12 0`, LEAF, 2.5)]
+export const BUSH = (h: number, w = 38): Shape[] => [fill(`${oval(-w * 0.5, -h * 0.34, w * 0.6, h * 0.36)}${oval(w * 0.5, -h * 0.34, w * 0.6, h * 0.36)}${oval(0, -h * 0.6, w * 0.72, h * 0.4)}`, GREEN), fill(box(-w, -h * 0.36, w * 2, h * 0.36, 8), GREEN), line(`M${-w * 0.5} ${-h * 0.5}q6 -8 12 0M${w * 0.1} ${-h * 0.75}q6 -8 12 0M${w * 0.3} ${-h * 0.3}q6 -8 12 0`, LEAF, 2.5)]
 const STUMP = (h: number, w = 34): Shape[] => [both(`M${-w - 8} 0Q${-w} -8 ${-w} ${-h}H${w}Q${w} -8 ${w + 8} 0Z`, BARK, DARK, 3), both(oval(0, -h, w, 7), '#f0d09a', DARK, 2.5), line(`${oval(0, -h, w * 0.5, 3.4)}M${-w * 0.4} ${-h * 0.6}v${h * 0.3}M${w * 0.4} ${-h * 0.45}v${h * 0.25}`, DARK, 2)]
 const THICKET: Shape[] = [line('M-62 0Q-44 -70 -18 0M-36 0Q-6 -88 22 0M0 0Q32 -72 60 0', '#7a5a78', 5), line('M-46 -32l-7 -7M-34 -34l4 -9M-8 -43l-5 -9M8 -36l8 -7M30 -36l3 -10M42 -30l9 -5', '#7a5a78', 3)]
-const BUNNY: Shape[] = [
+export const BUNNY: Shape[] = [
   fill(`${oval(-7, -52, 6, 18)}${oval(8, -52, 6, 18)}`, '#e7dff0'), fill(`${oval(-7, -50, 3, 12)}${oval(8, -50, 3, 12)}`, '#ffc3d2'),
   fill(oval(0, -10, 17, 16), '#e7dff0'), fill(oval(0, -28, 17, 14), '#e7dff0'), eyes(-30, 6), cheeks(-24, 11), fill(oval(0, -25, 2.6, 2), '#ff8fb1'), line('M-4 -21q4 3 8 0', INK, 2),
 ]
@@ -60,7 +60,7 @@ const MOLE: Shape[] = [
 ]
 const ACORN: Shape[] = [fill('M-7 -2H7Q7 10 0 13Q-7 10 -7 -2Z', '#d39a66'), fill(oval(0, -3, 9, 5), DARK), line('M0 -7V-12', DARK, 2.5)]
 const BEE = (t: number): Shape[] => [fill(oval(-2, -9 + Math.sin(t * 60) * 2, 4, 7), '#fff', 0.85), fill(oval(5, -9 - Math.sin(t * 60) * 2, 4, 7), '#fff', 0.85), both(oval(0, 0, 11, 8), '#ffd24d', INK, 1.6), line('M-3 -6V6M3 -6V6', INK, 3), fill(oval(7, -2, 1.6), INK)]
-const WATER = (from: number, to: number, t: number, f = '#5dbbea'): Shape => {
+export const WATER = (from: number, to: number, t: number, f = '#5dbbea'): Shape => {
   const n = 5
   const w = (to - from) / n
   return fill(`M${from} ${G + 12}${Array.from({ length: n }, () => `q${w / 4} ${-5 + Math.sin(t * 4) * 2} ${w / 2} 0t${w / 2} 0`).join('')}V270H${from}Z`, f)
@@ -279,7 +279,7 @@ function woods(shift: number, crown: string, trunk: string, step: number, s: num
       : [fill(box(-8, -80, 16, 80), trunk), fill(`${oval(0, -120, 48, 44)}${oval(-30, -92, 30, 26)}${oval(30, -92, 30, 26)}`, crown)],
   }))
 }
-const FLOWERS: Shape[] = [line('M-12 0V-16M4 0V-22M18 0V-13', LEAF, 2.5), fill(oval(-12, -18, 5.5), '#ff8fb1'), fill(oval(4, -24, 6), '#fff'), fill(oval(4, -24, 2.4), '#ffd76b'), fill(oval(18, -15, 5), '#ffd76b')]
+export const FLOWERS: Shape[] = [line('M-12 0V-16M4 0V-22M18 0V-13', LEAF, 2.5), fill(oval(-12, -18, 5.5), '#ff8fb1'), fill(oval(4, -24, 6), '#fff'), fill(oval(4, -24, 2.4), '#ffd76b'), fill(oval(18, -15, 5), '#ffd76b')]
 const TWIGS: Shape[] = [fill(`${oval(-12, -4, 9, 4)}${oval(10, -3, 8, 3.5)}`, '#e08a4c'), fill(oval(0, -8, 7, 4), '#ffc94d')]
 const FERNS: Shape[] = [line('M0 0Q-4 -20 -18 -24M0 0Q0 -26 2 -32M0 0Q6 -20 20 -22', LEAF, 4)]
 const ROOMS = {
