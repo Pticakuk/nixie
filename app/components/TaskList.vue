@@ -22,6 +22,9 @@ const trip = computed(() => hasTrip(props.category))
 const heroSlug = computed(() => nextSlug.value ?? (ready.value ? props.tasks.at(-1)?.slug : undefined))
 const crew = computed(() => (heroSlug.value ? episodeOf(heroSlug.value).crew : []))
 
+/** In a level with its own world the map's picture fills the whole panel */
+const hasWorld = (level: number) => trip.value && !!worldOf(props.category, level)
+
 const steps = computed(() => Math.max(levelCount(props.category), ...groups.value.map(g => g.level)))
 </script>
 
@@ -42,14 +45,14 @@ const steps = computed(() => Math.max(levelCount(props.category), ...groups.valu
       >⬇</span>
 
       <section
-        class="flex w-full animate-pop-in flex-col items-center gap-4 rounded-[2rem] bg-white/35 px-3 py-4 shadow-lg ring-4 ring-white/50 sm:gap-6 sm:rounded-[2.5rem] sm:px-8 sm:py-6 lg:w-auto lg:gap-4 lg:py-5 short:w-auto short:gap-3 short:px-4 short:py-3"
-        :class="{ 'lg:px-5': trip }"
+        class="flex w-full animate-pop-in flex-col items-center gap-4 rounded-[2rem] bg-white/35 px-3 py-4 shadow-lg ring-4 sm:gap-6 sm:rounded-[2.5rem] sm:px-8 sm:py-6 lg:w-auto lg:gap-4 lg:py-5 short:w-auto short:gap-3 short:px-4 short:py-3"
+        :class="[{ 'lg:px-5': trip }, hasWorld(group.level) ? 'overflow-hidden ring-white/80' : 'ring-white/50']"
         :style="{ animationDelay: `${g * 120}ms` }"
         :aria-label="`Рівень ${group.level}`"
       >
         <!-- three maps side by side: the level's name must not push a panel wider than its map -->
         <div
-          class="flex flex-col items-center gap-1 text-center"
+          class="relative z-10 flex flex-col items-center gap-1 text-center"
           :class="{ 'lg:max-w-52 xl:max-w-68 short:max-w-40': trip }"
         >
           <LevelBadge

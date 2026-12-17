@@ -25,6 +25,10 @@ const height = computed(() => mapHeight(props.tasks.length))
 const road = computed(() => mapRoad(props.tasks.length))
 const house = computed(() => mapSpot(props.tasks.length))
 const friend = computed(() => friendOfLevel(props.category, props.level))
+/** The picture of the level's world; it is bigger than the map, the panel cuts it (TaskList.vue) */
+const world = computed(() => worldOf(props.category, props.level))
+const id = useId()
+const lessonColor = (i: number) => world.value?.lessons[i % world.value.lessons.length] ?? candyColor(i + props.colorOffset)
 
 const hero = computed(() => {
   const i = props.tasks.findIndex(t => t.slug === props.heroSlug)
@@ -50,21 +54,92 @@ function place(i: number) {
       role="img"
       :aria-label="friend && done ? `${FRIEND_NAMES[friend]} вже живе тут` : 'Тут оселиться новий друг'"
     >
+      <template v-if="world">
+        <defs>
+          <radialGradient :id="`glow-${id}`">
+            <stop
+              offset="0"
+              stop-color="#ffe08a"
+              stop-opacity="0.85"
+            />
+            <stop
+              offset="1"
+              stop-color="#ffe08a"
+              stop-opacity="0"
+            />
+          </radialGradient>
+          <linearGradient
+            :id="`sky-${id}`"
+            gradientUnits="userSpaceOnUse"
+            x1="0"
+            x2="0"
+            y1="-230"
+            y2="60"
+          >
+            <stop
+              v-for="(colour, i) in world.sky"
+              :key="i"
+              :offset="i / (world.sky.length - 1)"
+              :stop-color="colour"
+            />
+          </linearGradient>
+          <linearGradient
+            :id="`shade-${id}`"
+            gradientUnits="userSpaceOnUse"
+            x1="0"
+            x2="0"
+            y1="0"
+            :y2="height"
+          >
+            <stop
+              v-for="([y, colour, opacity], i) in world.shade"
+              :key="i"
+              :offset="(y / height).toFixed(3)"
+              :stop-color="colour"
+              :stop-opacity="opacity"
+            />
+          </linearGradient>
+        </defs>
+        <rect
+          x="-260"
+          y="-600"
+          :width="MAP_WIDTH + 520"
+          height="760"
+          :fill="`url(#sky-${id})`"
+        />
+        <TripArt
+          :items="world.land"
+          :glow="`glow-${id}`"
+        />
+      </template>
       <path
         :d="road"
         fill="none"
-        stroke="#fbe6bf"
+        :stroke="world?.road ?? '#fbe6bf'"
         stroke-width="30"
         stroke-linecap="round"
       />
       <path
         :d="road"
         fill="none"
-        stroke="#e3b877"
+        :stroke="world?.dash ?? '#e3b877'"
         stroke-width="4"
         stroke-dasharray="1 13"
         stroke-linecap="round"
       />
+      <template v-if="world">
+        <rect
+          x="-260"
+          y="0"
+          :width="MAP_WIDTH + 520"
+          :height="height + 600"
+          :fill="`url(#shade-${id})`"
+        />
+        <TripArt
+          :items="world.lights"
+          :glow="`glow-${id}`"
+        />
+      </template>
       <g
         v-if="friend"
         :transform="`translate(${house.x} ${house.y + 34}) scale(0.82)`"
@@ -87,7 +162,9 @@ function place(i: number) {
         :category="category"
         :task="task"
         :index="i"
-        :color="candyColor(i + colorOffset)"
+        :class="{ 'rounded-full ring-3 ring-(--ring) sm:ring-4 lg:ring-3 xl:ring-4 short:ring-2': world }"
+        :style="{ '--ring': world?.ring }"
+        :color="lessonColor(i)"
         :done="isDone(task.slug)"
       />
     </div>

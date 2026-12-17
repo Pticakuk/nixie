@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { emptyProgress, withLessonDone } from '../app/utils/progress'
 import { friendOfLevel, hasTrip, isLevelDone, mapHeight, mapRoad, mapSpot } from '../app/utils/trip'
+import { worldOf } from '../app/utils/worlds'
 
 const lessons = [['a', 1], ['b', 1], ['c', 2], ['d', 3]].map(([slug, level]) => ({
   id: `${slug}`, name: `${slug}`, slug: `${slug}`, level: Number(level),
@@ -27,5 +28,14 @@ describe('level map', () => {
     expect([0, 1, 2, 3, 4].map(i => mapSpot(i).x)).toEqual([60, 170, 280, 280, 170])
     expect(mapHeight(4)).toBeGreaterThan(mapSpot(4).y)
     expect(mapRoad(4).startsWith('M60 ')).toBe(true)
+  })
+})
+
+describe('worlds of the levels', () => {
+  it('the first maths level is the forest, with a colour for each of its eight lessons', () => {
+    const forest = worldOf('mathematics', 1)!
+    expect(forest.lessons).toHaveLength(8)
+    expect(JSON.stringify(forest)).not.toMatch(/NaN|null|undefined/)
+    expect(worldOf('reading', 1)).toBeUndefined()
   })
 })

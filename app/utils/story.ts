@@ -91,5 +91,6 @@ export function episodeOf(slug: string): Episode {
   if (own) return own
   const number = Math.max(1, Number(slug.match(/(\d+)$/)?.[1] ?? 1))
   const [scene, lines] = ALONE[(number - 1) % ALONE.length]!
-  return { scene, lines, crew: [], solo: true }
+  // maths 5–8 wait for their forest runs; on the map the snail must not disappear meanwhile
+  return { scene, lines, crew: /^count-[5-8]$/.test(slug) ? ['snail'] : [], solo: true }
 }
