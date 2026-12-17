@@ -89,7 +89,7 @@ const spray = (t: number, x: number, h: number): Item[] => Array.from({ length: 
 /* ---------- Obstacles ---------- */
 
 const SAIL: Track = [[0, 124, -14], [0.5, 124, -14], [1.9, 310, -14, { hop: 18, hops: 3 }], [2.5, 316, -14]]
-const DESERT_OBSTACLES = {
+export const DESERT_OBSTACLES = {
   camel: {
     seconds: 2.6,
     hero: [[0, WAIT], [0.6, 126, -58, { hop: 34 }], [2, 312, -58], [2.6, END, 0, { hop: 18 }]],
