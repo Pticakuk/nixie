@@ -1,9 +1,10 @@
 import type { Item, Key, Shape, Track } from './stage'
+import type { TripFriend } from './trip'
 
 /**
  * A run: a lesson as a level of a side-scrolling game. The hero waits in front of an obstacle; every right answer
  * lets them through it (about two seconds), the last one leads into the finale. Nothing is ever lost.
- * trip/Run.vue plays it; the places with their obstacles are in their own files (house.ts).
+ * trip/Run.vue plays it; the places with their obstacles are in their own files (house.ts, desert.ts).
  */
 
 /** Every obstacle takes one slot of the road; the hero waits at WAIT and ends at WAIT of the next slot */
@@ -33,13 +34,17 @@ export interface Finale {
   front?: (t: number) => Item[]
   /** Darkness 0–1 */
   night?: (t: number) => number
-  /** Somebody of the old friends is found here */
-  frog?: Track
+  /** One of the friends plays a part */
+  friend?: { who: TripFriend, track: Track }
 }
 
 export interface Room {
   wall: string
+  /** Wallpaper; outdoors there is none, `far` draws the sky and the hills for the camera's place instead */
   stripe: string
+  far?: (camera: number) => Item[]
+  /** What is seen in the holes of the floor */
+  pit?: string
   floor: string
   board: string
   /** Furniture on the wall of slot `i` */

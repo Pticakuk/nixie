@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import type { Run } from '~/utils/run'
 import type { Item } from '~/utils/stage'
-import type { RunName } from '~/utils/house'
+import type { RunName } from '~/utils/runs'
 
 /**
  * A lesson as a level of a side-scrolling game (utils/run.ts). The picture stands still while the child thinks;
@@ -12,7 +13,7 @@ const emit = defineEmits<{ done: [] }>()
 
 const { width: W, height: H, ground: G } = STAGE
 const glow = `run-glow-${useId()}`
-const level = computed(() => HOUSE[props.run])
+const level = computed(() => RUNS[props.run] as Run)
 const n = computed(() => Math.max(1, props.pieces))
 
 /** Obstacles behind the hero, and seconds inside the current one (or inside the finale when all are behind) */
@@ -87,11 +88,11 @@ const hero = computed(() => {
     happy: inFinale.value ? t.value > 4 : !!still,
   }
 })
-const frog = computed(() => {
-  const track = level.value.finale.frog
-  if (!track || !inFinale.value) return undefined
+const friend = computed(() => {
+  const { who, track } = level.value.finale.friend ?? {}
+  if (!who || !track || !inFinale.value) return undefined
   const p = poseAt(track, t.value)
-  return { transform: tidy(`translate(${n.value * SLOT + p.x} ${G + p.y}) scale(${p.face * 0.5} 0.5)`), o: p.o }
+  return { transform: tidy(`translate(${n.value * SLOT + p.x} ${G + p.y}) scale(${p.face * 0.5} 0.5)`), o: p.o, who, moving: p.moving || (who === 'ladybug' && p.y < -2), onFoot: p.y > -2 }
 })
 
 /** The camera runs with the hero; in the finale it settles on the whole room */
@@ -134,6 +135,7 @@ const floor = computed(() => {
   return parts
 })
 const stripes = computed(() => {
+  if (level.value.room.far) return []
   const first = Math.floor(camera.value / 60)
   return Array.from({ length: 10 }, (_, i) => (first + i) * 60)
 })
@@ -144,7 +146,7 @@ const stripes = computed(() => {
     :viewBox="`0 0 ${W} ${H}`"
     class="block size-full"
     role="img"
-    :aria-label="live ? label : `Мандрик у старому домі. Пройдено: ${built} з ${pieces}`"
+    :aria-label="live ? label : `Мандрик у дорозі. Пройдено: ${built} з ${pieces}`"
   >
     <defs>
       <radialGradient :id="glow">
@@ -165,6 +167,11 @@ const stripes = computed(() => {
       :height="H"
       :fill="level.room.wall"
     />
+    <TripArt
+      v-if="level.room.far"
+      :items="level.room.far(camera)"
+      :glow="glow"
+    />
     <g :transform="tidy(`translate(${-camera} 0)`)">
       <rect
         v-for="x in stripes"
@@ -179,7 +186,7 @@ const stripes = computed(() => {
         :y="G - 4"
         :width="W + 10"
         :height="H"
-        fill="#2f2a55"
+        :fill="level.room.pit ?? '#2f2a55'"
       />
       <g
         v-for="part in floor"
@@ -221,14 +228,16 @@ const stripes = computed(() => {
         />
       </g>
       <g
-        v-if="frog"
-        :transform="frog.transform"
-        :opacity="frog.o"
+        v-if="friend"
+        :transform="friend.transform"
+        :opacity="friend.o"
       >
         <TripFriend
-          kind="frog"
+          :kind="friend.who"
           :time="t"
-          happy
+          :moving="friend.moving"
+          :on-foot="friend.onFoot"
+          :happy="t > 4"
         />
       </g>
       <g

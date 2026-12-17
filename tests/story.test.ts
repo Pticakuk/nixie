@@ -1,6 +1,7 @@
+import type { Run } from '../app/utils/run'
 import { describe, expect, it } from 'vitest'
-import { HOUSE } from '../app/utils/house'
 import { FINALE_SECONDS, SLOT, WAIT } from '../app/utils/run'
+import { RUNS } from '../app/utils/runs'
 import { SCENES } from '../app/utils/scenes'
 import { STAGE, STORY_SECONDS, pieceX, poseAt, stageLift, tidy } from '../app/utils/stage'
 import { episodeOf } from '../app/utils/story'
@@ -26,13 +27,20 @@ describe('the maths book', () => {
     expect(met.size).toBe(3)
   })
 
-  it('the old house takes one short line for a lesson, up to eight words', () => {
-    const house = episodes.filter(e => 'run' in e)
-    expect(house).toHaveLength(4)
-    for (const e of house) {
+  it('a run takes one short line for a lesson, up to eight words', () => {
+    const runs = episodes.filter(e => 'run' in e)
+    expect(runs).toHaveLength(8)
+    for (const e of runs) {
       expect(e.lines).toHaveLength(1)
       expect(e.lines[0].split(/\s+/).filter(word => word !== '—').length).toBeLessThanOrEqual(8)
     }
+  })
+
+  it('neighbouring runs share no obstacles', () => {
+    const runs = episodes.flatMap(e => 'run' in e ? [RUNS[e.run]] : [])
+    runs.slice(1).forEach((run, i) => {
+      expect(run.obstacles.filter(obstacle => runs[i]!.obstacles.includes(obstacle))).toHaveLength(0)
+    })
   })
 
   it('shows exactly the ant, the friends and the new guest', () => {
@@ -74,8 +82,8 @@ describe('scenes', () => {
   })
 })
 
-describe('the old house', () => {
-  for (const [name, run] of Object.entries(HOUSE)) {
+describe('runs', () => {
+  for (const [name, run] of Object.entries(RUNS) as [string, Run][]) {
     it(`${name}: eight different obstacles, each ends where the next one starts`, () => {
       expect(new Set(run.obstacles).size).toBe(8)
       for (const obstacle of run.obstacles) {

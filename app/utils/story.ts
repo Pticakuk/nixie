@@ -1,4 +1,4 @@
-import type { RunName } from './house'
+import type { RunName } from './runs'
 import type { SceneName } from './scenes'
 import type { TripFriend } from './trip'
 
@@ -109,44 +109,13 @@ const MATHS_BOOK: Record<string, Episode> = {
       '«Ви бачили?!» — «Бачили! Бачили!»',
     ],
   },
-  'math-5': {
-    scene: 'kite', crew: ['snail', 'ladybug'],
-    lines: [
-      'Без хвостика змій падав у траву. А з хвостиком — полетів!',
-      '«Йому не страшно?» — спитала Крапка. «Його тримає вітер», — відповів Тихон.',
-      'Крапка розправила крильця… і вітер потримав і її!',
-      'Недовго й невисоко. Зате по-справжньому.',
-    ],
-  },
-  'math-6': {
-    scene: 'balloons', crew: ['snail', 'ladybug'],
-    lines: [
-      'Кошик піднявся в небо, і живопліт лишився внизу.',
-      'Ой! Одна кулька відв\'язалася й полетіла геть!',
-      'Крапка забула, що боїться, — і наздогнала її!',
-      '«Я літала… сама», — прошепотіла вона, коли кошик сів у траву.',
-    ],
-  },
-  'math-7': {
-    scene: 'rainbow', crew: ['snail', 'ladybug'],
-    lines: [
-      'Просто посеред лугу виросла веселка.',
-      '«А що там, з іншого боку?» — спитав Тихон. Знизу не видно.',
-      '«Я подивлюся!» — сказала Крапка і полетіла над усіма кольорами.',
-      '«Там галявина з маками! Ходімо, я покажу дорогу!»',
-    ],
-  },
-  'math-8': {
-    scene: 'cake', crew: ['snail', 'ladybug'],
-    lines: [
-      'Серед маків Крапка знайшла собі дім із червоним дахом.',
-      'Друзі спекли пиріг. Кожна свічка — за сміливий вчинок.',
-      '«За пеньок, за вітер, за кульку… Невже це все я?»',
-      'Фух! Крапка задула свічки й загадала: хай друзів стане більше.',
-    ],
-  },
+  // The desert, made as a run; at its end the ladybug flies for the first time
+  'math-5': { run: 'dunes', crew: ['snail', 'ladybug'], lines: ['Кактус просто хотів обійматися!'] },
+  'math-6': { run: 'canyon', crew: ['snail', 'ladybug'], lines: ['Під піском спав кит!'] },
+  'math-7': { run: 'pyramid', crew: ['snail', 'ladybug'], lines: ['У мумії сховалося кошеня!'] },
+  'math-8': { run: 'night', crew: ['snail', 'ladybug'], lines: ['Крапка злетіла вище за бурю!'] },
 
-  // 3. The old house with ghosts (the first place made as a run), and the frog: «I only sing when nobody hears»
+  // 3. The old house with ghosts (also a run), and the frog: «I only sing when nobody hears»
   'math-9': { run: 'hall', crew: ['snail', 'ladybug'], lines: ['Привид боявся темряви!'] },
   'math-10': { run: 'library', crew: ['snail', 'ladybug'], lines: ['Привид загубив свою ковдру!'] },
   'math-11': { run: 'kitchen', crew: ['snail', 'ladybug'], lines: ['Рятуйся, каша тікає!'] },

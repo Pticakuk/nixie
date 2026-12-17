@@ -73,7 +73,7 @@ const MIRROR = (t: number): Shape[] => [
   line(`M${-14 + Math.sin(t * 3) * 3} -58q14 -26 28 0q-6 22 -18 12q-8 -10 6 -12`, '#fff', 3, 0.8),
 ]
 /** Things drop in one after another and stay */
-const drop = (t: number, i: number, every = 0.16) => ramp(t, i * every, i * every + 0.28)
+export const drop = (t: number, i: number, every = 0.16) => ramp(t, i * every, i * every + 0.28)
 
 /* ---------- Obstacles ---------- */
 
@@ -346,7 +346,14 @@ const ROOMS = {
 
 /* ---------- Finales ---------- */
 
-const sparkle = (t: number, x: number, y: number, n = 6): Item[] => Array.from({ length: n }, (_, i) => {
+/** One of the sixteen big lanterns the wind has carried away, coming back on its rope; `on` — light, 0–1 */
+export const bigLantern = (x: number, y: number, on: number, colour = '#ff8fb1'): Item => ({ x, y, art: [
+  ...(on ? [fill(oval(0, 20, 120 * on), 'glow')] : []), line('M0 -120V-12', '#b8863c', 4),
+  both(box(-26, -12, 52, 64, 18), on > 0.5 ? colour : '#8f84c4', '#fff', 4), fill(box(-14, -18, 28, 8, 3), '#e0b04a'),
+  ...(on ? [fill(oval(0, 20, 10, 15), '#fff6cf')] : []),
+] })
+
+export const sparkle = (t: number, x: number, y: number, n = 6): Item[] => Array.from({ length: n }, (_, i) => {
   const k = (t * 0.7 + i / n) % 1
   const a = (i * 2 * Math.PI) / n + t
   return { x: x + Math.cos(a) * (16 + k * 60), y: y + Math.sin(a) * (12 + k * 44), o: 1 - k, art: [{ text: i % 2 ? '✨' : '⭐', size: 16 }] }
@@ -437,7 +444,7 @@ function ghostCook(t: number, i: number): Item {
 const voice: Finale = {
   night: t => 0.5 * (1 - ramp(t, 4.6, 5.4)),
   hero: [[0, WAIT], [1, 96], [1.6, 84, 0, { hop: 8, face: 1 }], [3, 176], [3.4, 176], [3.8, 188, 0, { hop: 10 }], [5, 150, 0, { face: 1 }], [6, 150, 0, { hop: 14, hops: 2 }], [11, 150, 0, { hop: 18, hops: 7, face: 1 }]],
-  frog: [[0, 300, -54, { o: 0, face: -1 }], [3.8, 300, -54, { o: 0, face: -1 }], [4, 300, -54, { face: -1 }], [6, 300, -54, { face: -1 }], [11, 300, -54, { hop: 12, hops: 7, face: -1 }]],
+  friend: { who: 'frog', track: [[0, 300, -54, { o: 0, face: -1 }], [3.8, 300, -54, { o: 0, face: -1 }], [4, 300, -54, { face: -1 }], [6, 300, -54, { face: -1 }], [11, 300, -54, { hop: 12, hops: 7, face: -1 }]] },
   back: (t) => {
     const loud = 1 + 0.07 * Math.sin(t * 18) * (1 - ramp(t, 3.4, 3.8)) + 0.04 * Math.sin(t * 9)
     return [
@@ -461,7 +468,7 @@ const voice: Finale = {
             return { x: 372 + Math.sin(k * 6 + i) * 14, y: 110 - k * 80, o: Math.sin(k * Math.PI), art: [{ text: i % 2 ? '♫' : '♪', size: 26, f: candyColor(i) }] }
           })
         : []),
-      ...(t > 7 ? [{ x: 230, y, art: [...(on ? [fill(oval(0, 20, 120 * on), 'glow')] : []), line('M0 -120V-12', '#b8863c', 4), both(box(-26, -12, 52, 64, 18), on > 0.5 ? '#ff8fb1' : '#8f84c4', '#fff', 4), fill(box(-14, -18, 28, 8, 3), '#e0b04a'), ...(on ? [fill(oval(0, 20, 10, 15), '#fff6cf')] : [])] }] : []),
+      ...(t > 7 ? [bigLantern(230, y, on)] : []),
       ...(t > 8.8 ? sparkle(t, 230, y + 20, 8) : []),
     ]
   },
@@ -469,14 +476,14 @@ const voice: Finale = {
 
 /* ---------- Four lessons ---------- */
 
-const o = OBSTACLES as Record<keyof typeof OBSTACLES, Obstacle>
+export const HOUSE_OBSTACLES = OBSTACLES as Record<keyof typeof OBSTACLES, Obstacle>
+const o = HOUSE_OBSTACLES
 export const HOUSE = {
   hall: { room: ROOMS.hall, finale: lightOn, obstacles: [o.door, o.gap, o.ghost, o.stairs, o.shadow, o.chandelier, o.portrait, o.ball] },
   library: { room: ROOMS.library, finale: blanket, obstacles: [o.books, o.sofa, o.web, o.piano, o.mirror, o.carpet, o.crates, o.mice] },
   kitchen: { room: ROOMS.kitchen, finale: porridge, obstacles: [o.toaster, o.ball, o.teapot, o.door, o.gap, o.ghost, o.chandelier, o.stairs] },
   attic: { room: ROOMS.attic, finale: voice, obstacles: [o.umbrella, o.mice, o.jackbox, o.web, o.books, o.mirror, o.crates, o.carpet] },
 } satisfies Record<string, Run>
-export type RunName = keyof typeof HOUSE
 
 /** The way to the finale for a lesson with `n` right answers */
 export function runKeys(run: Run, i: number): Obstacle {
