@@ -17,10 +17,20 @@ const props = defineProps<{
   crew: TripFriend[]
   /** The level is finished: its friend has moved in */
   done: boolean
+  /** Development only: how many lessons to show as finished */
+  pretend?: number
 }>()
 
-const { isDone } = useProgress()
+const { isDone: reallyDone } = useProgress()
+const isDone = (slug: string) => (props.pretend === undefined ? reallyDone(slug) : props.tasks.findIndex(t => t.slug === slug) < props.pretend)
+const now = computed(() => (props.pretend === undefined ? props.heroSlug : props.tasks[props.pretend]?.slug))
+const complete = computed(() => (props.pretend === undefined ? props.done : props.pretend >= props.tasks.length))
 
+/** The big lantern without its long rope */
+const goal = computed(() => {
+  const lantern = bigLantern(0, 0, complete.value ? 1 : 0, '#ffb86b')
+  return [{ ...lantern, art: [line('M-9 -18Q-9 -32 0 -32Q9 -32 9 -18', '#b8863c', 4), ...lantern.art!.filter(shape => shape.f)] }]
+})
 const height = computed(() => mapHeight(props.tasks.length))
 const road = computed(() => mapRoad(props.tasks.length))
 const house = computed(() => mapSpot(props.tasks.length))
@@ -28,7 +38,7 @@ const friend = computed(() => friendOfLevel(props.category, props.level))
 /** The picture of the level's world; it is bigger than the map, the panel cuts it (TaskList.vue) */
 const world = computed(() => worldOf(props.category, props.level))
 const id = useId()
-const lessonColor = (i: number) => world.value?.lessons[i % world.value.lessons.length] ?? candyColor(i + props.colorOffset)
+const lessonColor = (i: number) => world.value!.lessons[i % world.value!.lessons.length]!
 
 const hero = computed(() => {
   const i = props.tasks.findIndex(t => t.slug === props.heroSlug)
@@ -101,10 +111,10 @@ function place(i: number) {
           </linearGradient>
         </defs>
         <rect
-          x="-260"
-          y="-600"
-          :width="MAP_WIDTH + 520"
-          height="760"
+          x="-560"
+          y="-900"
+          :width="MAP_WIDTH + 1120"
+          height="1060"
           :fill="`url(#sky-${id})`"
         />
         <TripArt
@@ -129,10 +139,10 @@ function place(i: number) {
       />
       <template v-if="world">
         <rect
-          x="-260"
+          x="-560"
           y="0"
-          :width="MAP_WIDTH + 520"
-          :height="height + 600"
+          :width="MAP_WIDTH + 1120"
+          :height="height + 900"
           :fill="`url(#shade-${id})`"
         />
         <TripArt
@@ -140,8 +150,24 @@ function place(i: number) {
           :glow="`glow-${id}`"
         />
       </template>
+      <!-- a world ends with a big lantern the wind has carried away; it lights up after the last lesson -->
       <g
-        v-if="friend"
+        v-if="world"
+        :transform="`translate(${house.x} ${house.y - 8})`"
+      >
+        <TripArt
+          :items="goal"
+          :glow="`glow-${id}`"
+        />
+        <text
+          v-if="!complete"
+          y="33"
+          text-anchor="middle"
+          class="fill-white font-adigiana text-[48px]"
+        >?</text>
+      </g>
+      <g
+        v-else-if="friend"
         :transform="`translate(${house.x} ${house.y + 34}) scale(0.82)`"
       >
         <TripHouse
@@ -155,23 +181,37 @@ function place(i: number) {
       v-for="(task, i) in tasks"
       :key="task.id"
       class="absolute -translate-1/2"
-      :style="place(i)"
+      :class="task.slug === now ? 'z-10' : ''"
+      :style="[place(i), { width: `${(world && task.slug === now ? 31 : 22.5)}%`, fontSize: 'min(9vw, 4.4dvh)' }]"
     >
+      <TripSpot
+        v-if="world"
+        class="aspect-square"
+        :class="task.slug === now ? 'z-10' : ''"
+        :style="{ width: '100%' }"
+        :state="task.slug === now ? 'now' : isDone(task.slug) ? 'done' : 'ahead'"
+        :to="`/${category}/${task.slug}`"
+        :name="task.name"
+        :number="lessonNumber(task.name, i)"
+        :color="lessonColor(i)"
+        :finale="world.finales[i % world.finales.length]!"
+        :crew="crew"
+        :left="mapSpot(i + 1).x < mapSpot(i).x || (i > 0 && mapSpot(i).x < mapSpot(i - 1).x)"
+      />
       <LessonBubble
-        class="size-16 text-3xl sm:size-20 sm:text-4xl lg:size-12 lg:text-2xl xl:size-15 xl:text-3xl short:size-9 short:text-lg"
+        v-else
+        class="aspect-square text-[length:min(9vw,4.4dvh)]"
         :category="category"
         :task="task"
         :index="i"
-        :class="{ 'rounded-full ring-3 ring-(--ring) sm:ring-4 lg:ring-3 xl:ring-4 short:ring-2': world }"
-        :style="{ '--ring': world?.ring }"
-        :color="lessonColor(i)"
+        :color="candyColor(i + colorOffset)"
         :done="isDone(task.slug)"
       />
     </div>
 
     <!-- above the buttons, but taps go through to them -->
     <svg
-      v-if="hero"
+      v-if="hero && !world"
       :viewBox="`0 0 ${MAP_WIDTH} ${height}`"
       class="pointer-events-none absolute inset-0 size-full animate-pop-in overflow-visible"
       aria-hidden="true"

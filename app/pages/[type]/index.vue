@@ -19,7 +19,19 @@ watch(type, now => (hint.value = lessonsLine(now)))
 </script>
 
 <template>
-  <div class="flex w-full max-w-6xl flex-col items-center gap-6 sm:gap-10 lg:gap-6 short:gap-3">
+  <div v-if="hasTrip(type) && tasks.length">
+    <BackLink to="/" />
+    <TripWorld
+      :category="type"
+      :title="category?.name ?? type"
+      :tasks="tasks"
+      :hint="hint"
+    />
+  </div>
+  <div
+    v-else
+    class="flex w-full max-w-6xl flex-col items-center gap-6 sm:gap-10 lg:gap-6 short:gap-3"
+  >
     <BackLink to="/" />
 
     <header class="flex animate-pop-in items-center gap-3 sm:gap-4 short:absolute short:inset-x-0 short:top-3 short:justify-center">

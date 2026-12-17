@@ -8,6 +8,9 @@ import { MAP_WIDTH } from './trip'
  * Coordinates are those of the map (utils/trip.ts); the picture is wider and higher than the map and fills the whole panel.
  */
 export interface World {
+  name: string
+  /** The end of every lesson: who or what is waiting there (feet at y = 30, about 60 high) */
+  finales: Shape[][]
   /** Sky from top to bottom */
   sky: string[]
   road: string
@@ -24,12 +27,21 @@ export interface World {
   lights: Item[]
 }
 
-const LEFT = -260
-const RIGHT = MAP_WIDTH + 260
+/** A phone held sideways sees the widest piece of the world */
+const LEFT = -560
+const RIGHT = MAP_WIDTH + 560
 const INK = '#3b2a4f'
 
 const hill = (y: number, f: string, bend = 14): Item => ({ art: [fill(`M${LEFT} ${y + 8}Q-60 ${y - bend} ${MAP_WIDTH / 2} ${y}T${RIGHT} ${y - 4}V${y + 700}H${LEFT}Z`, f)] })
 const grass = (x: number, y: number, f: string): Item => ({ x, y, art: [line('M-6 0Q-7 -7 -11 -10M0 0V-13M6 0Q7 -7 11 -10', f, 2.6)] })
+
+/** `middle` by hand, and then every `step` to both sides as far as the picture goes */
+const row = (middle: number[], step: number, left = 8 - step, right = MAP_WIDTH - 10 + step): number[] => {
+  const list = [...middle]
+  for (let x = left; x > LEFT; x -= step) list.push(x)
+  for (let x = right; x < RIGHT; x += step) list.push(x)
+  return list
+}
 
 /* ---------- The forest ---------- */
 
@@ -49,7 +61,34 @@ const BUNNY: Shape[] = [fill(`${oval(-5, -24, 3.6, 10)}${oval(5, -24, 3.6, 10)}`
 const OWL: Shape[] = [fill('M-11 -2Q-13 -24 0 -24Q13 -24 11 -2Q0 4 -11 -2Z', '#a98467'), fill('M-11 -19L-9 -29L-2 -23ZM11 -19L9 -29L2 -23Z', '#a98467'), fill(`${oval(-5, -16, 5)}${oval(5, -16, 5)}`, '#fff3c9'), fill(`${oval(-5, -16, 2.4)}${oval(5, -16, 2.4)}`, INK), fill('M-2 -12H2L0 -8Z', '#ffb347')]
 const bush = (x: number, y: number, s: number, f: string): Item => ({ x, y, s, art: [fill(`${oval(-16, -9, 15, 12)}`, f), fill(oval(15, -9, 16, 12), f), fill(oval(0, -15, 17, 15), f)] })
 
+const eyes = (x: number, y: number, dx: number, r = 2.6): Shape => fill(`${oval(x - dx, y, r, r * 1.3)}${oval(x + dx, y, r, r * 1.3)}`, INK)
+const cheeks = (x: number, y: number, dx: number): Shape => fill(`${oval(x - dx, y, 3.6, 2.5)}${oval(x + dx, y, 3.6, 2.5)}`, '#ff8fb1', 0.75)
+const smile = (x: number, y: number): Shape => line(`M${x - 4} ${y}q4 4 8 0`, INK, 2.2)
+const needles = Array.from({ length: 11 }, (_, i) => Math.PI * (1.02 - i / 10.4))
+  .map(a => `L${Math.cos(a) * 33} ${12 - Math.sin(a) * 36}L${Math.cos(a - 0.14) * 25} ${12 - Math.sin(a - 0.14) * 27}`).join('')
+/** A draft until the owner has approved the eight stories of the forest */
+const FOREST_FINALES: Shape[][] = [
+  // the wind has left one little lantern
+  [line('M-30 -14H2Q14 -14 13 -22Q9 -28 4 -22M-30 20H-16', '#9fcdee', 4), line('M6 -24V-14', '#b8863c', 3), both(box(-12, -14, 36, 42, 12), '#ffd76b', '#fff', 3), fill(box(-2, -18, 16, 7, 3), '#e0b04a'), fill(oval(6, 8, 7, 10), '#fff6cf')],
+  // the bunny
+  [both(`${oval(-8, -20, 6, 15)}${oval(8, -20, 6, 15)}`, '#f3ecf8', '#d9cfe6', 2), fill(`${oval(-8, -19, 2.8, 10)}${oval(8, -19, 2.8, 10)}`, '#ffc3d2'), both(oval(0, 10, 22, 20), '#f3ecf8', '#d9cfe6', 2), eyes(0, 6, 8), cheeks(0, 14, 14), fill(oval(0, 12, 3, 2.2), '#ff8fb1'), smile(0, 16)],
+  // Тихон the snail
+  [both('M-30 30Q-34 12 -24 4Q-14 2 -14 14Q-12 20 30 22Q36 28 28 30Z', '#ffd9a0', '#e8b878', 2), line('M-26 6L-31 -8M-20 5L-18 -9', '#ffd9a0', 4), fill(`${oval(-31, -10, 4.4)}${oval(-18, -11, 4.4)}`, '#fff'), fill(`${oval(-31, -10, 2.2)}${oval(-18, -11, 2.2)}`, INK), both(oval(9, 0, 23), '#5dbbea', '#fff', 2.5), line('M9 0q7 -6 10 2q1 10 -9 10q-13 -1 -12 -13q2 -13 15 -13', '#fff', 4), line('M-29 16q4 4 7 0', INK, 2)],
+  // the beaver
+  [both(`${oval(-15, -15, 6)}${oval(15, -15, 6)}`, '#a8714b', '#8a5a3a', 2), both('M-24 6Q-26 -22 0 -22Q26 -22 24 6Q22 30 0 30Q-22 30 -24 6Z', '#b98058', '#8a5a3a', 2), fill(oval(0, 9, 14, 10), '#ecc9a0'), eyes(0, -5, 9), fill(oval(0, 3, 4.5, 3.2), INK), both(box(-5, 13, 10, 9, 2), '#fff', '#d9cfe6', 1.5), line('M0 13V21', '#d9cfe6', 1.5)],
+  // the hedgehog
+  [both(`M-30 26${needles}L30 26Z`, '#8a6a5c', '#6d5146', 2), both(oval(0, 12, 20, 17), '#f6dcb8', '#e2bd8c', 2), eyes(0, 8, 8), cheeks(0, 16, 13), fill(oval(0, 14, 3.6, 2.8), INK), smile(0, 19)],
+  // the bear
+  [both(`${oval(-19, -15, 9)}${oval(19, -15, 9)}`, '#a8714b', '#8a5a3a', 2), fill(`${oval(-19, -15, 4.5)}${oval(19, -15, 4.5)}`, '#e6b98c'), both(oval(0, 4, 27, 25), '#a8714b', '#8a5a3a', 2), fill(oval(0, 13, 13, 10), '#ecc9a0'), line('M-15 1q4 4 8 0M7 1q4 4 8 0', INK, 2.6), fill(oval(0, 9, 4.5, 3.2), INK), smile(0, 15)],
+  // the owl
+  [fill('M-22 -12L-21 -28L-6 -18ZM22 -12L21 -28L6 -18Z', '#8a6a5c'), both('M-25 4Q-26 -22 0 -22Q26 -22 25 4Q24 30 0 30Q-24 30 -25 4Z', '#a98467', '#8a6a5c', 2), fill(oval(0, 17, 13, 11), '#e6cba8'), fill(`${oval(-10, -4, 10)}${oval(10, -4, 10)}`, '#fff3c9'), fill(`${oval(-9, -4, 4.4)}${oval(9, -4, 4.4)}`, INK), fill('M-4 3H4L0 11Z', '#ffb347')],
+  // the dragon of fireflies
+  [fill('M-16 -14L-24 -30L-6 -22ZM16 -14L24 -30L6 -22Z', '#ffd76b'), fill('M-6 -20L0 -32L6 -20Z', '#ffb347'), both('M-25 -2Q-24 -23 0 -23Q24 -23 25 -2Q27 28 0 29Q-27 28 -25 -2Z', '#7ccf8a', '#4fa866', 2), fill(oval(0, 14, 16, 11), '#c9efb4'), eyes(0, -6, 10, 3.2), cheeks(0, 3, 18), fill(`${oval(-5, 10, 2)}${oval(5, 10, 2)}`, '#4fa866'), smile(0, 17)],
+]
+
 const FOREST: World = {
+  name: 'Ліс',
+  finales: FOREST_FINALES,
   sky: ['#a9c9ee', '#ffd9c7', '#ffe9b8'],
   road: '#f3d9a6',
   dash: '#b98a5f',
@@ -59,18 +98,20 @@ const FOREST: World = {
     // dawn: the sun is only a little above the trees, the mist has not gone yet
     { x: 262, y: 16, art: [fill(oval(0, 0, 120), 'glow'), fill(oval(0, 0, 31), '#ffd05c')] },
     hill(44, '#b5d9a8'),
-    ...[-230, -190, -150, -112, -74, -30, 8, 44, 120, 158, 196, 236, 290, 330, 372, 410, 452, 496, 540].map((x, i) => fir(x, 54 - (i % 3) * 3, 0.66 + (i % 4) * 0.1, '#8fc09a', '#a9d1ac')),
+    ...row([8, 44, 120, 158, 196, 236, 290, 330], 40).map((x, i) => fir(x, 54 - (i % 3) * 3, 0.66 + (i % 4) * 0.1, '#8fc09a', '#a9d1ac')),
     tree(-96, 66, 1, '#7dbb86', '#a3d3a0'), tree(82, 60, 0.86, '#7dbb86', '#a3d3a0'), tree(412, 66, 1.1, '#7dbb86', '#a3d3a0'), tree(206, 58, 0.74, '#86c18b', '#a9d6a4'),
-    { x: 150, y: 52, o: 0.55, art: [fill(box(-330, -5, 260, 10, 5), '#fff'), fill(box(-30, -9, 190, 9, 4.5), '#fff'), fill(box(200, -3, 220, 10, 5), '#fff')] },
+    { x: 150, y: 52, o: 0.55, art: [fill(box(-640, -5, 570, 10, 5), '#fff'), fill(box(-30, -9, 190, 9, 4.5), '#fff'), fill(box(200, -3, 520, 10, 5), '#fff')] },
     hill(64, '#9ed48b'),
     bud(8, 88), bud(20, 94), bud(318, 78), bud(114, 156), bud(128, 160), bud(228, 152), grass(34, 160, '#6fb56e'), grass(170, 156, '#6fb56e'), grass(252, 158, '#6fb56e'), grass(-40, 120, '#6fb56e'), grass(366, 112, '#6fb56e'),
     { art: [dew(24, 150), dew(44, 148), dew(160, 145), dew(181, 145), dew(242, 147), dew(262, 146), dew(-50, 108), dew(376, 100)] },
     // the day: everything is open, everybody is out
     fir(-120, 196, 0.9, '#4fa866', '#6fbd80'), fir(-70, 196, 1.05, '#4fa866', '#6fbd80'), tree(-22, 194, 0.94, '#5cb978', '#8fd58f'), tree(368, 196, 1, '#5cb978', '#8fd58f'), fir(420, 196, 1.05, '#4fa866', '#6fbd80'), fir(466, 196, 0.9, '#4fa866', '#6fbd80'),
+    ...row([], 62, -180, 520).map((x, i) => i % 3 ? fir(x, 197, 0.92 + (i % 2) * 0.14, '#4fa866', '#6fbd80') : tree(x, 196, 1, '#5cb978', '#8fd58f')),
     hill(188, '#7cc46f'),
     { x: 74, y: 192, art: BUNNY }, bush(48, 196, 0.9, '#5cb978'), tree(142, 196, 0.6, '#5cb978', '#8fd58f'), mushroom(222, 197, 0.9), mushroom(240, 194, 0.64), flower(196, 198, '#fff'), flower(104, 290, '#ff9fbd'), flower(118, 294, '#fff'), flower(222, 290, '#ffd76b'), flower(236, 294, '#b59cf2'), mushroom(330, 290, 0.9), grass(160, 294, '#4f9f58'), grass(300, 296, '#4f9f58'), flower(14, 204, '#ffd76b'), grass(370, 250, '#4f9f58'), flower(-34, 250, '#fff'),
     // the night wood with a little lake
     fir(-130, 330, 1.05, '#3f8f62', '#58a377'), fir(-84, 330, 0.9, '#3f8f62', '#58a377'), fir(-26, 328, 1, '#3f8f62', '#58a377'), fir(116, 330, 0.62, '#3f8f62', '#58a377'), fir(224, 330, 0.66, '#3f8f62', '#58a377'), fir(364, 328, 1.04, '#3f8f62', '#58a377'), fir(410, 330, 0.9, '#3f8f62', '#58a377'), fir(460, 330, 1.05, '#3f8f62', '#58a377'),
+    ...row([], 54, -184, 514).map((x, i) => fir(x, 330, 0.9 + (i % 3) * 0.1, '#3f8f62', '#58a377')),
     hill(322, '#5fae68'),
     bush(170, 332, 0.8, '#459a60'), grass(116, 420, '#3f8a55'), grass(8, 418, '#3f8a55'), mushroom(224, 424, 0.8),
     { x: 130, y: 470, art: [fill(oval(0, 0, 146, 27), '#7cc4f2'), line('M-98 -6h34M34 10h52M-40 15h26', '#d9f0ff', 2.4), both('M66 -6Q68 -13 84 -13Q100 -13 102 -6Q92 0 84 -1L80 -7Z', '#7ed07f', '#459a60', 1.5)] },
