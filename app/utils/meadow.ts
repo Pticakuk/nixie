@@ -18,7 +18,7 @@ const GREEN = '#5cb978'
 const LEAF = '#459a60'
 const WOOD = '#d39a66'
 const DARK = '#8a5a3a'
-const RAINBOW = ['#ff8f9c', '#ffb86b', '#ffe07a', '#8fd98f', '#7cc4f2', '#b59cf2']
+export const RAINBOW = ['#ff8f9c', '#ffb86b', '#ffe07a', '#8fd98f', '#7cc4f2', '#b59cf2']
 
 /* ---------- Who and what is here ---------- */
 
@@ -52,18 +52,18 @@ function cow(nod: number, happy: boolean): Shape[] {
   ]
 }
 const PUMPKIN = (f = '#ff9f4d'): Shape[] => [both(`${oval(-13, -15, 14, 15)}${oval(13, -15, 14, 15)}`, f, '#e07f2e', 2), both(oval(0, -15, 13, 16), f, '#e07f2e', 2), line('M0 -31q0 -8 7 -10', LEAF, 5)]
-const cloud = (mood: 'sad' | 'happy', grey = 0): Shape[] => [
+export const cloud = (mood: 'sad' | 'happy', grey = 0): Shape[] => [
   fill(`${oval(-34, 4, 28, 20)}${oval(34, 4, 30, 21)}`, '#fff'), fill(`${oval(-10, -12, 30, 27)}${oval(18, -6, 26, 23)}`, '#fff'), fill(oval(0, 10, 46, 17), '#fff'),
   ...(grey ? [{ ...fill('M-58 12Q0 24 60 12Q48 27 0 27Q-46 27 -58 12Z', '#c9d6ea'), o: grey }] : []),
   ...(mood === 'happy' ? [shut(0, 11), fill('M-8 7Q0 22 8 7Z', INK)] : [eyes(0, 11), line('M-5 12q5 -6 10 0', INK, 2.6)]), cheeks(8, 21),
 ]
-const gust = (t: number, k: number): Item[] => [0, 1, 2, 3].map(i => ({ x: ((t * 420 + i * 170) % 640) - 80, y: 50 + i * 34, o: 0.8 * k, art: [line('M-46 0H10Q30 0 28 -13Q22 -22 14 -13M-30 11H24', '#fff', 4)] }))
+export const gust = (t: number, k: number): Item[] => [0, 1, 2, 3].map(i => ({ x: ((t * 420 + i * 170) % 640) - 80, y: 50 + i * 34, o: 0.8 * k, art: [line('M-46 0H10Q30 0 28 -13Q22 -22 14 -13M-30 11H24', '#fff', 4)] }))
 
 /* ---------- Obstacles ---------- */
 
 const ARC = [0, 30, 60, 90, 120, 150, 180].map(a => ({ x: 206 - 102 * Math.cos((a * Math.PI) / 180), y: -64 * Math.sin((a * Math.PI) / 180) }))
 const MILL = { x: 216, y: -98, r: 76 }
-const MEADOW_OBSTACLES = {
+export const MEADOW_OBSTACLES = {
   puddles: {
     seconds: 2.4,
     hero: [[0, WAIT], [0.35, 80], [1.95, 332, 0, { hop: 40, hops: 4 }], [2.4, END]],
@@ -252,7 +252,7 @@ const ROOMS = {
 
 /* ---------- Finales ---------- */
 
-const lamp = (c: string): Shape[] => [line('M0 -12V0', '#b8863c', 2.5), both(box(-12, 0, 24, 28, 9), c, '#fff', 2.5), fill(oval(0, 14, 5, 7), '#fff6cf')]
+export const lamp = (c: string): Shape[] => [line('M0 -12V0', '#b8863c', 2.5), both(box(-12, 0, 24, 28, 9), c, '#fff', 2.5), fill(oval(0, 14, 5, 7), '#fff6cf')]
 
 /** The wind carries the big lanterns away; the ant keeps a little one and sets off to find them */
 const wind: Finale = {

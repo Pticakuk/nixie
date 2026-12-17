@@ -88,12 +88,13 @@ const hero = computed(() => {
     happy: inFinale.value ? t.value > 4 : !!still,
   }
 })
-const friend = computed(() => {
-  const { who, track, onFoot: walks } = level.value.finale.friend ?? {}
-  const onFoot = typeof walks === 'function' ? walks(t.value) : walks
-  if (!who || !track || !inFinale.value) return undefined
-  const p = poseAt(track, t.value)
-  return { transform: tidy(`translate(${n.value * SLOT + p.x} ${G + p.y}) rotate(${p.r}) scale(${p.face * 0.5} 0.5)`), o: p.o, who, moving: p.moving || (who === 'ladybug' && p.y < -2 && !onFoot), onFoot: onFoot || (who === 'ladybug' && p.y > -2) }
+const friends = computed(() => {
+  if (!inFinale.value) return []
+  return [level.value.finale.friend ?? []].flat().map(({ who, track, onFoot: walks }) => {
+    const onFoot = typeof walks === 'function' ? walks(t.value) : walks
+    const p = poseAt(track, t.value)
+    return { transform: tidy(`translate(${n.value * SLOT + p.x} ${G + p.y}) rotate(${p.r}) scale(${p.face * 0.5} 0.5)`), o: p.o, who, moving: p.moving || (who === 'ladybug' && p.y < -2 && !onFoot), onFoot: onFoot || (who === 'ladybug' && p.y > -2) }
+  })
 })
 
 /** The camera runs with the hero; in the finale it settles on the whole room */
@@ -229,7 +230,8 @@ const stripes = computed(() => {
         />
       </g>
       <g
-        v-if="friend"
+        v-for="friend in friends"
+        :key="friend.who"
         :transform="friend.transform"
         :opacity="friend.o"
       >
