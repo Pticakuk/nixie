@@ -48,7 +48,6 @@ const DORMOUSE: Shape[] = [
   both(`${oval(-30, -37, 6.5)}${oval(-13, -41, 6.5)}`, '#d9a274', '#b98058', 1.5), fill(`${oval(-30, -37, 3.2)}${oval(-13, -41, 3.2)}`, '#ffc3d2'),
   fill(oval(-21, -26, 16, 14), '#d9a274'), asleep(-28, 6, -22), cheeks(-21, 11, -22), fill(oval(-24, -23, 2.4, 1.9), INK),
 ]
-const CONE: Shape[] = [both('M0 -13Q12 -6 9 7Q0 15 -9 7Q-12 -6 0 -13Z', '#b07a4c', DARK, 1.8), line('M-7 -4Q0 2 7 -4M-9 3Q0 9 9 3', DARK, 1.6)]
 /** A mouse standing on two legs, one paw up */
 export const JUMPER: Shape[] = [
   line('M8 -4q16 2 15 -13', '#b49ab0', 2.6), fill(oval(0, -15, 12, 15), '#b9b3c9'), fill(oval(-2, -12, 7, 10), '#e6e1ef'),
@@ -172,29 +171,30 @@ const DAWN_OBSTACLES = {
     },
     front: t => shout('Гоп!', 208, 50, t, 1.3, '#ffe08a', 28),
   },
-  /** The dormouse hugs whatever comes near in its sleep; a cone will do as well */
+  /** The dormouse shivers in its sleep: the ant tucks it up in a leaf and jumps over. They never touch */
   dormouse: {
     seconds: 2.95,
-    hero: [[0, WAIT], [0.7, 138], [0.85, 168, -14], [1.85, 168, -14], [2.1, 238, 0, { hop: 46 }], [2.95, END, 0, { hop: 5, hops: 5 }]],
-    still: [0.72, 1.85],
+    hero: [[0, WAIT], [0.45, 106], [1.3, 106], [2.05, 306, 0, { hop: 96 }], [2.95, END, 0, { hop: 5, hops: 4 }]],
+    still: [0.5, 2.05],
     back: (t, w) => {
-      const breath = t > 0.72 && t < 1.7 ? 0 : Math.sin(w * 1.5) * 0.025
+      const warm = ramp(t, 0.95, 1.1)
+      const cold = (1 - warm) * (t ? Math.sin(t * 46) : Math.sin(w * 20)) * 1.3
       return [
         { x: 206, y: G, art: [line(`M30 -12Q66 ${-14 + Math.sin(w * 1.1) * 3} 62 -42Q58 -54 48 -46`, '#c98f60', 11)] },
-        { x: 206, y: G - 2, s: 1 + breath, art: DORMOUSE },
-        ...(t < 0.72 ? zzz(204, G - 48, w) : t > 2 ? zzz(204, G - 48, t * 3) : []),
+        { x: 206 + cold, y: G - 2, s: 1 + warm * Math.sin(w * 1.5 + t * 3) * 0.02, art: [...DORMOUSE, ...(warm ? [line('M-28 -18q4 4 8 0', INK, 1.8)] : [])] },
+        // little lines of shivering
+        ...(warm < 1 ? [{ x: 206, y: G, o: 1 - warm, art: [line(`M${-48 + cold} -44q-5 5 0 10t0 10M${44 + cold} -46q5 5 0 10t0 10`, '#8fb7e6', 3)] }] : []),
+        ...(t > 1.1 ? zzz(204, G - 48, t * 2) : []),
       ]
     },
-    front: (t, w) => {
-      const held = ramp(t, 0.7, 0.85)
-      const swap = ramp(t, 1.6, 1.8)
-      const grab = t < 0.7 ? Math.sin(w * 1.3) * 4 : 0
+    front: (t) => {
+      const fly = ramp(t, 0.5, 1)
+      const warm = ramp(t, 0.95, 1.1)
       return [
+        ...(warm ? [{ x: 214, y: G - 2, o: warm, art: [both('M-19 0Q-22 -28 5 -36Q33 -32 36 -1Q8 2 -19 0Z', LIGHT, LEAF, 2.5), line('M-14 -4Q4 -24 32 -9M-2 -8l-2 -14M12 -13l4 -13M22 -11l9 -8', LEAF, 2)] }] : []),
+        ...(warm < 1 ? [{ x: mix(136, 214, fly), y: G + mix(4, -26, fly) - Math.sin(fly * Math.PI) * 46, r: Math.sin(fly * Math.PI) * -24, o: 1 - warm, art: [both('M-27 0Q-6 -17 29 -3Q2 13 -27 0Z', LIGHT, LEAF, 2.5), line('M-25 0Q2 -4 26 -3', LEAF, 2)] }] : []),
         { x: 190, y: G, art: [both('M-34 2Q-36 -13 -16 -10Q16 -6 50 -13Q64 -10 58 2Z', '#c9a06a', '#a87f4d', 2), line('M-28 -4l14 3M-8 -2l16 -4M16 -1l18 -5M40 -3l12 -3', '#a87f4d', 2)] },
-        ...(swap ? [{ x: 168, y: G - 24 - (1 - swap) * 10, s: swap, art: CONE }] : []),
-        { x: 180, y: G - 26, art: [line(`M8 -4Q${-8 - held * 6} ${-12 + grab} ${-18 - held * 2} ${held * 4 + grab}M8 8Q-6 ${14 - grab * 0.5} ${-18 - held * 2} ${9 - grab * 0.5}`, '#c98f60', 7)] },
-        ...(t > 2.1 ? [{ x: 172, y: G - 54 - (t - 2.1) * 16, s: ramp(t, 2.1, 2.3), o: 1 - ramp(t, 2.65, 2.9), art: [fill('M0 8Q-13 -2 -7 -8Q-2 -11 0 -5Q2 -11 7 -8Q13 -2 0 8Z', '#ff8fb1')] }] : []),
-        ...shout('Тс-с-с!', 172, 112, t, 0.95, '#fff', 28),
+        ...shout('Тс-с-с!', 130, 118, t, 1, '#fff', 28),
       ]
     },
   },

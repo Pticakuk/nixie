@@ -24,7 +24,7 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
       [[0.42, hop()], [0.55, creak(150, 620, 0.75)], [1.35, creak(600, 380, 0.5)], [2.05, quiet(0.6, thud())], [2.2, quiet(0.7, rustle(0.4))]],
       [[0.5, boing(200)], [1.1, boing(240)], [1.72, boing(290)], [2, shimmer(C6)], [2.6, quiet(0.6, thud())]],
       [[0.6, knock(260)], [0.8, steps(4, 0.11, 280)], [0.82, splash(0.7)], [1.18, gasp(760)], [1.6, splash(0.7)], [2.15, hop()]],
-      [[0.1, quiet(0.6, snore())], [0.8, squeak(700)], [1.7, quiet(0.6, rustle(0.2))], [1.95, hop(360)], [2.2, quiet(0.6, snore())]],
+      [[0.1, times(3, 0.09, () => quiet(0.5, squeak(620)))], [0.5, quiet(0.6, rustle(0.35))], [0.98, quiet(0.7, rustle(0.25, 2600))], [1.3, hop(360)], [2.05, quiet(0.35, steps(3, 0.2, 260))], [2.15, quiet(0.6, snore())]],
       [[0.1, whoosh(1.2, 900, 1500)], [1.35, whoosh(0.4, 1400, 700)], [1.8, slide(380, 1050, 0.8)], [1.85, whoosh(0.8, 500, 1900)], [2.75, quiet(0.6, thud())]],
     ],
     finale: [
@@ -59,7 +59,7 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
       [[0.48, squish(230)], [0.9, squish(270)], [1.3, squish(310)], [1.7, squish(350)], [2.15, rustle(0.6, 2800)], [2.72, squeak(700)]],
       [[0.1, peck(8)], [0.8, creak(300, 130, 0.45)], [0.84, quiet(0.6, whoosh(0.3, 2600, 1400))], [1.25, thud(1.1)], [1.65, steps(6, 0.11, 260)], [2.3, whoosh(0.3, 1500, 2600)]],
       [[0.5, hop()], [0.75, whoosh(0.9, 500, 1100)], [1.55, whoosh(0.9, 1000, 480)], [2.42, rustle(0.2)]],
-      [[0.5, quiet(0.6, rustle(0.6, 2200))], [1.28, giggle(1150)], [1.65, whoosh(0.5, 500, 1700)], [2, giggle(1000)], [2.4, quiet(0.6, thud())]],
+      [[0.46, hop()], [0.55, creak(220, 340, 0.4)], [1, times(11, 0.1, i => quiet(0.45, knock(i % 2 ? 560 : 500)))], [2.1, creak(340, 220, 0.3)], [2.35, say(780, [1, 1.1, 0.85])], [2.68, quiet(0.6, thud())]],
     ],
     finale: [
       [0.15, rustle(0.75, 1300)], [1.1, rustle(0.75, 1300)], [2.4, sigh(700)], [3, quiet(0.6, sigh(620))], [4.4, gasp(520)], [5.2, slide(320, 620, 0.7)], [5.7, gasp(760)],
@@ -104,7 +104,7 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
   /** Sunset: crickets begin, somebody is called home, a fiddle far away */
   stumps: {
     obstacles: [
-      [[0.3, quiet(0.6, gasp(420))], [0.6, bell(G5, 0.3)], [0.85, quiet(0.6, steps(9, 0.13, 180))], [2.15, quiet(0.6, sigh(520))]],
+      [[0.4, times(5, 0.11, i => quiet(0.6, knock(620 + (i % 2) * 70)))], [0.97, hop()], [1.45, times(5, 0.11, i => quiet(0.6, knock(620 + (i % 2) * 70)))], [1.6, quiet(0.6, bell(G5, 0.8))]],
       // the four notes of the morning, downwards
       [[0.42, hop()], [0.55, bell(C6)], [1, bell(G5)], [1.42, bell(E5)], [1.84, bell(C5, 1.2)], [2.4, quiet(0.6, sigh(420))]],
       [[0.35, hop()], [0.52, bow(A5 * 0.97, 0.35)], [0.95, bow(G5, 0.35)], [1.35, bow(C6, 1)], [2.1, bow(G5, 0.3)], [2.45, quiet(0.6, thud())]],
@@ -112,7 +112,7 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
       [[0.3, rustle(0.25, 2400)], [0.55, times(9, 0.08, i => quiet(0.35, knock(700 + (i % 2) * 60)))], [0.95, slide(420, 640, 0.6)], [1.4, splash(0.5)], [1.55, slide(640, 420, 0.5)], [2.2, times(8, 0.06, i => quiet(0.35, knock(760 + (i % 2) * 60)))]],
       [[0.35, hop()], [0.68, hop(360)], [0.95, shimmer(G5)], [1.35, shimmer(C6)], [1.95, quiet(0.6, bell(C5, 1.2))]],
       [[0.02, say(820, [1, 1.15])], [0.26, say(820, [1.12])], [0.48, say(820, [1.26])], [0.95, say(820, [1.5, 1.5])], [1.1, steps(7, 0.12, 300)], [2.15, quiet(0.35, say(560, [0.9, 1.15]))]],
-      [[0.45, whoosh(0.7, 1600, 2600)], [1.15, whoosh(0.5, 2400, 1500)], [1.2, slide(560, 900, 0.7)], [1.65, whoosh(0.8, 1500, 2600)], [2.6, quiet(0.6, rustle(0.25))]],
+      [[0.5, bell(C5, 0.4)], [0.85, bell(D5, 0.4)], [1.2, bell(E5, 0.4)], [1.55, bell(G5, 0.4)], [1.9, bell(C6, 0.8)], [2.15, quiet(0.6, say(780, [1, 1.1, 1.35]))]],
     ],
     finale: [
       [0.1, snore()], [1.7, slide(420, 780, 0.5)], [2.3, [...gasp(900), ...whoosh(0.5, 2600, 700), ...thud(0.8)]], [2.45, rustle(0.8, 2600)], [3.7, say(430, [1, 1.1, 1.3])], [4.5, sigh(420)], [5.6, say(620, [1, 1.1, 1.35])], [5.9, tada()], [6.8, times(5, 0.13, () => quiet(0.6, hop(420)))], [7.1, say(880, [1, 1.2, 1.1])], [7.7, shimmer(G5)], [8.1, sigh(620)],

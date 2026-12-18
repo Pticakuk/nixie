@@ -117,7 +117,7 @@ const THICKET_OBSTACLES = {
       // a silver track stays on the wall
       ...(t > 0.75 ? [{ y: G, art: [line(`M${CLIFF - 1} -2V${climbTo(Math.min(t, 1.95))}`, '#e6ecff', 4, 0.85)] }] : []),
     ],
-    front: t => [...shout('З-з-зить!', 108, 96, t, 0.4, '#ffc3d2', 26), ...shout('Чвяк… чвяк…', 84, 72, t, 1.22, '#d9f5b0', 24), ...shout('Ха!', 208, 46, t, 2.05, '#ffe08a', 36)],
+    front: t => [...shout('З-з-зить!', 108, 96, t, 0.4, '#ffc3d2', 26), ...shout('Тримайся!', 96, 72, t, 1.22, '#d9f5b0', 24), ...shout('Ха!', 208, 46, t, 2.05, '#ffe08a', 36)],
   },
   /** Cones rain in the dark, and a shell is a good umbrella */
   coneRain: {
@@ -248,7 +248,7 @@ const THICKET_OBSTACLES = {
     back: (t) => {
       const p = poseAt(owlWay, t)
       return [
-        { x: 196, y: G - 154, art: [line('M120 -14Q40 10 -40 4', '#75577a', 9), fill(`${oval(96, -20, 40, 20)}${oval(-36, 0, 14, 9)}`, '#4b6d66')] },
+        { x: 196, y: G - 154, art: [line('M120 -14Q40 10 -40 4', '#75577a', 9), fill(`${oval(96, -20, 40, 20)}${oval(-50, 3, 15, 9)}${oval(-36, -7, 12, 8)}${oval(-34, 13, 11, 7)}${oval(14, 11, 12, 7)}${oval(44, -5, 12, 7)}`, '#4b6d66')] },
         { x: 178, y: G, art: THICKET }, { x: 250, y: G, s: 0.85, flip: true, art: THICKET },
         { x: p.x, y: G + p.y, art: OWL(t > 0.2 ? Math.sin(t * 16) * 16 : -12) },
       ]
@@ -289,7 +289,7 @@ const THICKET_OBSTACLES = {
         }),
       ]
     },
-    front: t => [...shout('Ой, тепле!', 250, 76, t, 1.35, '#e2d6ff', 30), ...shout('Тс-с!', 244, 108, t, 2.05, '#fff', 26)],
+    front: t => [...shout('Пагорб дихає!', 250, 76, t, 1.35, '#e2d6ff', 30), ...shout('Тс-с!', 244, 108, t, 2.05, '#fff', 26)],
   },
 } satisfies Record<string, Obstacle>
 
@@ -334,7 +334,7 @@ const bearFinale: Finale = {
       // just behind the next pines
       { x: 452, y: 96 + Math.sin(t * 1.6) * 3, s: 1.5, r: Math.sin(t * 1.6) * 5, art: [fill(oval(0, 14, 50), 'glow'), ...lamp('#7ed07f')] },
       { x: 462, y: G, s: 1.1, art: pine('#4b5f7e', '#5f7594', '#4a3f66') },
-      { x: 104, y: G, art: [both('M-20 6Q-13 -60 -16 -300H16Q13 -60 22 6Z', '#86617f', '#594062', 3.5), line('M-4 -60v-30M5 -190v-26', '#594062', 3), line('M12 -138Q52 -144 88 -132', '#86617f', 9), fill(`${oval(92, -134, 20, 11)}${oval(54, -148, 14, 8)}`, '#4b6d66')] },
+      { x: 104, y: G, art: [both('M-20 6Q-13 -60 -16 -300H16Q13 -60 22 6Z', '#86617f', '#594062', 3.5), line('M-4 -60v-30M5 -190v-26', '#594062', 3), line('M12 -138Q52 -144 88 -132', '#86617f', 9), fill(`${oval(102, -131, 15, 9)}${oval(90, -142, 12, 8)}${oval(88, -122, 11, 7)}${oval(34, -147, 11, 7)}${oval(60, -131, 11, 7)}`, '#4b6d66')] },
       ...(t > 2.95 ? [{ y: G, art: [line(`M84 -2V${climber(Math.min(t, 5)).y}`, '#e6ecff', 4, 0.8)] }] : []),
       ...(down < 1 ? [{ x: 350, y: G, r: t < 1 ? Math.sin(t * 6) * 4 : t > 3 && t < 5.7 ? Math.sin(t * 9) * 1.2 : 0, o: 1 - down, art: BEAR_UP(t, t > 6.5) }] : []),
       ...(down ? [{ x: BED, y: G, o: down, art: BEAR_DOWN(snore(t)) }] : []),
@@ -456,7 +456,7 @@ const LAKE_OBSTACLES = {
       ...[132, 200, 262].map((x, i) => ({ x, y: G - 194 - (i === 2 ? 8 : 0), r: Math.sin(w * 0.9 + i) * 3, s: 0.92, art: BAT(i === 1 && t > 0.9 && t < 2.6, Math.sin(w + i) * 2) })),
       { y: G, art: [line('M76 3Q200 -230 324 3', '#4d3d66', 15), line('M80 -8Q200 -226 318 -6', '#6b5788', 5, 0.7), fill(`${oval(108, -58, 11, 6)}${oval(286, -64, 12, 6)}${oval(170, -114, 10, 6)}`, '#2f6a60')] },
     ],
-    front: t => [...shout('Чвяк-чвяк!', 82, 104, t, 0.9, '#d9f5b0', 22), ...shout('доброго ранку?', 258, 78, t, 1.3, '#d8cbff', 20)],
+    front: t => [...shout('Догори ногами!', 82, 104, t, 0.9, '#d9f5b0', 22), ...shout('доброго ранку?', 258, 78, t, 1.3, '#d8cbff', 20)],
   },
   /** The quietest minute: a shell for a boat, a leaf for a sail, and the road is made of moonlight */
   shellBoat: {
@@ -509,7 +509,7 @@ const LAKE_OBSTACLES = {
       const open = ramp(t, 0.2, 0.5)
       const shake = t < 0.5 ? Math.sin((t || w * 0.3) * (t ? 50 : 8)) * (t ? 5 : 2) : 0
       return [
-        { y: G, art: [line('M196 -206Q150 -188 112 -150', '#4d3d66', 8), fill(`${oval(186, -206, 34, 15)}${oval(106, -150, 11, 7)}`, '#2f5a5c')] },
+        { y: G, art: [line('M196 -206Q150 -188 112 -150', '#4d3d66', 8), fill(`${oval(186, -206, 34, 15)}${oval(100, -147, 14, 8)}${oval(109, -159, 11, 8)}${oval(121, -143, 10, 7)}${oval(170, -181, 11, 7)}${oval(133, -181, 11, 7)}`, '#2f5a5c')] },
         ...(t < 0.75 ? [{ x: 118, y: G - 108, r: shake, o: 1 - ramp(t, 0.5, 0.75), art: [{ ...fill(oval(0, 4, 34 + Math.sin(w * 2) * 4), 'glow') }, line('M0 -44V-22', '#fff', 2), both('M0 -24Q19 -14 15 12Q10 30 0 32Q-10 30 -15 12Q-19 -14 0 -24Z', '#e6f3c4', '#a9c47a', 2.5), line('M-13 -8Q0 0 13 -10M-15 6Q0 14 15 4M-10 20Q0 26 10 18', '#a9c47a', 2), ...(open ? [line('M0 -24L-5 -10L5 2L-4 14L0 32', INK, 2.5)] : [])] }] : []),
         ...(t > 0.45 ? [{ x: t < 0.75 ? 118 : m.x, y: G + (t < 0.75 ? mix(-100, -46, ramp(t, 0.45, 0.75)) : m.y), s: ramp(t, 0.45, 0.75) * 1.05, art: MOTH(t) }] : []),
       ]

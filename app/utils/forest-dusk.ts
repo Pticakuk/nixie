@@ -2,7 +2,7 @@ import type { Finale, Obstacle, Room, Run } from './run'
 import type { Item, Pose, Shape, Track } from './stage'
 import { ACORN, BUNNY, BUSH, FOREST_OBSTACLES, MOLE, STUMP, WATER, WOODPECKER, cheeks, eyes, smile } from './forest'
 import { ANT_HEAD, BEETLE, BUD_COLOURS, JUMPER, tulip } from './forest-day'
-import { FROM, PEBBLES, TUFT, along, bird, drop, mix, pine, pulse, ridge, round, shut, splash, zzz } from './forest-kit/draw'
+import { FROM, TUFT, along, bird, drop, mix, pine, pulse, ridge, round, shut, splash, zzz } from './forest-kit/draw'
 import { lamp } from './meadow'
 import { SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
@@ -330,10 +330,6 @@ function mice(t: number, near: boolean): Item[] {
 
 /* ---------- Lesson 6: the glade with stumps ---------- */
 
-const SHADE = '#4a4080'
-/** The shadow of an ant runs under him */
-const antShadow = (p: Pose, o = 0.45): Item => ({ x: p.x, y: G + 9, o: p.o * o, art: [fill(`${oval(-17, 0, 14, 5)}${oval(0, 0, 8, 4)}${oval(18, 2, 13, 5.5)}`, SHADE), line(`M22 5L${30 + Math.sin(p.x * 0.2) * 3} 13M15 6L20 14`, SHADE, 2.4)] })
-
 const CUPS = [{ x: 112, h: 92 }, { x: 166, h: 70 }, { x: 220, h: 48 }, { x: 274, h: 28 }]
 const CLOSES = [0.55, 1, 1.42, 1.84]
 
@@ -375,33 +371,40 @@ const swingHero = (t: number): Pose => {
 const RAY = { from: [-240, -430], to: [300, 14] }
 const rayHero: Track = [[0, WAIT], [0.35, 112, -44, { hop: 14 }], [0.68, 152, -96, { hop: 14 }], [0.9, 162, -98], [1.95, 296, -2, { r: 26 }], [2.15, 312, 0], [2.95, END]]
 const LINED = [128, 190, 252]
-const glide = (t: number): Pose => {
-  const p = poseAt([[0, WAIT], [0.35, 84], [1.1, 184, -3, { r: -9 }], [2, 206, -3], [2.6, 322, 0, { r: -5 }], [2.95, END]], t)
-  const turning = t > 1.1 && t < 2
-  const c = Math.cos((t - 1.1) * 14)
-  return { ...p, moving: t < 0.35, x: turning ? p.x + Math.sin((t - 1.1) * 7) * 14 : p.x, y: p.y - (turning ? pulse(t, 1.1, 2) * 12 : 0), face: turning && c < 0 ? -1 : 1 }
-}
-const TRAIL = 'M66 8Q120 -2 164 12Q206 26 250 14Q262 4 226 4Q188 4 184 14Q184 26 222 26Q276 24 336 8'
+/** Hopscotch: five squares, a hop each */
+const SQUARES = [104, 152, 200, 248, 296]
+const LANDS = [0.5, 0.85, 1.2, 1.55, 1.9]
+const hopscotch: Track = [[0, WAIT], [0.2, 62], ...SQUARES.map((x, i): [number, number, number, { hop: number }] => [LANDS[i]!, x, 8, { hop: 30 }]), [2.1, 302, 4], [2.3, 304, 2, { r: 10 }], [2.65, 304, 2, { r: 10 }], [2.95, END]]
 
-const shadowHero: Track = [[0, WAIT], [0.45, 80], [0.6, 86, 0, { r: 6 }], [0.8, 86], [2, 312], [2.1, 314, 0, { face: -1 }], [2.5, 316, 0, { face: -1 }], [2.6, 318, 0, { face: 1 }], [2.95, END]]
+/** The bridge is a little humped: the height of its deck at x */
+const deck = (x: number) => -13 * Math.max(0, 1 - ((x - 202) / 100) ** 2)
+const bridgeHero = (t: number): Pose => {
+  const p = poseAt([[0, WAIT], [0.4, 100], [0.95, 170], [1.45, 236, 0, { hop: 36 }], [2, 302], [2.95, END]], t)
+  return { ...p, y: p.y + deck(p.x) }
+}
 
 const STUMPS_OBSTACLES = {
-  /** The sun goes down and the shadow of a tree comes over the gully, up to the very feet */
-  shadowBridge: {
+  /** An old stone bridge; a flower grows between its stones, and he jumps so as not to crush it */
+  stoneBridge: {
     seconds: 2.95,
     hole: [112, 292],
-    hero: shadowHero,
+    hero: bridgeHero,
+    still: [0.95, 1.45],
     back: (t, w) => {
-      const tip = mix(152 + Math.sin(w * 0.5) * 5, 84, ramp(t, 0, 0.45))
-      const off = ramp(t, 2.1, 2.8)
-      const dy = off * 60
+      const nod = t > 1.45 ? Math.sin(t * 9) * 14 * (1 - ramp(t, 2.2, 2.95)) : Math.sin(w * 1.3) * 5
+      const stones = Array.from({ length: 12 }, (_, i) => 110 + i * 16.7)
       return [
-        { x: 322, y: G, art: [both('M-11 6Q-7 -60 -8 -260H8Q8 -60 13 6Z', '#8f5f55', '#6d4548', 3), line('M-2 -60v-30M3 -120v-30', '#6d4548', 2)] },
-        { y: G + dy, o: 1 - off, art: [fill(`M320 -2L${tip + 8} -2Q${tip - 8} 5 ${tip + 4} 15L320 17Z`, '#7d70bd'), line(`M318 -1L${tip + 8} -1`, '#a99ddd', 3), line('M264 3q-10 -1 -14 -5M204 6l-18 5M150 5q-8 0 -14 4', '#6357a3', 3), fill(`${oval(tip + 22, -1, 20, 6)}${oval(tip + 12, 13, 18, 6)}${oval(tip + 44, 15, 16, 5)}`, '#7d70bd')] },
-        ...(t > 0.6 && t < 2.1 ? [antShadow(poseAt(shadowHero, t), 0.8)] : []),
+        // the low wall on the far side
+        { y: G, art: [both('M104 0V-16Q202 -42 300 -16V0Q202 -26 104 0Z', '#a796ad', '#74647f', 2.5), line([130, 160, 190, 220, 250, 276].map(x => `M${x} ${deck(x)}V${deck(x) - 15}`).join(''), '#8d7c96', 2)] },
+        // the arch, and the sky of the gully under it
+        { y: G, art: [both('M98 2Q202 -28 306 2V60H284Q270 8 202 8Q134 8 120 60H98Z', '#c4b3c2', '#74647f', 3), line('M118 14q10 6 4 20M286 14q-10 6 -4 20M140 -2l7 13M170 -8l4 14M202 -11V7M234 -8l-4 14M264 -2l-7 13', '#9a889f', 2.5), fill(`${oval(128, 2, 10, 3)}${oval(270, 0, 12, 3)}${oval(106, 20, 6, 4)}`, '#8fa358')] },
+        // the cobbles he runs on
+        ...stones.map((x, i) => ({ x, y: G + deck(x) + 2, r: (202 - x) * -0.14, art: [both(box(-8, -2, 16, 7, 3), i % 2 ? '#d8cad5' : '#cbbac9', '#74647f', 1.8)] })),
+        // the flower
+        { x: 203, y: G - 12, r: nod, art: [line('M0 0Q-2 -9 0 -17M0 -5q6 -5 9 -3M0 -4q-6 -5 -9 -3', LEAF, 2.5), fill([0, 1, 2, 3, 4].map(i => oval(Math.cos(i * 1.2566 - 1.57) * 5.5, -21 + Math.sin(i * 1.2566 - 1.57) * 5.5, 4, 4)).join(''), '#fff'), fill(oval(0, -21, 3.6), '#ffc53d')] },
       ]
     },
-    front: t => [...shout('Тримає!', 120, 106, t, 0.6, '#ffe9c4', 28), ...shout('Ого…', 300, 108, t, 2.1, '#ffe9c4', 24)],
+    front: t => [...shout('Рости велика!', 214, 92, t, 1.05, '#ffe9c4', 26)],
   },
   /** The tulips of the morning go to bed, and let him down one by one */
   sleepyTulips: {
@@ -547,25 +550,34 @@ const STUMPS_OBSTACLES = {
       ]
     },
   },
-  /** The hint: somebody has been here and has left a silver road */
-  silverTrail: {
+  /** The hint: the hopscotch of the bunnies ends at a pile of leaves, where a blue shell peeps out */
+  hopscotch: {
     seconds: 2.95,
-    hero: glide,
-    still: [0.35, 2.9],
-    back: (t, w) => [
-      { y: G, art: [line(TRAIL, '#8f9ac9', 11), line(TRAIL, '#e6ecff', 8), line(TRAIL, '#ffc9b0', 3, 0.75)] },
-      ...[96, 158, 216, 262, 310].map((x, i) => ({ x, y: G + 8 + (i % 2) * 8, s: 0.7 + 0.5 * Math.abs(Math.sin(w * 1.5 + i * 1.3)), o: Math.abs(Math.sin(w * 1.5 + i * 1.3)), art: [line('M0 -6V6M-6 0H6', '#fff', 2.2)] })),
-      // long grass: there the road comes from
-      { x: 84, y: G + 2, art: TUFT }, { x: 296, y: G - 2, art: PEBBLES },
-      ...(t > 0.4 && t < 2.6 ? Array.from({ length: 5 }, (_, i) => ({ x: glide(t).x - 18 - i * 7, y: G + 2 - ((t * 60 + i * 9) % 14), art: [fill(oval(0, 0, 2), '#e6ecff')] })) : []),
+    hero: hopscotch,
+    still: [0.5, 2.65],
+    back: t => [
+      ...SQUARES.map((x, i) => {
+        const on = pulse(t, LANDS[i]! - 0.03, LANDS[i]! + 0.4)
+        return { x, y: G + 15, s: 1 + on * 0.06, art: [
+          both('M-17 -11H23L17 11H-23Z', ['#ff9fbd', '#ffc56b', '#8fd1f2', '#b9a0f5', '#8fd16a'][i]!, '#fff', 2.5),
+          ...(on ? [fill('M-17 -11H23L17 11H-23Z', '#fff', on * 0.6)] : []),
+        ] }
+      }),
+      ...SQUARES.map((x, i) => ({ x, y: G + 21.5, o: t > LANDS[i]! ? 0 : 1, art: [{ text: String(i + 1), size: 19, f: '#fff', stroke: INK, w: 4 }] })),
+      // the chalk they have forgotten
+      { x: 66, y: G + 17, r: -18, art: [both(box(-8, -2.5, 16, 5, 2), '#fff', '#cfc6e6', 1.5)] },
     ],
-    front: t => [...shout('Вжух!', 130, 100, t, 0.5, '#e6ecff', 28), ...shout('У-у-ух!', 204, 88, t, 1.2, '#fff', 32)],
+    front: t => [
+      ...SQUARES.flatMap((x, i) => shout(String(i + 1), x, 132 - i * 4, t, LANDS[i]!, ['#ffc3d2', '#ffe08a', '#bfe8ff', '#e2d6ff', '#d9f5b0'][i]!, 34)),
+      ...shout('А там хто?', 310, 72, t, 2.14, '#ffe9c4', 26),
+    ],
   },
 } satisfies Record<string, Obstacle>
 
 /* ---------- Finale 6: found ---------- */
 
 const SNAIL = 304
+const PEEP: Shape[] = [fill(oval(0, 0, 13.5), '#5dbbea'), line('M0 0q2.5 -3 4.5 0.5q1 5.5 -4.5 6q-7.5 -0.5 -7.5 -7.5q1 -8.5 9 -8.5q9.5 1 9.5 10.5', '#fff', 2.3)]
 const snailWay: Track = [[0, SNAIL, 0, { face: -1 }], [5.8, SNAIL, 0, { face: -1 }], [6.4, SNAIL, 0, { hop: 8, hops: 2, face: -1 }], [8.9, SNAIL, 0, { face: -1 }], [9.1, SNAIL, 0, { face: 1 }], [11, 342]]
 const REST = Array.from({ length: 22 }, (_, i) => {
   const dx = ((i * 37) % 88) - 44
@@ -580,6 +592,8 @@ const foundFinale: Finale = {
     const breath = t < 2.3 ? Math.sin(t * 4) * 2.5 : 0
     const come = ramp(t, 6.7, 7.4)
     return [
+      // the shell peeps out of the pile until the sneeze
+      ...(t < 2.3 ? [{ x: SNAIL + 3, y: G - 51 - breath, art: PEEP }] : []),
       ...REST.map(({ dx, h, i }) => ({
         x: SNAIL + dx * (1 + breath * 0.02) + (t > 1.8 && !boom ? Math.sin(t * 50 + i) * 2.5 : 0) + boom * dx * 4.2, y: boom > 0.85 && i % 3 === 0 ? G + 16 + (i % 4) * 5 : G - 6 - h - breath * (h / 20) - boom * (200 - Math.abs(dx) * 2) + boom * boom * 215, r: i * 47 + Math.min(boom, 0.85) * 380, o: boom > 0.85 && i % 3 ? 0 : 1, s: 1.5, art: FALL_LEAF(i),
       })),
@@ -654,5 +668,5 @@ const a: Record<keyof typeof GULLY_OBSTACLES, Obstacle> = GULLY_OBSTACLES
 const b: Record<keyof typeof STUMPS_OBSTACLES, Obstacle> = STUMPS_OBSTACLES
 export const FOREST_DUSK = {
   gully: { room: ROOMS.gully, finale: hogFinale, lantern: true, obstacles: [a.leafPile, f.bees, a.apple, a.burrs, a.echo, a.metro, f.zip, a.walkingThings] },
-  stumps: { room: ROOMS.stumps, finale: foundFinale, lantern: true, obstacles: [b.shadowBridge, b.sleepyTulips, b.cricket, b.record, b.spiderLift, b.lastRay, b.allHere, b.silverTrail] },
+  stumps: { room: ROOMS.stumps, finale: foundFinale, lantern: true, obstacles: [b.stoneBridge, b.sleepyTulips, b.cricket, b.record, b.spiderLift, b.lastRay, b.allHere, b.hopscotch] },
 } satisfies Record<string, Run>

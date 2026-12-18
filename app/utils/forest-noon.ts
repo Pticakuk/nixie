@@ -58,27 +58,11 @@ const MAPLE: Shape[] = [
 ]
 /** How the glider leans: left, right, left */
 const lean = (t: number) => Math.sin((t - 0.75) * 4.1) * 17 * ramp(t, 0.75, 1) * (1 - ramp(t, 2.2, 2.45))
-const TAIL = { from: [96, -42] as const, top: [204, -150] as const, to: [306, -44] as const }
-const onTail = (k: number) => ({ x: (1 - k) ** 2 * TAIL.from[0] + 2 * k * (1 - k) * TAIL.top[0] + k * k * TAIL.to[0], y: (1 - k) ** 2 * TAIL.from[1] + 2 * k * (1 - k) * TAIL.top[1] + k * k * TAIL.to[1] })
-
-/** A fluffy tail along a curve: thin at the root, thick in the middle, tufts of fur all along the edge */
-function fluff(from: readonly [number, number], top: { x: number, y: number }, to: { x: number, y: number }, size = 1): Shape[] {
-  const n = 11
-  const points = Array.from({ length: n + 1 }, (_, i) => {
-    const k = i / n
-    const dx = 2 * (1 - k) * (top.x - from[0]) + 2 * k * (to.x - top.x)
-    const dy = 2 * (1 - k) * (top.y - from[1]) + 2 * k * (to.y - top.y)
-    const l = Math.hypot(dx, dy) || 1
-    return { x: (1 - k) ** 2 * from[0] + 2 * k * (1 - k) * top.x + k * k * to.x, y: (1 - k) ** 2 * from[1] + 2 * k * (1 - k) * top.y + k * k * to.y, nx: -dy / l, ny: dx / l, w: (7 + 17 * Math.sin(Math.PI * k ** 0.75)) * size }
-  })
-  // soft tufts, one after another, there along one side and back along the other
-  const side = (list: typeof points, sign: 1 | -1, grow: number) => list.slice(1).map((q, i) => {
-    const p = list[i]!
-    const out = (p.w + q.w) * 0.5 * grow + 13 * size * grow
-    return `Q${(p.x + q.x) / 2 + p.nx * sign * out} ${(p.y + q.y) / 2 + p.ny * sign * out} ${q.x + q.nx * sign * q.w * grow} ${q.y + q.ny * sign * q.w * grow}`
-  }).join('')
-  const body = (grow: number) => `M${from[0]} ${from[1]}${side(points, 1, grow)}Q${to.x + (to.x - points[n - 2]!.x) * 0.9} ${to.y + (to.y - points[n - 2]!.y) * 0.9} ${to.x - points[n]!.nx * points[n]!.w * grow} ${to.y - points[n]!.ny * points[n]!.w * grow}${side([...points].reverse(), -1, grow)}Z`
-  return [both(body(1), '#e8894a', '#c96a30', 2), fill(body(0.42), '#f7bd86')]
+/** The squirrel runs along the branch and carries a basket on two vines: an acorn cap upside down */
+const PORTER: Track = [[0, 112], [0.95, 112], [2.1, 306], [2.95, 306]]
+const basket = (t: number) => {
+  const x = poseAt(PORTER, t).x
+  return { x: x - 14 * pulse(t, 0.95, 1.6) + 12 * pulse(t, 1.6, 2.35), y: mix(0, -24, ramp(t, 0.55, 0.95)) + mix(0, 24, ramp(t, 2.1, 2.4)) }
 }
 /** Somebody who has lost everything: no smile, eyes down */
 const SAD_SQUIRREL: Shape[] = SQUIRREL.map((shape, i) => i === 4 ? line('M-8 -32q3 4 6 0M2 -32q3 4 6 0', INK, 2) : i === 6 ? line('M-4 -23q4 -5 8 0', INK, 2.2) : shape)
@@ -207,41 +191,37 @@ const OAKS_OBSTACLES = {
       ]
     },
   },
-  /** The hint: a fluffy red bridge that can be tickled */
-  tail: {
+  /** The hint: the squirrel gives him a lift in an empty acorn cap. She is looking for something, and it is not an ant */
+  basket: {
     seconds: 2.95,
-    hole: [130, 290],
+    hole: [146, 272],
     hero: (t) => {
-      if (t < 0.5) return poseAt([[0, WAIT], [0.5, onTail(0.08).x, onTail(0.08).y - 14, { hop: 22 }]], t)
-      if (t < 1.65) {
-        const k = 0.08 + ramp(t, 0.5, 1.5) * 0.46
-        return { x: onTail(k).x, y: onTail(k).y - 18 + (t > 1.3 ? Math.sin(t * 46) * 2 : 0), moving: t < 1.45 }
-      }
-      const a: [number, number] = [onTail(0.54).x, onTail(0.54).y - 18]
-      if (t < 2.4) return { ...flight(t, 1.65, 2.4, a, [328, 0], 34), r: ((t - 1.65) / 0.75) * 360 % 360, moving: false }
-      return poseAt([[2.4, 328, 0], [2.95, END, 0, { hop: 6 }]], t)
+      if (t < 0.5) return poseAt([[0, WAIT], [0.5, 112, -8, { hop: 30 }]], t)
+      if (t < 2.4) return { x: basket(t).x, y: basket(t).y - 8, face: 1, moving: false }
+      return poseAt([[2.4, 306, -8], [2.68, 342, 0, { hop: 18 }], [2.95, END]], t)
     },
-    still: [1.45, 2.4],
+    still: [0.5, 2.68],
     back: (t, w) => {
-      const tickle = t > 1.25 && t < 1.75 ? Math.sin(t * 46) * 5 : Math.sin(w * 1.3) * 2
-      const up = ramp(t, 1.6, 1.85)
-      const hide = ramp(t, 2.15, 2.7)
-      const top = { x: mix(mix(TAIL.top[0], 150, up), 70, hide), y: mix(mix(TAIL.top[1] + tickle, -190, up), -120, hide) }
-      const to = { x: mix(mix(TAIL.to[0], 236, up), 66, hide), y: mix(mix(TAIL.to[1], -176, up), -110, hide) }
-      const at = (k: number) => ({ x: (1 - k) ** 2 * (TAIL.from[0] - 14) + 2 * k * (1 - k) * top.x + k * k * to.x, y: (1 - k) ** 2 * (TAIL.from[1] + 4) + 2 * k * (1 - k) * top.y + k * k * to.y })
-      const nut = at(0.74)
+      const s = poseAt(PORTER, t)
+      const b = basket(t)
+      const run = t > 0.95 && t < 2.1
+      const peep = ramp(t, 2.55, 2.7)
       return [
-        { x: 318, y: G, art: [both(box(-14, -38, 30, 42, 6), BARK, DARK, 3), both(oval(1, -38, 15, 5), '#f0d09a', DARK, 2)] },
-        { y: G, art: fluff([TAIL.from[0] - 14, TAIL.from[1] + 4], top, to, 1 - hide * 0.4) },
-        { x: nut.x, y: G + nut.y - 4, r: 30, s: 0.75, art: ACORN },
-        // the tree where the owner of the tail sits
-        { x: 74, y: G, art: [both('M-15 6Q-9 -60 -12 -120H14Q10 -60 17 6Z', BARK, DARK, 3)] },
+        // an old oak and its long branch
+        { x: 52, y: G, art: [both('M-17 6Q-10 -60 -13 -260H15Q11 -60 20 6Z', BARK, DARK, 3), line('M-3 -50v-30M4 -150v-28', DARK, 2)] },
+        { y: G, art: [line('M58 -102Q190 -120 352 -110', DARK, 13), line('M58 -102Q190 -120 352 -110', BARK, 8), fill(`${oval(98, -97, 11, 7)}${oval(158, -121, 14, 8)}${oval(212, -103, 13, 8)}${oval(272, -126, 15, 8)}${oval(356, -114, 22, 13)}${oval(336, -102, 13, 8)}${oval(334, -126, 15, 10)}`, GREEN)] },
+        { x: s.x, y: G - 114 - (run ? Math.abs(Math.sin(t * 15)) * 5 : t ? 0 : Math.abs(Math.sin(w * 1.6)) * 2), s: 1.15, r: peep * -14, flip: t < 2.5, art: SQUIRREL },
+        { y: G, art: [line(`M${s.x} -110L${b.x - 27} ${b.y - 13}M${s.x} -110L${b.x + 27} ${b.y - 13}`, LEAF, 3)] },
+        { x: b.x, y: G + b.y, art: [fill(oval(0, -13, 29, 7), '#5f3d2a')] },
       ]
     },
-    front: (t, w) => [
-      { x: 70, y: G - 78, r: Math.sin(w * 1.1) * 1.5 + (t > 1.3 && t < 2 ? Math.sin(t * 40) * 2 : 0), art: [fill(`${oval(-26, 4, 32, 24)}${oval(20, 6, 26, 22)}${oval(-4, -22, 36, 26)}`, GREEN), fill(`${oval(-18, -26, 14, 8)}${oval(16, 0, 9, 6)}`, '#8fd58f')] },
-      ...shout('Хі-хі!', 96, 78, t, 1.3, '#ffc3d2', 30), ...shout('Хить!', 236, 44, t, 1.75, '#ffe08a', 30),
-    ],
+    front: (t) => {
+      const b = basket(t)
+      return [
+        { x: b.x, y: G + b.y, art: [both('M-30 -13Q-27 8 0 9Q27 8 30 -13Q0 -3 -30 -13Z', '#a8714b', DARK, 2.5), line('M-20 -6q6 6 12 2M-6 -2q6 6 12 1M9 -2q6 4 11 -4M-13 3q6 4 11 2M4 4q5 2 10 -2', DARK, 1.8)] },
+        ...shout('Поїхали!', 296, 64, t, 1.05, '#ffe08a', 30), ...shout('Не жолудь…', 214, 72, t, 2.25, '#ffc3d2', 24),
+      ]
+    },
   },
 } satisfies Record<string, Obstacle>
 
@@ -418,7 +398,7 @@ const RIVER_OBSTACLES = {
       ...shout('Ой-ой-ой!', 150, 96, t, 0.55, '#ffe08a', 28), ...shout('Є!', 282, 110, t, 2.05, '#d9f5b0', 34),
     ],
   },
-  /** An otter on its back is the friendliest ferry */
+  /** An otter on its back is the friendliest ferry: the ant stands on board, she rows */
   otter: {
     seconds: 2.95,
     hole: [100, 308],
@@ -433,7 +413,7 @@ const RIVER_OBSTACLES = {
         { x, y: G + 12 + bob, art: [
           line(`M-50 4Q-74 ${8 + Math.sin(w * 2 + t * 9) * 5} -86 ${-2 + Math.sin(w * 2 + t * 9) * 5}`, '#8a6248', 11), fill(oval(-2, 4, 54, 17), '#a67a5b'), fill(oval(-4, -2, 40, 11), '#ecd3b4'),
           line('M-42 -4l-8 -11M-34 -5l-5 -12', '#8a6248', 7), fill(`${oval(38, -23, 5)}${oval(58, -23, 5)}`, '#8a6248'), fill(oval(49, -10, 18, 15), '#a67a5b'), fill(oval(51, -5, 10, 7), '#ecd3b4'),
-          ...(t > 0.9 && t < 2.1 ? [shut(-13, 6, 48)] : [eyes(-13, 6, 48, 2)]), fill(oval(50, -8, 3.4, 2.4), INK), line('M62 -5l10 -3M62 -2l10 1', '#8a6248', 1.5),
+          eyes(-13, 6, 48, 2), fill(oval(50, -8, 3.4, 2.4), INK), line('M62 -5l10 -3M62 -2l10 1', '#8a6248', 1.5),
         ] },
         // the stone she plays with; now there is something better to hold
         { x: x + 6 - ramp(t, 0.15, 0.45) * 40, y: G - 6 - toss + ramp(t, 0.15, 0.45) * 22 - pulse(t, 0.15, 0.5) * 22, o: 1 - ramp(t, 0.42, 0.5), art: [fill(oval(0, 0, 7, 5.5), '#8f84a8'), fill(oval(-2, -2, 2.4, 1.6), '#cfc6e0')] },
@@ -443,10 +423,11 @@ const RIVER_OBSTACLES = {
       const x = poseAt([[0, 162], [1.05, 162], [2.05, 252], [2.95, 256]], t).x
       const bob = Math.sin(w * 1.4 + t * 5) * 2
       const clap = t > 0.25 && t < 0.6 ? Math.abs(Math.sin(t * 26)) * 10 : 0
-      const hug = ramp(t, 0.85, 1.05) * (1 - ramp(t, 2, 2.15))
+      // she rows with both paws, away from the passenger
+      const row = t > 1 && t < 2.1 ? Math.sin((t - 1) * 11.4) * 9 : 0
       const five = pulse(t, 2.45, 2.85)
       return [
-        { x, y: G + 12 + bob, art: [line(`M30 0Q${mix(22, 16, hug)} ${-14 - clap - five * 20} ${mix(8, -4, hug) + five * 62} ${-10 - clap * 0.4 - hug * 8 - five * 14}M20 4Q10 -4 ${-2 - hug * 12} ${-6 - clap * 0.3 - hug * 2}`, '#8a6248', 8)] },
+        { x, y: G + 12 + bob, art: [line(`M33 2Q${26 + row} ${-8 - clap - five * 62} ${26 + row * 1.6 + five * 44} ${(row ? 13 : -10) - clap * 0.4 - five * 24}`, '#8a6248', 8)] },
         overWater(100, 308, t + w * 0.3),
         ...(five > 0.5 ? [{ x: 322, y: G - 34, s: five, art: [line('M0 -12v-9M10 -7l7 -6M-10 -7l-7 -6', '#ffe08a', 4)] }] : []),
         ...shout('Плесь!', 168, 116, t, 0.25, '#fff', 28), ...shout('Дай п\'ять!', 300, 104, t, 2.1, '#ffe08a', 28),
@@ -635,6 +616,6 @@ const caterpillar: Obstacle = { ...f.caterpillar, back: (t, w) => [...f.caterpil
 const a: Record<keyof typeof OAKS_OBSTACLES, Obstacle> = OAKS_OBSTACLES
 const b: Record<keyof typeof RIVER_OBSTACLES, Obstacle> = RIVER_OBSTACLES
 export const FOREST_NOON = {
-  oaks: { room: ROOMS.oaks, finale: acornFinale, lantern: true, obstacles: [f.acorns, a.coneBall, f.hollow, a.catapult, a.raspberries, f.woodpecker, a.glider, a.tail] },
+  oaks: { room: ROOMS.oaks, finale: acornFinale, lantern: true, obstacles: [f.acorns, a.coneBall, f.hollow, a.catapult, a.raspberries, f.woodpecker, a.glider, a.basket] },
   river: { room: ROOMS.river, finale: beaverFinale, lantern: true, obstacles: [caterpillar, b.waterski, b.stilts, b.waterfall, b.heron, b.rapids, b.otter, f.beaver] },
 } satisfies Record<string, Run>
