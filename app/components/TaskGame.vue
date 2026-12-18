@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Task, TaskSummary } from '~~/shared/types/content'
 import type { GuideMood } from '~/components/ZnaykaGuide.vue'
+import type { Room } from '~/utils/run'
 
 const props = defineProps<{
   task: Task
@@ -20,6 +21,8 @@ watch(status, now => now === 'won' && markDone(props.task.slug))
  * after the last one the sketch comes alive, and the text under it follows line by line.
  */
 const episode = computed(() => episodeOf(props.task.slug))
+/** A run takes the whole width of the screen, and its ground goes on under the task (the colours come from its room) */
+const room = computed<Room | undefined>(() => 'run' in episode.value ? RUNS[episode.value.run].room : undefined)
 const storyLine = ref(0)
 const told = ref(false)
 const stage = useTemplateRef<{ replay: () => void }>('stage')
@@ -39,7 +42,8 @@ const { play } = useSounds()
 watch(feedback, (f) => {
   if (f?.kind === 'correct') {
     play('correct')
-    play('piece', 250)
+    // no puzzle in a place with its own sounds: there the obstacle is heard
+    if (!('run' in episode.value && SOUNDSCAPES[episode.value.run])) play('piece', 250)
   }
   // A word built from syllables with slips ends as «wrong» (no piece, it comes round again), but the child has just
   // put the last syllable in right and the word turns green: the bell, without the piece's pop. Each slip had its «tuk».
@@ -159,32 +163,77 @@ watch(status, async (now) => {
     Desktop (lg+): the title and level on top; below, the cartoon puzzle (the motivator) with Знайка
     on the left and the riddle and its answers on the right, so everything fits one screen. After a win it is one column with the cartoon in the middle.
     Narrower screens keep the single column.
+
+    A lesson with a run (`room`) has its own layout, out of the page's paddings: the run from edge to edge on top, the task
+    on calm light ground of the same place under it. A phone and a tablet are alike; a phone held sideways puts them side by side.
   -->
   <section
-    class="flex w-full flex-col items-center gap-4 sm:gap-5"
-    :class="prizeLayout
-      ? 'max-w-5xl'
-      : 'max-w-5xl lg:grid lg:max-w-6xl lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:gap-y-8 short:grid short:max-w-none short:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] short:items-center short:gap-x-6 short:gap-y-0'"
+    class="flex w-full flex-col items-center"
+    :style="room && { '--floor': room.floor }"
+    :class="room
+      ? 'absolute inset-x-0 top-0 min-h-dvh overflow-clip bg-[color-mix(in_oklab,var(--floor)_26%,#fffaf0)] pb-4 [--stage:min(56.25vw,42dvh)] short:pb-0 short:pl-[46vw] short:[--stage:25.9vw]'
+      : prizeLayout
+        ? 'max-w-5xl gap-4 sm:gap-5'
+        : 'max-w-5xl gap-4 sm:gap-5 lg:grid lg:max-w-6xl lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:gap-y-8 short:grid short:max-w-none short:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] short:items-center short:gap-x-6 short:gap-y-0'"
   >
     <!--
       Title and level in one row at the very top of the page (level with the back button), so the work area below stays uncluttered.
       An upright phone shows only the title up there: the level badge does not fit next to the back button, and every pixel goes to the answers.
     -->
-    <header class="absolute inset-x-0 top-5 flex animate-pop-in flex-col items-center gap-2 sm:static sm:gap-3 lg:absolute lg:inset-x-0 lg:top-5 lg:flex-row lg:justify-center lg:gap-5 short:absolute short:inset-x-0 short:top-2.5 short:flex-row short:justify-center short:gap-3">
+    <header
+      class="absolute inset-x-0 top-5 flex animate-pop-in flex-col items-center gap-2"
+      :class="room
+        ? 'z-10 short:top-3 short:left-[46vw]'
+        : 'sm:static sm:gap-3 lg:absolute lg:inset-x-0 lg:top-5 lg:flex-row lg:justify-center lg:gap-5 short:absolute short:inset-x-0 short:top-2.5 short:flex-row short:justify-center short:gap-3'"
+    >
       <h1 class="title-pop text-center text-2xl text-white sm:text-5xl short:text-2xl">
         {{ task.name }}
       </h1>
       <LevelBadge
-        v-if="task.category"
+        v-if="task.category && !room"
         class="max-sm:hidden"
         :category="task.category.slug"
         :level="task.level"
       />
     </header>
 
+    <!-- a low hill of the same place at the very bottom, quiet enough not to call for attention -->
+    <svg
+      v-if="room"
+      viewBox="0 0 400 60"
+      preserveAspectRatio="none"
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-[9dvh] w-full text-[color-mix(in_oklab,var(--floor)_48%,#fffaf0)] short:hidden"
+      aria-hidden="true"
+    >
+      <path
+        d="M0 60V26Q70 -6 160 18T310 16T400 8V60Z"
+        fill="currentColor"
+      />
+    </svg>
+
+    <div
+      v-if="'run' in episode"
+      class="relative h-[calc(var(--stage)+4rem)] w-full shrink-0 overflow-clip sm:h-[calc(var(--stage)+5rem)] short:absolute short:inset-y-0 short:left-0 short:h-auto short:w-[46vw]"
+      :class="{ 'landscape:mx-auto landscape:w-[calc(var(--stage)*16/9)] short:mx-0 short:w-[46vw]': !room?.sky }"
+    >
+      <TripRun
+        ref="stage"
+        class="absolute bottom-0 left-1/2 aspect-video h-(--stage) max-w-none -translate-x-1/2 short:bottom-[18dvh]"
+        :run="episode.run"
+        :pieces="total"
+        :built="status === 'won' ? total : correct + (feedback?.kind === 'correct' ? 1 : 0)"
+        :live="status === 'won'"
+        :label="episode.lines[0]"
+        @done="told = true"
+      />
+    </div>
+
     <!-- Above the riddle column, so a flying puzzle piece passes over the word card, not under it
          (z-20: the answers inside the rounds are z-10, to stay above the card's glow) -->
-    <aside class="relative z-20 flex w-full flex-col items-center gap-4 lg:gap-5">
+    <aside
+      v-else
+      class="relative z-20 flex w-full flex-col items-center gap-4 lg:gap-5"
+    >
       <div
         ref="prize"
         class="relative w-full transition-[max-width] duration-1000 ease-out"
@@ -194,18 +243,7 @@ watch(status, async (now) => {
           v-if="!CARTOON_PRIZE"
           class="aspect-video overflow-hidden rounded-3xl bg-white shadow-2xl ring-4 ring-white sm:rounded-[2rem] sm:ring-8"
         >
-          <TripRun
-            v-if="'run' in episode"
-            ref="stage"
-            :run="episode.run"
-            :pieces="total"
-            :built="status === 'won' ? total : correct + (feedback?.kind === 'correct' ? 1 : 0)"
-            :live="status === 'won'"
-            :label="episode.lines[0]"
-            @done="told = true"
-          />
           <TripStage
-            v-else
             ref="stage"
             :episode="episode"
             :pieces="total"
@@ -268,6 +306,20 @@ watch(status, async (now) => {
       />
     </aside>
 
+    <!-- the grass ends softly, the calm ground of the task begins -->
+    <svg
+      v-if="room"
+      viewBox="0 0 400 20"
+      preserveAspectRatio="none"
+      class="relative -mt-4 h-4.5 w-full shrink-0 text-[color-mix(in_oklab,var(--floor)_26%,#fffaf0)] sm:-mt-7 sm:h-7.5 short:hidden"
+      aria-hidden="true"
+    >
+      <path
+        d="M0 20V9Q50 -3 104 8T212 9T318 7T400 10V20Z"
+        fill="currentColor"
+      />
+    </svg>
+
     <!--
       The old riddle fades out and the new one fades in inside the same grid cell at the same time,
       so the column never goes empty: with out-in it collapsed for a moment and the vertically centred
@@ -276,7 +328,8 @@ watch(status, async (now) => {
     -->
     <div
       v-if="status === 'playing'"
-      class="mt-1 grid w-full sm:mt-2 lg:col-start-2 lg:mt-0 short:col-start-2 short:mt-0"
+      class="grid w-full"
+      :class="room ? 'relative my-auto px-2 py-3 sm:py-6 short:pt-14 short:pb-2' : 'mt-1 sm:mt-2 lg:col-start-2 lg:mt-0 short:col-start-2 short:mt-0'"
     >
       <Transition
         enter-from-class="opacity-0 scale-90"
@@ -347,7 +400,8 @@ watch(status, async (now) => {
     <ZnaykaGuide
       v-if="!prizeLayout && status === 'playing'"
       overlay
-      class="relative mt-3 self-start sm:hidden"
+      class="relative self-start"
+      :class="room ? 'z-10 mb-auto ml-3 sm:ml-8 landscape:absolute landscape:bottom-3 landscape:left-4 landscape:m-0 short:bottom-2 short:left-2' : 'mt-3 sm:hidden'"
       :mood="guideMood"
       :message="phoneMessage"
     />
@@ -356,6 +410,7 @@ watch(status, async (now) => {
     <div
       v-if="status === 'won' && !CARTOON_PRIZE"
       class="grid min-h-32 w-full max-w-2xl animate-pop-in place-items-center rounded-[2rem] bg-white px-6 py-3 shadow-xl sm:min-h-32 sm:px-10 short:min-h-16 short:py-2"
+      :class="{ 'mt-auto max-w-[min(42rem,calc(100%-1.5rem))] short:pt-2': room }"
       aria-live="polite"
     >
       <p
@@ -369,6 +424,7 @@ watch(status, async (now) => {
     <LessonNav
       v-if="status === 'won'"
       class="mt-4 justify-self-center"
+      :class="{ 'mb-auto min-h-24 short:mt-2': room }"
       :category="task.category?.slug ?? ''"
       :prev="prev"
       :next="next"

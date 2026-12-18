@@ -15,7 +15,7 @@ function place(item: Item): string {
     v-for="(item, i) in items"
     :key="i"
     :transform="place(item)"
-    :opacity="item.o"
+    :opacity="item.o === undefined ? undefined : tidy(String(item.o))"
   >
     <TripHouse
       v-if="item.house"
@@ -44,7 +44,7 @@ function place(item: Item): string {
         :fill="shape.f === 'glow' ? `url(#${glow})` : shape.f ?? 'none'"
         :stroke="shape.stroke"
         :stroke-width="shape.w"
-        :opacity="shape.o"
+        :opacity="shape.o === undefined ? undefined : tidy(String(shape.o))"
         stroke-linecap="round"
         stroke-linejoin="round"
       />

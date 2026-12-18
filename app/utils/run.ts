@@ -10,6 +10,8 @@ import type { TripFriend } from './trip'
 /** Every obstacle takes one slot of the road; the hero waits at WAIT and ends at WAIT of the next slot */
 export const SLOT = 320
 export const WAIT = 40
+/** A friend who travels along waits half a step behind */
+export const FOLLOW = WAIT - 56
 /** The hero stands this far from the left edge of the picture while running */
 export const LEAD = 130
 export const FINALE_SECONDS = 11
@@ -18,11 +20,20 @@ export const FINALE_SECONDS = 11
 export interface Obstacle {
   seconds: number
   /** The hero's way, y from the ground; from [0, WAIT] to [seconds, WAIT + SLOT] */
-  hero: Key[]
+  hero: Track
+  /** Where the camera looks, when it should not follow every step of the hero: [second, x] */
+  look?: Key[]
   /** The hero is carried, the legs rest */
   still?: [number, number]
-  back: (t: number) => Item[]
-  front?: (t: number) => Item[]
+  /** `w` is a slow clock that never stops: the quiet life of what waits for the hero */
+  back: (t: number, w: number) => Item[]
+  front?: (t: number, w: number) => Item[]
+  /** Who goes through it together with the hero: from [0, FOLLOW] to [seconds, FOLLOW + SLOT] */
+  friend?: FinaleFriend
+  /** False while the little lantern is not on the backpack */
+  lantern?: (t: number) => boolean
+  /** So fast that the antennae fly back like a scarf: from, to */
+  wind?: [number, number]
   /** No floor between these x */
   hole?: [number, number]
 }
@@ -33,6 +44,8 @@ export interface Finale {
   still?: [number, number]
   back: (t: number) => Item[]
   front?: (t: number) => Item[]
+  /** False while the little lantern is not on the backpack */
+  lantern?: (t: number) => boolean
   /** Darkness 0–1 */
   night?: (t: number) => number
   /** One of the friends (or all of them) plays a part */
@@ -43,7 +56,11 @@ export interface Room {
   wall: string
   /** Wallpaper; outdoors there is none, `far` draws the sky and the hills for the camera's place instead */
   stripe: string
-  far?: (camera: number) => Item[]
+  far?: (camera: number, w: number) => Item[]
+  /** Colours of the sky from top to bottom. Such a place is drawn wider than the stage and may fill any screen */
+  sky?: string[]
+  /** How dark the place is, 0–1; the heroes themselves stay bright */
+  dusk?: number
   /** What is seen in the holes of the floor */
   pit?: string
   floor: string
@@ -56,6 +73,10 @@ export interface Run {
   room: Room
   obstacles: Obstacle[]
   finale: Finale
+  /** The little lantern from the first lesson is on the backpack */
+  lantern?: boolean
+  /** It is dark, so the little lantern shines: how far around the hero */
+  light?: number
 }
 
 /** A word in the air that jumps out and fades */

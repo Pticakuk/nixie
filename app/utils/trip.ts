@@ -15,7 +15,7 @@ const TRIP_FRIENDS: Record<string, TripFriend[]> = {
 export const FRIEND_NAMES: Record<TripFriend, string> = {
   snail: 'Равлик Тихон',
   ladybug: 'Сонечко Крапка',
-  frog: 'Жабка Рося',
+  frog: 'Жабка Кумка',
 }
 
 export const hasTrip = (category: string) => category in TRIP_FRIENDS

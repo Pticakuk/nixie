@@ -34,18 +34,22 @@ export interface RunEpisode extends EpisodeBase {
 export type Episode = SceneEpisode | RunEpisode
 
 const MATHS_BOOK: Record<string, Episode> = {
-  // 1. The meadow (a run): why the ant sets off, and the first friend
-  'count-1': { run: 'meadow', crew: [], lines: ['Вітер розніс великі ліхтарі!'] },
-  'count-2': { run: 'garden', crew: [], lines: ['Хмаринка засміялася — і пішов дощ!'] },
-  'count-3': { run: 'pond', crew: [], guest: 'snail', lines: ['Равлика Тихона забули знайти!'] },
-  'count-4': { run: 'sunset', crew: ['snail'], lines: ['Тихон став найшвидшим равликом у світі!'] },
+  // 1. The forest, one long day (docs/worlds/forest.md); from 7 on Тихон travels along
+  'count-1': { run: 'dawn', crew: [], lines: ['Вітер розніс великі ліхтарі!'] },
+  'count-2': { run: 'burrows', crew: [], lines: ['Тепер вуха були в кожного куща!'] },
+  'count-3': { run: 'oaks', crew: [], lines: ['Загублені жолуді стали деревцями!'] },
+  'count-4': { run: 'river', crew: [], lines: ['Бобер забув зробити двері!'] },
+  'count-5': { run: 'gully', crew: [], lines: ['Їжачок став ялинкою!'] },
+  'count-6': { run: 'stumps', crew: [], guest: 'snail', lines: ['Тихона забули знайти ще вранці!'] },
+  'count-7': { run: 'thicket', crew: ['snail'], lines: ['Ведмедик не міг заснути без зайчика!'] },
+  'count-8': { run: 'lake', crew: ['snail'], lines: ['Світлячки намалювали в небі дракона!'] },
 
   // 2. The ladybug: «I am afraid to fly»
   // The forest (a run): here they meet
-  'math-1': { run: 'grove', crew: ['snail'], lines: ['Ведмедик не міг заснути без зайчика!'] },
-  'math-2': { run: 'autumn', crew: ['snail'], lines: ['Їжачок став ялинкою!'] },
+  'math-1': { run: 'grove', crew: ['snail'], lines: ['Ведмедик хропів на весь гай!'] },
+  'math-2': { run: 'autumn', crew: ['snail'], lines: ['Мишки танцювали навколо їжачка!'] },
   'math-3': { run: 'deep', crew: ['snail'], guest: 'ladybug', lines: ['Крапка боялася злізти з пенька!'] },
-  'math-4': { run: 'wood', crew: ['snail', 'ladybug'], lines: ['Світлячки намалювали в небі дракона!'] },
+  'math-4': { run: 'wood', crew: ['snail', 'ladybug'], lines: ['Світлячки катали друзів по небу!'] },
   // The desert, made as a run; at its end the ladybug flies for the first time
   'math-5': { run: 'dunes', crew: ['snail', 'ladybug'], lines: ['Кактус просто хотів обійматися!'] },
   'math-6': { run: 'canyon', crew: ['snail', 'ladybug'], lines: ['Під піском спав кит!'] },
@@ -56,12 +60,12 @@ const MATHS_BOOK: Record<string, Episode> = {
   'math-9': { run: 'hall', crew: ['snail', 'ladybug'], lines: ['Привид боявся темряви!'] },
   'math-10': { run: 'library', crew: ['snail', 'ladybug'], lines: ['Привид загубив свою ковдру!'] },
   'math-11': { run: 'kitchen', crew: ['snail', 'ladybug'], lines: ['Рятуйся, каша тікає!'] },
-  'math-12': { run: 'attic', crew: ['snail', 'ladybug'], guest: 'frog', lines: ['Страшний голос — це жабка Рося!'] },
+  'math-12': { run: 'attic', crew: ['snail', 'ladybug'], guest: 'frog', lines: ['Страшний голос — це жабка Кумка!'] },
 
   // 4. The cloud city (a run): the Wind from the first lesson gets its invitation
   'math-13': { run: 'clouds', crew: ['snail', 'ladybug', 'frog'], lines: ['Грім — це хмаринки грають у боулінг!'] },
   'math-14': { run: 'rainbow', crew: ['snail', 'ladybug', 'frog'], lines: ['Крапка розфарбувала веселку!'] },
-  'math-15': { run: 'stars', crew: ['snail', 'ladybug', 'frog'], lines: ['Рося заспівала Місяцю колискову!'] },
+  'math-15': { run: 'stars', crew: ['snail', 'ladybug', 'frog'], lines: ['Кумка заспівала Місяцю колискову!'] },
   'math-16': { run: 'castle', crew: ['snail', 'ladybug', 'frog'], lines: ['Вітер просто хотів на свято!'] },
 }
 
@@ -91,6 +95,5 @@ export function episodeOf(slug: string): Episode {
   if (own) return own
   const number = Math.max(1, Number(slug.match(/(\d+)$/)?.[1] ?? 1))
   const [scene, lines] = ALONE[(number - 1) % ALONE.length]!
-  // maths 5–8 wait for their forest runs; on the map the snail must not disappear meanwhile
-  return { scene, lines, crew: /^count-[5-8]$/.test(slug) ? ['snail'] : [], solo: true }
+  return { scene, lines, crew: [], solo: true }
 }

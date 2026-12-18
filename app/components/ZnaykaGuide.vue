@@ -35,7 +35,7 @@ const bodyClass = computed(() => {
     <div
       :key="beat"
       class="shrink-0 origin-bottom drop-shadow-lg"
-      :class="[bodyClass, overlay ? 'w-20' : small ? 'w-24 sm:w-32 short:w-20' : 'w-40 short:w-20']"
+      :class="[bodyClass, overlay ? 'w-20 sm:w-32 short:w-16' : small ? 'w-24 sm:w-32 short:w-20' : 'w-40 short:w-20']"
     >
       <ZnaykaOwl
         :mood="mood"
@@ -56,7 +56,7 @@ const bodyClass = computed(() => {
         :key="message"
         class="origin-left rounded-3xl bg-white leading-snug text-nixie-ink shadow-md"
         :class="overlay
-          ? 'absolute bottom-6 left-full ml-1 w-56 px-3 py-2 text-base'
+          ? 'absolute bottom-6 left-full ml-1 w-56 px-3 py-2 text-base sm:bottom-12 sm:ml-3 sm:w-80 sm:px-5 sm:py-3 sm:text-xl short:bottom-4 short:w-52 short:px-3 short:py-2 short:text-base'
           : 'relative mb-12 max-w-52 px-4 py-2.5 text-lg sm:mb-16 sm:max-w-60 sm:px-5 sm:py-3 sm:text-xl short:mb-8 short:text-base'"
         role="status"
         aria-live="polite"

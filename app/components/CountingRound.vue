@@ -32,7 +32,7 @@ const solved = computed(() => props.feedback?.kind === 'correct')
           :key="i"
           :src="riddle.picture.url"
           alt=""
-          class="size-12 object-contain sm:size-20 short:size-11"
+          class="size-14 object-contain sm:size-20 short:size-11"
           :class="solved ? 'animate-tada' : 'animate-pop-in'"
           :style="{ animationDelay: `${solved ? 0 : (i - 1) * 60}ms` }"
           draggable="false"

@@ -50,7 +50,7 @@ function pelican(open: number, flap: number, full: boolean): Shape[] {
   ]
 }
 /** The Wind: a big curl with puffed cheeks */
-function windy(t: number, mood: 'sad' | 'happy' | 'blow'): Shape[] {
+export function windy(t: number, mood: 'sad' | 'happy' | 'blow'): Shape[] {
   const w = Math.sin(t * 4) * 5
   return [
     line(`M26 34Q64 46 70 ${18 + w}Q66 0 50 10M10 42Q34 ${66 + w} 64 ${60 + w}M-14 40Q-6 70 20 ${78 - w}`, '#bfe0fa', 8),

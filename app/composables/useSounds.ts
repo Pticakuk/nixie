@@ -1,3 +1,5 @@
+import type { Ambience, Sound, Voice } from '~/utils/voices'
+
 /**
  * Quiet game sounds, made with Web Audio on the fly: no sound files, no packages.
  * A child who barely reads yet follows sound; parents should not be annoyed by it, so everything is short and soft,
@@ -7,27 +9,13 @@
 
 export type SoundName = 'correct' | 'wrong' | 'tap' | 'piece' | 'win'
 
-/** One soft tone: a note that starts at once and fades out */
-interface Tone {
-  freq: number
-  /** seconds after the sound starts */
-  at: number
-  /** seconds */
-  length: number
-  type?: OscillatorType
-  /** 0–1, before the master volume */
-  volume?: number
-  /** slide to this frequency (a «pop» / «tuk») */
-  to?: number
-}
-
 // C6, E6, G6, C7: a bright major chime
 const C6 = 1046.5
 const E6 = 1318.5
 const G6 = 1568
 const C7 = 2093
 
-const SOUNDS: Record<SoundName, Tone[]> = {
+const SOUNDS: Record<SoundName, Sound> = {
   /** Right answer: a two-note bell */
   correct: [
     { freq: E6, at: 0, length: 0.35 },
@@ -66,21 +54,60 @@ function audio(): AudioContext | undefined {
   return context
 }
 
-function playTone(ctx: AudioContext, tone: Tone) {
-  const start = ctx.currentTime + tone.at
-  const end = start + tone.length
-  const osc = ctx.createOscillator()
+/** Two seconds of hiss, the stuff that wind, water and leaves are made of */
+let hiss: AudioBuffer | undefined
+function noiseSource(ctx: AudioContext) {
+  if (!hiss) {
+    hiss = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
+    const data = hiss.getChannelData(0)
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+  }
+  const source = ctx.createBufferSource()
+  source.buffer = hiss
+  source.loop = true
+  return source
+}
+
+function playVoice(ctx: AudioContext, voice: Voice, out: AudioNode = ctx.destination) {
+  const start = ctx.currentTime + (voice.at ?? 0)
+  const end = start + voice.length
   const gain = ctx.createGain()
-  osc.type = tone.type ?? 'sine'
-  osc.frequency.setValueAtTime(tone.freq, start)
-  if (tone.to) osc.frequency.exponentialRampToValueAtTime(tone.to, end)
+  let source: OscillatorNode | AudioBufferSourceNode
+  let pitch: AudioParam
+  if (voice.noise) {
+    const filter = ctx.createBiquadFilter()
+    filter.type = 'bandpass'
+    filter.Q.value = voice.q ?? 1
+    pitch = filter.frequency
+    source = noiseSource(ctx)
+    source.connect(filter).connect(gain)
+  }
+  else {
+    const osc = ctx.createOscillator()
+    osc.type = voice.type ?? 'sine'
+    pitch = osc.frequency
+    source = osc
+    source.connect(gain)
+  }
+  pitch.setValueAtTime(voice.freq, start)
+  if (voice.to) pitch.exponentialRampToValueAtTime(voice.to, end)
+  if (voice.wobble) {
+    const [rate, depth] = voice.wobble
+    const lfo = ctx.createOscillator()
+    const amount = ctx.createGain()
+    lfo.frequency.value = rate
+    amount.gain.value = voice.freq * depth
+    lfo.connect(amount).connect(pitch)
+    lfo.start(start)
+    lfo.stop(end + 0.02)
+  }
   // a quick fade in (no click) and a smooth fade out
   gain.gain.setValueAtTime(0.0001, start)
-  gain.gain.exponentialRampToValueAtTime(VOLUME * (tone.volume ?? 1), start + 0.01)
+  gain.gain.exponentialRampToValueAtTime(VOLUME * (voice.volume ?? 1), start + Math.min(voice.attack ?? 0.01, voice.length * 0.8))
   gain.gain.exponentialRampToValueAtTime(0.0001, end)
-  osc.connect(gain).connect(ctx.destination)
-  osc.start(start)
-  osc.stop(end + 0.02)
+  gain.connect(out)
+  source.start(start)
+  source.stop(end + 0.02)
 }
 
 export function useSounds() {
@@ -101,9 +128,15 @@ export function useSounds() {
     const ctx = audio()
     if (!ctx) return
     if (ctx.state === 'suspended') ctx.resume().catch(() => {})
-    const run = () => SOUNDS[name].forEach(tone => playTone(ctx, tone))
+    const run = () => SOUNDS[name].forEach(voice => playVoice(ctx, voice))
     if (delayMs) setTimeout(run, delayMs)
     else run()
+  }
+
+  /** What happens on the stage, a little quieter than the answers of the game */
+  function playSound(sound: Sound) {
+    const ctx = muted.value ? undefined : audio()
+    if (ctx?.state === 'running') sound.forEach(voice => playVoice(ctx, { ...voice, volume: (voice.volume ?? 1) * 0.7 }))
   }
 
   function toggle() {
@@ -118,5 +151,100 @@ export function useSounds() {
     if (!muted.value) play('tap')
   }
 
-  return { muted: readonly(muted), play, toggle }
+  return { muted: readonly(muted), play, playSound, toggle }
+}
+
+/**
+ * The quiet life of a place for as long as its lesson is on the screen. Browsers let nothing sound before the first tap,
+ * so it waits for one; it is silent when the sounds are off and while the page is hidden.
+ */
+export function useAmbience(place: () => Ambience | undefined) {
+  const { muted } = useSounds()
+  let stop: (() => void) | undefined
+
+  function start(ctx: AudioContext, { bed, calls }: Ambience) {
+    const out = ctx.createGain()
+    out.gain.setValueAtTime(0, ctx.currentTime)
+    out.gain.linearRampToValueAtTime(1, ctx.currentTime + 2)
+    out.connect(ctx.destination)
+    const sources: AudioScheduledSourceNode[] = []
+    for (const { freq, q = 0.5, volume, breath } of bed) {
+      const source = noiseSource(ctx)
+      const filter = ctx.createBiquadFilter()
+      const gain = ctx.createGain()
+      filter.type = 'bandpass'
+      filter.frequency.value = freq
+      filter.Q.value = q
+      gain.gain.value = volume * VOLUME * 4
+      source.connect(filter).connect(gain).connect(out)
+      source.start()
+      sources.push(source)
+      if (breath) {
+        const lfo = ctx.createOscillator()
+        const amount = ctx.createGain()
+        lfo.frequency.value = breath
+        amount.gain.value = volume * VOLUME * 2
+        lfo.connect(amount).connect(gain.gain)
+        lfo.start()
+        sources.push(lfo)
+      }
+    }
+    const timers = new Set<ReturnType<typeof setTimeout>>()
+    for (const { every: [from, to], sounds } of calls) {
+      const next = () => {
+        const timer = setTimeout(() => {
+          timers.delete(timer)
+          sounds[Math.floor(Math.random() * sounds.length)]!.forEach(voice => playVoice(ctx, { ...voice, volume: (voice.volume ?? 1) * 0.6 }, out))
+          next()
+        }, (from + Math.random() * (to - from)) * 1000)
+        timers.add(timer)
+      }
+      next()
+    }
+    return () => {
+      timers.forEach(clearTimeout)
+      out.gain.cancelScheduledValues(ctx.currentTime)
+      out.gain.setTargetAtTime(0, ctx.currentTime, 0.12)
+      setTimeout(() => {
+        sources.forEach(source => source.stop())
+        out.disconnect()
+      }, 700)
+    }
+  }
+
+  let alive = false
+  function update() {
+    const now = place()
+    // only a tap may create or wake the audio; here it is used when it already runs
+    const on = alive && now && !muted.value && !document.hidden && context?.state === 'running'
+    if (on && !stop) stop = start(context!, now)
+    else if (!on && stop) {
+      stop()
+      stop = undefined
+    }
+  }
+  function onTap() {
+    if (muted.value || !place()) return
+    const ctx = audio()
+    if (ctx?.state === 'suspended') ctx.resume().then(update).catch(() => {})
+    else update()
+  }
+  onMounted(() => {
+    alive = true
+    document.addEventListener('click', onTap)
+    document.addEventListener('visibilitychange', update)
+    update()
+  })
+  onBeforeUnmount(() => {
+    alive = false
+    update()
+    document.removeEventListener('click', onTap)
+    document.removeEventListener('visibilitychange', update)
+  })
+  watch(muted, update)
+  watch(place, () => {
+    stop?.()
+    stop = undefined
+    if (alive) update()
+  })
 }

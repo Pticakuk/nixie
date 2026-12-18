@@ -72,16 +72,16 @@ const FOREST_FINALES: Shape[][] = [
   [line('M-30 -14H2Q14 -14 13 -22Q9 -28 4 -22M-30 20H-16', '#9fcdee', 4), line('M6 -24V-14', '#b8863c', 3), both(box(-12, -14, 36, 42, 12), '#ffd76b', '#fff', 3), fill(box(-2, -18, 16, 7, 3), '#e0b04a'), fill(oval(6, 8, 7, 10), '#fff6cf')],
   // the bunny
   [both(`${oval(-8, -20, 6, 15)}${oval(8, -20, 6, 15)}`, '#f3ecf8', '#d9cfe6', 2), fill(`${oval(-8, -19, 2.8, 10)}${oval(8, -19, 2.8, 10)}`, '#ffc3d2'), both(oval(0, 10, 22, 20), '#f3ecf8', '#d9cfe6', 2), eyes(0, 6, 8), cheeks(0, 14, 14), fill(oval(0, 12, 3, 2.2), '#ff8fb1'), smile(0, 16)],
-  // Тихон the snail
-  [both('M-30 30Q-34 12 -24 4Q-14 2 -14 14Q-12 20 30 22Q36 28 28 30Z', '#ffd9a0', '#e8b878', 2), line('M-26 6L-31 -8M-20 5L-18 -9', '#ffd9a0', 4), fill(`${oval(-31, -10, 4.4)}${oval(-18, -11, 4.4)}`, '#fff'), fill(`${oval(-31, -10, 2.2)}${oval(-18, -11, 2.2)}`, INK), both(oval(9, 0, 23), '#5dbbea', '#fff', 2.5), line('M9 0q7 -6 10 2q1 10 -9 10q-13 -1 -12 -13q2 -13 15 -13', '#fff', 4), line('M-29 16q4 4 7 0', INK, 2)],
+  // the squirrel
+  [both('M12 28Q40 24 33 -4Q28 -24 14 -18Q24 -8 18 8Q16 18 8 20Z', '#e8894a', '#c96a30', 2), both('M-24 -10L-22 -31L-8 -20ZM10 -10L8 -31L-6 -20Z', '#e8894a', '#c96a30', 2), both(oval(-7, 5, 23, 22), '#f2a05e', '#c96a30', 2), fill(`${oval(-15, 13, 9, 8)}${oval(1, 13, 9, 8)}`, '#fff1dd'), eyes(-7, 1, 8), cheeks(-7, 9, 15), fill(oval(-7, 7, 3.6, 2.6), INK), smile(-7, 11)],
   // the beaver
   [both(`${oval(-15, -15, 6)}${oval(15, -15, 6)}`, '#a8714b', '#8a5a3a', 2), both('M-24 6Q-26 -22 0 -22Q26 -22 24 6Q22 30 0 30Q-22 30 -24 6Z', '#b98058', '#8a5a3a', 2), fill(oval(0, 9, 14, 10), '#ecc9a0'), eyes(0, -5, 9), fill(oval(0, 3, 4.5, 3.2), INK), both(box(-5, 13, 10, 9, 2), '#fff', '#d9cfe6', 1.5), line('M0 13V21', '#d9cfe6', 1.5)],
   // the hedgehog
   [both(`M-30 26${needles}L30 26Z`, '#8a6a5c', '#6d5146', 2), both(oval(0, 12, 20, 17), '#f6dcb8', '#e2bd8c', 2), eyes(0, 8, 8), cheeks(0, 16, 13), fill(oval(0, 14, 3.6, 2.8), INK), smile(0, 19)],
+  // Тихон the snail
+  [both('M-30 30Q-34 12 -24 4Q-14 2 -14 14Q-12 20 30 22Q36 28 28 30Z', '#ffd9a0', '#e8b878', 2), line('M-26 6L-31 -8M-20 5L-18 -9', '#ffd9a0', 4), fill(`${oval(-31, -10, 4.4)}${oval(-18, -11, 4.4)}`, '#fff'), fill(`${oval(-31, -10, 2.2)}${oval(-18, -11, 2.2)}`, INK), both(oval(9, 0, 23), '#5dbbea', '#fff', 2.5), line('M9 0q7 -6 10 2q1 10 -9 10q-13 -1 -12 -13q2 -13 15 -13', '#fff', 4), line('M-29 16q4 4 7 0', INK, 2)],
   // the bear
   [both(`${oval(-19, -15, 9)}${oval(19, -15, 9)}`, '#a8714b', '#8a5a3a', 2), fill(`${oval(-19, -15, 4.5)}${oval(19, -15, 4.5)}`, '#e6b98c'), both(oval(0, 4, 27, 25), '#a8714b', '#8a5a3a', 2), fill(oval(0, 13, 13, 10), '#ecc9a0'), line('M-15 1q4 4 8 0M7 1q4 4 8 0', INK, 2.6), fill(oval(0, 9, 4.5, 3.2), INK), smile(0, 15)],
-  // the owl
-  [fill('M-22 -12L-21 -28L-6 -18ZM22 -12L21 -28L6 -18Z', '#8a6a5c'), both('M-25 4Q-26 -22 0 -22Q26 -22 25 4Q24 30 0 30Q-24 30 -25 4Z', '#a98467', '#8a6a5c', 2), fill(oval(0, 17, 13, 11), '#e6cba8'), fill(`${oval(-10, -4, 10)}${oval(10, -4, 10)}`, '#fff3c9'), fill(`${oval(-9, -4, 4.4)}${oval(9, -4, 4.4)}`, INK), fill('M-4 3H4L0 11Z', '#ffb347')],
   // the dragon of fireflies
   [fill('M-16 -14L-24 -30L-6 -22ZM16 -14L24 -30L6 -22Z', '#ffd76b'), fill('M-6 -20L0 -32L6 -20Z', '#ffb347'), both('M-25 -2Q-24 -23 0 -23Q24 -23 25 -2Q27 28 0 29Q-27 28 -25 -2Z', '#7ccf8a', '#4fa866', 2), fill(oval(0, 14, 16, 11), '#c9efb4'), eyes(0, -6, 10, 3.2), cheeks(0, 3, 18), fill(`${oval(-5, 10, 2)}${oval(5, 10, 2)}`, '#4fa866'), smile(0, 17)],
 ]

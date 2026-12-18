@@ -1,11 +1,21 @@
 <script setup lang="ts">
 /** The hero: an ant with a little backpack. An svg group, feet at 0,0, facing right; `phase` moves the legs. */
-const props = defineProps<{ phase?: number, running?: boolean, happy?: boolean }>()
+const props = defineProps<{ phase?: number, running?: boolean, happy?: boolean, /** The little lantern on the backpack */ lantern?: boolean, /** 0–1: the antennae fly back like a scarf */ wind?: number }>()
 
 const body = `trip-ant-${useId()}`
 const p = computed(() => props.phase ?? 0)
 const bob = computed(() => (props.running ? -3 * Math.abs(Math.sin(p.value)) : 0))
-const sway = computed(() => Math.sin(p.value / 2) * 4)
+// rounded: the server and the browser count the last digits of a sine differently
+const sway = computed(() => Math.round(Math.sin(p.value / 2) * 400) / 100)
+const feelers = computed(() => {
+  const k = props.wind ?? 0
+  const flutter = Math.sin(p.value * 2) * 5 * k
+  return [{ x: 26, y: -76, tip: [34, -104], back: [-14, -98], bend: [22, -96] }, { x: 44, y: -78, tip: [62, -100], back: [0, -112], bend: [48, -96] }].map(({ x, y, tip, back, bend }, i) => {
+    const tx = tip[0]! + (back[0]! - tip[0]!) * k + sway.value * (1 - k)
+    const ty = tip[1]! + (back[1]! - tip[1]!) * k + flutter * (i ? -1 : 1)
+    return { x: tx, y: ty, d: `M${x} ${y}Q${bend[0]! - 8 * k} ${bend[1]! - 8 * k} ${tx} ${ty}` }
+  })
+})
 
 const LEGS = [
   { x: -20, shift: 2.1 },
@@ -79,21 +89,21 @@ const legs = computed(() => LEGS.map(({ x, shift, near }) => {
         stroke-linecap="round"
       />
       <path
-        :d="`M26 -76q-4 -20 ${8 + sway} -27M44 -78q4 -18 ${18 + sway} -21`"
+        :d="feelers.map(f => f.d).join('')"
         fill="none"
         stroke="#a84a28"
         stroke-width="4"
         stroke-linecap="round"
       />
       <circle
-        :cx="34 + sway"
-        cy="-104"
+        :cx="feelers[0]!.x"
+        :cy="feelers[0]!.y"
         r="5"
         fill="#ff8fb1"
       />
       <circle
-        :cx="62 + sway"
-        cy="-100"
+        :cx="feelers[1]!.x"
+        :cy="feelers[1]!.y"
         r="5"
         fill="#ff8fb1"
       />
@@ -176,6 +186,33 @@ const legs = computed(() => LEGS.map(({ x, shift, near }) => {
         stroke-width="4"
         stroke-linecap="round"
       />
+      <g
+        v-if="lantern"
+        :transform="`translate(-27 -48) rotate(${sway * 1.5})`"
+      >
+        <path
+          d="M4 -5V2"
+          stroke="#b8863c"
+          stroke-width="3"
+        />
+        <rect
+          x="-7"
+          y="2"
+          width="20"
+          height="23"
+          rx="7"
+          fill="#ffd76b"
+          stroke="#fff"
+          stroke-width="2.5"
+        />
+        <ellipse
+          cx="3"
+          cy="14"
+          rx="4"
+          ry="6"
+          fill="#fff6cf"
+        />
+      </g>
     </g>
     <g
       fill="none"

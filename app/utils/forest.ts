@@ -2,6 +2,7 @@ import type { Finale, Obstacle, Room, Run } from './run'
 import type { Item, Shape, Track } from './stage'
 import { DESERT_OBSTACLES } from './desert'
 import { HOUSE_OBSTACLES, bigLantern, sparkle } from './house'
+import { pulse, shut } from './forest-kit/draw'
 import { candyColor } from './look'
 import { SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
@@ -20,11 +21,11 @@ const DARK = '#7a4f35'
 
 /* ---------- Who and what is here ---------- */
 
-const eyes = (y: number, dx = 7, x = 0, r = 3): Shape => fill(`${oval(x - dx, y, r, r * 1.3)}${oval(x + dx, y, r, r * 1.3)}`, INK)
-const cheeks = (y: number, dx = 13, x = 0): Shape => fill(`${oval(x - dx, y, 4, 2.8)}${oval(x + dx, y, 4, 2.8)}`, '#ff8fb1', 0.7)
-const smile = (y: number, x = 0): Shape => line(`M${x - 4} ${y}q4 5 8 0`, INK, 2.4)
+export const eyes = (y: number, dx = 7, x = 0, r = 3): Shape => fill(`${oval(x - dx, y, r, r * 1.3)}${oval(x + dx, y, r, r * 1.3)}`, INK)
+export const cheeks = (y: number, dx = 13, x = 0): Shape => fill(`${oval(x - dx, y, 4, 2.8)}${oval(x + dx, y, 4, 2.8)}`, '#ff8fb1', 0.7)
+export const smile = (y: number, x = 0): Shape => line(`M${x - 4} ${y}q4 5 8 0`, INK, 2.4)
 
-function mushroom(h: number, colour: string, squash = 0): Shape[] {
+export function mushroom(h: number, colour: string, squash = 0): Shape[] {
   const top = -h + squash
   return [
     both(box(-11, top + 12, 22, h - 12 - squash, 8), '#fff3e4', '#e2cfb4', 2),
@@ -35,35 +36,39 @@ function mushroom(h: number, colour: string, squash = 0): Shape[] {
 }
 /** A bush or a hedge `h` high */
 export const BUSH = (h: number, w = 38): Shape[] => [fill(`${oval(-w * 0.5, -h * 0.34, w * 0.6, h * 0.36)}${oval(w * 0.5, -h * 0.34, w * 0.6, h * 0.36)}${oval(0, -h * 0.6, w * 0.72, h * 0.4)}`, GREEN), fill(box(-w, -h * 0.36, w * 2, h * 0.36, 8), GREEN), line(`M${-w * 0.5} ${-h * 0.5}q6 -8 12 0M${w * 0.1} ${-h * 0.75}q6 -8 12 0M${w * 0.3} ${-h * 0.3}q6 -8 12 0`, LEAF, 2.5)]
-const STUMP = (h: number, w = 34): Shape[] => [both(`M${-w - 8} 0Q${-w} -8 ${-w} ${-h}H${w}Q${w} -8 ${w + 8} 0Z`, BARK, DARK, 3), both(oval(0, -h, w, 7), '#f0d09a', DARK, 2.5), line(`${oval(0, -h, w * 0.5, 3.4)}M${-w * 0.4} ${-h * 0.6}v${h * 0.3}M${w * 0.4} ${-h * 0.45}v${h * 0.25}`, DARK, 2)]
-const THICKET: Shape[] = [line('M-62 0Q-44 -70 -18 0M-36 0Q-6 -88 22 0M0 0Q32 -72 60 0', '#7a5a78', 5), line('M-46 -32l-7 -7M-34 -34l4 -9M-8 -43l-5 -9M8 -36l8 -7M30 -36l3 -10M42 -30l9 -5', '#7a5a78', 3)]
+export const STUMP = (h: number, w = 34): Shape[] => [both(`M${-w - 8} 0Q${-w} -8 ${-w} ${-h}H${w}Q${w} -8 ${w + 8} 0Z`, BARK, DARK, 3), both(oval(0, -h, w, 7), '#f0d09a', DARK, 2.5), line(`${oval(0, -h, w * 0.5, 3.4)}M${-w * 0.4} ${-h * 0.6}v${h * 0.3}M${w * 0.4} ${-h * 0.45}v${h * 0.25}`, DARK, 2)]
+export const THICKET: Shape[] = [line('M-62 0Q-44 -70 -18 0M-36 0Q-6 -88 22 0M0 0Q32 -72 60 0', '#7a5a78', 5), line('M-46 -32l-7 -7M-34 -34l4 -9M-8 -43l-5 -9M8 -36l8 -7M30 -36l3 -10M42 -30l9 -5', '#7a5a78', 3)]
 export const BUNNY: Shape[] = [
   fill(`${oval(-7, -52, 6, 18)}${oval(8, -52, 6, 18)}`, '#e7dff0'), fill(`${oval(-7, -50, 3, 12)}${oval(8, -50, 3, 12)}`, '#ffc3d2'),
   fill(oval(0, -10, 17, 16), '#e7dff0'), fill(oval(0, -28, 17, 14), '#e7dff0'), eyes(-30, 6), cheeks(-24, 11), fill(oval(0, -25, 2.6, 2), '#ff8fb1'), line('M-4 -21q4 3 8 0', INK, 2),
 ]
-const BEAVER: Shape[] = [
+export const BEAVER: Shape[] = [
   both(oval(24, -8, 18, 7), '#7a4f35', DARK, 2), fill(oval(0, -18, 20, 19), '#b97b4b'), fill(oval(0, -14, 11, 12), '#e9c9a0'),
   fill(`${oval(-12, -54, 5)}${oval(12, -54, 5)}`, '#8f5f3a'), fill(oval(0, -42, 18, 15), '#b97b4b'), eyes(-45, 7), fill(oval(0, -39, 4, 3), INK), fill(box(-4, -35, 8, 8, 1), '#fff'), cheeks(-38, 13),
 ]
-const SQUIRREL: Shape[] = [
+export const SQUIRREL: Shape[] = [
   fill('M10 0Q40 -6 32 -40Q24 -54 14 -40Q24 -26 8 -12Z', '#e08a4c'), fill(oval(0, -12, 13, 13), '#e9995a'), both('M-10 -36L-9 -48L-2 -40ZM10 -36L9 -48L2 -40Z', '#e9995a', '#e9995a', 2),
   fill(oval(0, -30, 13, 12), '#e9995a'), eyes(-32, 5, 0, 2.4), cheeks(-26, 9), smile(-27), fill(oval(0, -10, 7, 8), '#fff3e4'),
 ]
-const OWL = (flap: number): Shape[] => [
+export const OWL = (flap: number): Shape[] => [
   fill(`M-16 -30Q${-50} ${-34 - flap} -54 ${-12 - flap * 1.6}Q-34 ${-10 - flap * 0.4} -16 -12ZM16 -30Q50 ${-34 - flap} 54 ${-12 - flap * 1.6}Q34 ${-10 - flap * 0.4} 16 -12Z`, '#9c7654'),
   both('M-18 -44L-16 -58L-5 -50H5L16 -58L18 -44Z', '#b58c66', '#b58c66', 2), fill(oval(0, -26, 22, 26), '#b58c66'), fill(oval(0, -16, 13, 15), '#f0dcc0'),
   fill(`${oval(-9, -36, 9)}${oval(9, -36, 9)}`, '#fff'), eyes(-36, 8, 0, 3.6), fill('M-4 -30H4L0 -23Z', '#ffb43d'), line('M-8 0v5M-3 0v5M3 0v5M8 0v5', '#ffb43d', 3),
 ]
-const MOLE: Shape[] = [
+export const MOLE: Shape[] = [
   fill('M-20 0V-22Q-20 -46 0 -46Q20 -46 20 -22V0Z', '#6b5f7d'), both('M-19 -32Q-18 -52 0 -52Q18 -52 19 -32Z', '#ffd76b', '#e0b04a', 2), fill(oval(0, -43, 5), '#fff'),
   fill(oval(0, -18, 11, 8), '#c9bcd8'), fill(oval(0, -23, 5, 4), '#ff8fb1'), eyes(-29, 8, 0, 1.8), fill(`${oval(-20, -8, 8, 5)}${oval(20, -8, 8, 5)}`, '#ffc3d2'),
 ]
-const ACORN: Shape[] = [fill('M-7 -2H7Q7 10 0 13Q-7 10 -7 -2Z', '#d39a66'), fill(oval(0, -3, 9, 5), DARK), line('M0 -7V-12', DARK, 2.5)]
-const BEE = (t: number): Shape[] => [fill(oval(-2, -9 + Math.sin(t * 60) * 2, 4, 7), '#fff', 0.85), fill(oval(5, -9 - Math.sin(t * 60) * 2, 4, 7), '#fff', 0.85), both(oval(0, 0, 11, 8), '#ffd24d', INK, 1.6), line('M-3 -6V6M3 -6V6', INK, 3), fill(oval(7, -2, 1.6), INK)]
+/** In the dark he sees everything, in the sun he squints */
+const MOLE_IN_THE_SUN: Shape[] = MOLE.map((shape, i) => (i === 5 ? shut(-28, 8) : shape))
+/** Looks to the left; the tip of the beak is at -24, -12 */
+export const WOODPECKER: Shape[] = [both('M-6 -8Q16 -16 18 8Q16 26 4 30Q-8 14 -6 -8Z', '#4a4a6a', INK, 2), fill('M4 2Q16 6 8 22Q0 14 4 2Z', '#fff'), fill(oval(0, -14, 11, 10), '#ff6f7d'), fill(oval(-3, -14, 3), '#fff'), fill(oval(-4, -14, 1.6), INK), line('M-10 -12H-24', '#ffb43d', 4)]
+export const ACORN: Shape[] = [fill('M-7 -2H7Q7 10 0 13Q-7 10 -7 -2Z', '#d39a66'), fill(oval(0, -3, 9, 5), DARK), line('M0 -7V-12', DARK, 2.5)]
+export const BEE = (t: number): Shape[] => [fill(oval(-2, -9 + Math.sin(t * 60) * 2, 4, 7), '#fff', 0.85), fill(oval(5, -9 - Math.sin(t * 60) * 2, 4, 7), '#fff', 0.85), both(oval(0, 0, 11, 8), '#ffd24d', INK, 1.6), line('M-3 -6V6M3 -6V6', INK, 3), fill(oval(7, -2, 1.6), INK)]
 export const WATER = (from: number, to: number, t: number, f = '#5dbbea'): Shape => {
   const n = 5
   const w = (to - from) / n
-  return fill(`M${from} ${G + 12}${Array.from({ length: n }, () => `q${w / 4} ${-5 + Math.sin(t * 4) * 2} ${w / 2} 0t${w / 2} 0`).join('')}V270H${from}Z`, f)
+  return fill(`M${from} ${G + 12}${Array.from({ length: n }, () => `q${w / 4} ${-5 + Math.sin(t * 4) * 2} ${w / 2} 0t${w / 2} 0`).join('')}V900H${from}Z`, f)
 }
 
 /* ---------- Obstacles ---------- */
@@ -79,7 +84,11 @@ export const FOREST_OBSTACLES = {
       { x: 122, y: G, art: mushroom(40, '#ff6f7d', t > 0.5 && t < 0.75 ? 8 : 0) },
       { x: 178, y: G, art: mushroom(72, '#b38cff', t > 1.15 && t < 1.4 ? 10 : 0) },
     ],
-    front: t => shout('Бум!', 178, 70, t, 1.2, '#ffe08a', 30),
+    front: t => [
+      ...shout('Бум!', 178, 70, t, 1.2, '#ffe08a', 30),
+      // the mushroom straightens up and sneezes out its spores
+      ...(t > 1.65 && t < 2.5 ? Array.from({ length: 11 }, (_, i) => ({ x: 178 + (i - 5) * (3 + (t - 1.65) * 22), y: G - 74 - (t - 1.65) * (40 + (i % 3) * 22) + (t - 1.65) ** 2 * 40, o: 1 - ramp(t, 2, 2.5), art: [fill(oval(0, 0, 2 + (i % 3) * 0.7), i % 2 ? '#fff' : '#e2d2ff')] })) : []),
+    ],
   },
   log: {
     seconds: 2.6,
@@ -87,9 +96,10 @@ export const FOREST_OBSTACLES = {
     hero: [[0, WAIT], [0.6, 152, -8, { hop: 22 }], [2.1, 264, -8], [2.6, END, 0, { hop: 26 }]],
     back: (t) => {
       const x = poseAt([[0, 152], [0.6, 152], [2.1, 264]], t).x
-      const jump = (t - 1) / 0.9
+      const jump = (t - 0.8) / 0.8
+      const high = Math.sin(Math.min(1, Math.max(0, jump)) * Math.PI) ** 0.6
       return [
-        ...(jump > 0 && jump < 1 ? [{ x: 190 + jump * 40, y: G + 14 - Math.sin(jump * Math.PI) * 96, r: -60 + jump * 140, art: [fill('M-16 0Q0 -12 14 0Q0 12 -16 0ZM12 0L24 -8V8Z', '#ff9f6b'), fill(oval(-8, -2, 2), INK)] }] : []),
+        ...(jump > 0 && jump < 1 ? [{ x: 256 + jump * 28, y: G + 14 - high * 66, r: (1 - 2 * jump) ** 3 * 70, art: [fill('M-16 0Q0 -12 14 0Q0 12 -16 0ZM12 0L24 -8V8Z', '#ff9f6b'), fill(oval(-8, -3, 4.6), '#fff'), fill(oval(-10, -3, 2.2), INK), fill(oval(-13, 3, 1.8, 2.2), INK)] }] : []),
         { x, y: G + 4, art: [both(box(-34, -11, 68, 24, 11), BARK, DARK, 3), line([0, 1, 2].map(i => `M-20 ${-7 + ((x * 0.5 + i * 8) % 20)}h${26 + i * 5}`).join(''), DARK, 2), both(oval(28, 1, 6, 10), '#f0d09a', DARK, 2)] },
         { art: [WATER(120, 292, t)] },
       ]
@@ -105,7 +115,8 @@ export const FOREST_OBSTACLES = {
         { x: 270, y: G, art: STUMP(88, 28) },
         { x: 145, y: G, art: [fill('M-14 0L0 -22L14 0Z', DARK)] },
         { x: 145, y: G - 22, r: -24 + 48 * ramp(t, 0.95, 1.06), art: [both(box(-54, -4, 108, 8, 3), '#e0a56c', DARK, 2)] },
-        { x: b.x, y: G + b.y, art: BEAVER },
+        // he has not even noticed: busy with his branch
+        { x: b.x, y: G + b.y, art: [...BEAVER, line(`M-30 ${-18 + (t > 1.1 ? Math.sin(t * 16) * 4 : 0)}L30 ${-24 - (t > 1.1 ? Math.sin(t * 16) * 4 : 0)}`, '#c99468', 6), fill(`${oval(-11, -20, 5)}${oval(11, -22, 5)}`, '#8f5f3a')] },
       ]
     },
     front: t => shout('Гоп!', 120, 80, t, 1, '#ffe08a', 32),
@@ -135,6 +146,8 @@ export const FOREST_OBSTACLES = {
       return [
         ...[0, 1, 2, 3, 4, 5].map(i => ({ x: x - 46 + i * 17, y: G - 14 - Math.max(0, Math.sin(go - i * 0.9)) * 7, art: [line('M-4 8v6M4 8v6', INK, 3), both(oval(0, 0, 14), i % 2 ? '#a8dc6a' : '#8fd16a', LEAF, 2)] })),
         { x: x + 58, y: G - 26, art: [line('M-6 -14L-12 -28M6 -14L12 -28', LEAF, 3), fill(`${oval(-12, -30, 4)}${oval(12, -30, 4)}`, '#ff8fb1'), both(oval(0, 0, 18), '#a8dc6a', LEAF, 2), eyes(-3, 7), cheeks(4, 12), smile(5)] },
+        // sets off only when the leaf is finished
+        ...(t < 0.6 ? [{ x: x + 76, y: G - 20 + Math.sin(t * 40) * 1.5, r: -20, s: 1 - ramp(t, 0.05, 0.6) * 0.85, art: [both('M-10 2Q0 -16 22 -8Q20 12 -10 2Z', '#5cb978', LEAF, 2), line('M-8 1L14 -4', LEAF, 2)] }] : []),
         { art: [WATER(134, 290, t, '#8a6a4a')] },
       ]
     },
@@ -143,11 +156,13 @@ export const FOREST_OBSTACLES = {
     seconds: 2.4,
     hero: [[0, WAIT], [0.4, 94], [0.9, 94], [1.15, 94, 0, { hop: 24 }], [2.4, END]],
     back: t => [0, 1, 2].flatMap((i) => {
-      const up = ramp(t, 0.3 + i * 0.18, 0.5 + i * 0.18)
+      // the third one is always a little late
+      const at = [0.3, 0.48, 0.86][i]!
+      const up = ramp(t, at, at + 0.2)
       const joy = t > 1.1 ? Math.abs(Math.sin(t * 7 + i)) * 16 : 0
       return [
         { x: 162 + i * 56, y: G - 4 - up * 34 - joy, o: up ? 1 : 0, art: BUNNY },
-        { x: 162 + i * 56, y: G, r: t > 0.1 && t < 0.5 + i * 0.18 ? Math.sin(t * 50) * 3 : 0, art: [...BUSH(52, 28), ...(up ? [] : [fill(`${oval(-7, -28, 5, 6)}${oval(7, -28, 5, 6)}`, '#fff'), eyes(-27, 6, 0, 2.2)])] },
+        { x: 162 + i * 56, y: G, r: t > 0.1 && t < at + 0.2 ? Math.sin(t * 50) * 3 : 0, art: [...BUSH(52, 28), ...(up ? [] : [fill(`${oval(-7, -28, 5, 6)}${oval(7, -28, 5, 6)}`, '#fff'), eyes(-27, 6, 0, 2.2)])] },
       ]
     }),
     front: t => shout('Ку-ку!', 218, 70, t, 0.6, '#ffc3d2', 32),
@@ -166,6 +181,8 @@ export const FOREST_OBSTACLES = {
           const x = 118 + i * 24
           return { x: x - hit * 34, y: k < 1 ? 36 + k * k * 88 : 124 - Math.sin(Math.min(1, hit / 1.6) * Math.PI) * 34 + hit * hit * 26, o: k > 0 && hit < 1.7 ? 1 : 0, r: k * 200, art: ACORN }
         }),
+        // the last one is late and falls right on the empty cap
+        ...(t > 2.15 ? [{ x: 334, y: 36 + (G + p.y - 60) * ramp(t, 2.15, 2.42) ** 2, r: 200 * ramp(t, 2.15, 2.42), art: ACORN }] : []),
         { x: p.x, y: G + p.y, art: [both('M-40 12Q-38 -16 0 -16Q38 -16 40 12Q0 20 -40 12Z', '#ff6f7d', '#fff', 2.5), fill(`${oval(-18, -2, 6, 5)}${oval(6, -8, 7, 5)}${oval(24, 4, 5, 4)}`, '#fff')] },
       ]
     },
@@ -180,13 +197,16 @@ export const FOREST_OBSTACLES = {
       const peck = t > 0.1 && t < 0.8 ? Math.sin(t * 60) * 9 : 0
       return [
         { x: 106, y: G, r: 90 * down * down, art: [both(box(-9, -192, 18, 194, 6), BARK, DARK, 3), line('M-2 -150v30M3 -100v28M-3 -54v20', DARK, 2), fill(`${oval(0, -196, 30, 24)}${oval(-16, -180, 20, 16)}${oval(16, -180, 20, 16)}`, GREEN)] },
-        { x: t < 0.8 ? 134 : 134 + (t - 0.8) * 90, y: G - 34 - Math.max(0, t - 0.8) * 110, r: peck, art: [both('M-6 -8Q16 -16 18 8Q16 26 4 30Q-8 14 -6 -8Z', '#4a4a6a', INK, 2), fill('M4 2Q16 6 8 22Q0 14 4 2Z', '#fff'), fill(oval(0, -14, 11, 10), '#ff6f7d'), fill(oval(-3, -14, 3), '#fff'), fill(oval(-4, -14, 1.6), INK), line('M-10 -12H-24', '#ffb43d', 4)] },
+        { x: t < 0.8 ? 134 : 134 + (t - 0.8) * 90, y: G - 34 - Math.max(0, t - 0.8) * 110, r: peck, art: WOODPECKER },
+        // pff! the sawdust off the beak
+        ...(t > 0.82 && t < 1.5 ? Array.from({ length: 9 }, (_, i) => ({ x: 106 - (t - 0.82) * (30 + i * 13), y: G - 48 + (i % 4 - 1.5) * (t - 0.82) * 30 + (t - 0.82) ** 2 * 50, o: 1 - ramp(t, 1.1, 1.5), art: [fill(oval(0, 0, 2 + (i % 3) * 0.6), i % 2 ? '#f0d09a' : '#fff3c9')] })) : []),
       ]
     },
     front: t => shout('Тук-тук-тук!', 150, 90, t, 0.05, '#ffe08a', 28),
   },
   zip: {
     seconds: 2.5,
+    wind: [0.95, 1.95],
     hole: [150, 292],
     hero: [[0, WAIT], [0.3, 84], [0.9, 128, -94], [1, 128, -94], [1.85, 306, -13], [2, 322, 0], [2.5, END]],
     still: [0.85, 1.95],
@@ -228,7 +248,7 @@ export const FOREST_OBSTACLES = {
         { x: 212, y: G, r: t > 1 && t < 1.6 ? Math.sin(t * 60) * 2 : 0, art: [both('M-44 0Q-46 -60 -20 -82Q10 -104 32 -70Q50 -40 44 0Z', '#a9a3bd', '#7d7694', 3), line('M-20 -50q12 -8 22 0M6 -26h18', '#7d7694', 3), fill(`${oval(-18, -82, 14, 6)}${oval(14, -88, 12, 5)}`, GREEN)] },
         hole(120), hole(304),
         ...(t > 0.7 && t < 1.85 ? [{ x: dig, y: G, art: [both('M-28 2Q-16 -16 0 -16Q16 -16 28 2Z', '#8a5a3a', DARK, 2)] }] : []),
-        ...(up > 0.05 ? [{ x: t < 0.8 ? 156 : 340, y: G, s: up, art: MOLE }] : []),
+        ...(up > 0.05 ? [{ x: t < 0.8 ? 156 : 340, y: G, s: up, art: t < 0.8 ? MOLE : MOLE_IN_THE_SUN }] : []),
       ]
     },
     front: t => shout('Сюди!', 160, 120, t, 0.05, '#ffe08a', 28),
@@ -239,6 +259,8 @@ export const FOREST_OBSTACLES = {
     still: [0.4, 2.05],
     back: (t) => {
       const p = poseAt([[0, 126, -22], [0.5, 126, -22], [1.2, 150, -126], [1.6, 246, -126], [2.05, 320, 0], [2.6, 300, -50]], t)
+      // and waves after him
+      p.x += Math.sin((t - 2.1) * 26) * 16 * pulse(t, 2.1, 2.6)
       const top = Math.min(-60, p.y - 24)
       const at = (k: number) => ({ x: 2 * k * (1 - k) * 188 + k * k * p.x + (1 - k) * (1 - k) * 188, y: 2 * k * (1 - k) * top + k * k * p.y })
       return [
@@ -260,6 +282,8 @@ export const FOREST_OBSTACLES = {
       return [
         { x: p.x, y: G + p.y, art: [line('M-36 0L-30 -84M36 0L30 -84', '#f0d09a', 2), both('M-42 -4Q0 14 42 -4Q20 -12 0 -4Q-20 -12 -42 -4Z', '#8fd16a', LEAF, 2)] },
         ...[-34, -22, 22, 34].map((dx, i) => ({ x: p.x + dx, y: G + p.y - 88 - (i % 3 ? 14 : 0) + Math.sin(t * 9 + i * 2) * 4, art: BEE(t + i) })),
+        // the smallest one flies backwards
+        { x: p.x - 60, y: G + p.y - 58 + Math.sin(t * 11) * 7, s: 0.72, flip: true, art: BEE(t + 7) },
       ]
     },
     front: t => shout('Дз-з-з!', 190, 50, t, 0.8, '#ffe08a', 28),

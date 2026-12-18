@@ -1,13 +1,14 @@
 import type { Run } from '../app/utils/run'
 import { describe, expect, it } from 'vitest'
-import { FINALE_SECONDS, SLOT, WAIT } from '../app/utils/run'
+import { FINALE_SECONDS, FOLLOW, SLOT, WAIT } from '../app/utils/run'
 import { RUNS } from '../app/utils/runs'
+import { SOUNDSCAPES } from '../app/utils/forest-sounds'
 import { SCENES } from '../app/utils/scenes'
 import { STAGE, STORY_SECONDS, pieceX, poseAt, stageLift, tidy } from '../app/utils/stage'
 import { episodeOf } from '../app/utils/story'
 
-/** Maths lessons in the order the child plays them: 4 + 8 + 8 */
-const BOOK = [...[1, 2, 3, 4].map(n => `count-${n}`), ...Array.from({ length: 16 }, (_, i) => `math-${i + 1}`)]
+/** Maths lessons in the order the child plays them; 8 of the first level has no run yet */
+const BOOK = [...[1, 2, 3, 4, 5, 6, 7, 8].map(n => `count-${n}`), ...Array.from({ length: 16 }, (_, i) => `math-${i + 1}`)]
 
 describe('the maths book', () => {
   const episodes = BOOK.map(episodeOf)
@@ -29,7 +30,7 @@ describe('the maths book', () => {
 
   it('a run takes one short line for a lesson, up to eight words', () => {
     const runs = episodes.filter(e => 'run' in e)
-    expect(runs).toHaveLength(20)
+    expect(runs).toHaveLength(24)
     for (const e of runs) {
       expect(e.lines).toHaveLength(1)
       expect(e.lines[0].split(/\s+/).filter(word => word !== '—').length).toBeLessThanOrEqual(8)
@@ -96,16 +97,57 @@ describe('runs', () => {
       }
     })
 
+    it(`${name}: a friend goes through all the obstacles or through none`, () => {
+      const friends = run.obstacles.flatMap(o => o.friend ? [{ track: o.friend.track, seconds: o.seconds }] : [])
+      expect([0, 8]).toContain(friends.length)
+      for (const { track, seconds } of friends) {
+        expect(poseAt(track, 0)).toMatchObject({ x: FOLLOW, y: 0, r: 0, o: 1, face: 1 })
+        const end = poseAt(track, seconds)
+        expect(end.x).toBeCloseTo(FOLLOW + SLOT)
+        expect(end.y).toBeCloseTo(0)
+        expect(end).toMatchObject({ r: 0, o: 1, face: 1 })
+      }
+    })
+
     it(`${name}: can be drawn at any moment`, () => {
       const layers = [...run.obstacles, run.finale]
       for (const layer of layers) {
         for (let t = 0; t <= FINALE_SECONDS; t += 0.1) {
-          const text = JSON.stringify([layer.back(t), layer.front?.(t) ?? [], poseAt(layer.hero, t)])
+          const text = JSON.stringify([layer.back(t, t * 3), layer.front?.(t, t * 3) ?? [], poseAt(layer.hero, t), [layer.friend ?? []].flat().map(f => poseAt(f.track, t))])
           expect(text, `${t} s`).not.toMatch(/NaN|null|Infinity/)
         }
       }
     })
   }
+})
+
+describe('the sounds of the forest', () => {
+  for (const [name, { ambience, obstacles, finale }] of Object.entries(SOUNDSCAPES)) {
+    it(`${name}: every obstacle and the finale are heard, nothing too loud, long or late`, () => {
+      const run = RUNS[name as keyof typeof RUNS] as Run
+      expect(obstacles).toHaveLength(8)
+      obstacles.forEach((cues, i) => {
+        expect(cues.length).toBeGreaterThan(0)
+        for (const [at] of cues) expect(at).toBeLessThan(run.obstacles[i]!.seconds)
+      })
+      for (const [at] of finale) expect(at).toBeLessThan(FINALE_SECONDS)
+      const sounds = [...[...obstacles.flat(), ...finale].map(([, sound]) => sound), ...ambience.calls.flatMap(c => c.sounds)]
+      for (const voice of sounds.flat()) {
+        expect(voice.freq).toBeGreaterThan(40)
+        expect(voice.freq).toBeLessThan(8000)
+        expect(voice.length).toBeLessThanOrEqual(2)
+        expect(voice.volume ?? 1).toBeLessThanOrEqual(1.5)
+      }
+      for (const { every: [from, to] } of ambience.calls) {
+        expect(from).toBeGreaterThan(1)
+        expect(to).toBeGreaterThan(from)
+      }
+    })
+  }
+
+  it('all eight lessons have their own place', () => {
+    expect(Object.keys(SOUNDSCAPES)).toHaveLength(8)
+  })
 })
 
 describe('the stage', () => {
