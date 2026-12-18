@@ -18,10 +18,9 @@ const glow = `run-glow-${useId()}`
 const level = computed(() => RUNS[props.run] as Run)
 const n = computed(() => Math.max(1, props.pieces))
 
-/** The place is heard while the child thinks, and everything that happens has its sound (utils/forest-sounds.ts) */
+/** Everything that happens has its sound (utils/forest-sounds.ts) */
 const { playSound } = useSounds()
 const sounds = computed(() => SOUNDSCAPES[props.run])
-useAmbience(() => sounds.value?.ambience)
 function hear(cues: Cue[] | undefined, from: number, to: number) {
   cues?.forEach(([at, sound]) => at >= from && at < to && playSound(sound))
 }

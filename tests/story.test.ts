@@ -122,7 +122,7 @@ describe('runs', () => {
 })
 
 describe('the sounds of the forest', () => {
-  for (const [name, { ambience, obstacles, finale }] of Object.entries(SOUNDSCAPES)) {
+  for (const [name, { obstacles, finale }] of Object.entries(SOUNDSCAPES)) {
     it(`${name}: every obstacle and the finale are heard, nothing too loud, long or late`, () => {
       const run = RUNS[name as keyof typeof RUNS] as Run
       expect(obstacles).toHaveLength(8)
@@ -131,16 +131,12 @@ describe('the sounds of the forest', () => {
         for (const [at] of cues) expect(at).toBeLessThan(run.obstacles[i]!.seconds)
       })
       for (const [at] of finale) expect(at).toBeLessThan(FINALE_SECONDS)
-      const sounds = [...[...obstacles.flat(), ...finale].map(([, sound]) => sound), ...ambience.calls.flatMap(c => c.sounds)]
+      const sounds = [...obstacles.flat(), ...finale].map(([, sound]) => sound)
       for (const voice of sounds.flat()) {
         expect(voice.freq).toBeGreaterThan(40)
         expect(voice.freq).toBeLessThan(8000)
         expect(voice.length).toBeLessThanOrEqual(2)
         expect(voice.volume ?? 1).toBeLessThanOrEqual(1.5)
-      }
-      for (const { every: [from, to] } of ambience.calls) {
-        expect(from).toBeGreaterThan(1)
-        expect(to).toBeGreaterThan(from)
       }
     })
   }

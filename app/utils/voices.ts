@@ -28,14 +28,7 @@ export type Sound = Voice[]
 /** [second of the obstacle or of the finale, what is heard] */
 export type Cue = [number, Sound]
 
-/** What is heard while the child thinks: a bed that never stops and somebody calling now and then */
-export interface Ambience {
-  bed: { freq: number, q?: number, volume: number, /** The wind comes and goes: times a second */ breath?: number }[]
-  /** One of `sounds` every `every` seconds (from, to) */
-  calls: { every: [number, number], sounds: Sound[] }[]
-}
 export interface Soundscape {
-  ambience: Ambience
   /** For each of the eight obstacles, in their order */
   obstacles: Cue[][]
   finale: Cue[]
@@ -87,9 +80,6 @@ export const hoot = (f = 400): Sound => [tone(f, 0.18, { volume: 0.5, attack: 0.
 export const say = (f: number, syllables: number[]): Sound => times(syllables.length, 0.15, i => [tone(f * syllables[i]!, 0.15, { to: f * syllables[i]! * 1.06, type: 'triangle', volume: 0.42, attack: 0.02 })])
 export const gasp = (f = 620): Sound => [tone(f, 0.22, { to: f * 1.6, type: 'triangle', volume: 0.4, attack: 0.03 })]
 export const sigh = (f = 480): Sound => [tone(f, 0.55, { to: f * 0.6, volume: 0.4, attack: 0.08 })]
-export const chirp = (f = 2600, n = 3): Sound => times(n, 0.11, i => [tone(f * (1 + (i % 2) * 0.12), 0.07, { to: f * 1.25, volume: 0.3 })])
-export const cricket = (f = 4200): Sound => times(4, 0.055, () => [tone(f, 0.035, { volume: 0.16 })])
-export const frog = (f = 230): Sound => times(2, 0.2, () => [tone(f, 0.13, { to: f * 1.15, type: 'sawtooth', volume: 0.13, wobble: [38, 0.12] })])
 export const chew = (n = 3): Sound => times(n, 0.15, i => [noise(1500 + (i % 2) * 500, 0.07, { volume: 0.7 })])
 /** A fiddle: a long bowed note */
 export const bow = (f: number, length = 0.5, k = 1): Sound => [tone(f, length, { type: 'sawtooth', volume: 0.12 * k, attack: 0.07, wobble: [6, 0.012] }), tone(f, length, { volume: 0.22 * k, attack: 0.07 })]

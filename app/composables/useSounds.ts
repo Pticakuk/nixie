@@ -1,4 +1,4 @@
-import type { Ambience, Sound, Voice } from '~/utils/voices'
+import type { Sound, Voice } from '~/utils/voices'
 
 /**
  * Quiet game sounds, made with Web Audio on the fly: no sound files, no packages.
@@ -68,7 +68,7 @@ function noiseSource(ctx: AudioContext) {
   return source
 }
 
-function playVoice(ctx: AudioContext, voice: Voice, out: AudioNode = ctx.destination) {
+function playVoice(ctx: AudioContext, voice: Voice) {
   const start = ctx.currentTime + (voice.at ?? 0)
   const end = start + voice.length
   const gain = ctx.createGain()
@@ -105,7 +105,7 @@ function playVoice(ctx: AudioContext, voice: Voice, out: AudioNode = ctx.destina
   gain.gain.setValueAtTime(0.0001, start)
   gain.gain.exponentialRampToValueAtTime(VOLUME * (voice.volume ?? 1), start + Math.min(voice.attack ?? 0.01, voice.length * 0.8))
   gain.gain.exponentialRampToValueAtTime(0.0001, end)
-  gain.connect(out)
+  gain.connect(ctx.destination)
   source.start(start)
   source.stop(end + 0.02)
 }
@@ -152,99 +152,4 @@ export function useSounds() {
   }
 
   return { muted: readonly(muted), play, playSound, toggle }
-}
-
-/**
- * The quiet life of a place for as long as its lesson is on the screen. Browsers let nothing sound before the first tap,
- * so it waits for one; it is silent when the sounds are off and while the page is hidden.
- */
-export function useAmbience(place: () => Ambience | undefined) {
-  const { muted } = useSounds()
-  let stop: (() => void) | undefined
-
-  function start(ctx: AudioContext, { bed, calls }: Ambience) {
-    const out = ctx.createGain()
-    out.gain.setValueAtTime(0, ctx.currentTime)
-    out.gain.linearRampToValueAtTime(1, ctx.currentTime + 2)
-    out.connect(ctx.destination)
-    const sources: AudioScheduledSourceNode[] = []
-    for (const { freq, q = 0.5, volume, breath } of bed) {
-      const source = noiseSource(ctx)
-      const filter = ctx.createBiquadFilter()
-      const gain = ctx.createGain()
-      filter.type = 'bandpass'
-      filter.frequency.value = freq
-      filter.Q.value = q
-      gain.gain.value = volume * VOLUME * 4
-      source.connect(filter).connect(gain).connect(out)
-      source.start()
-      sources.push(source)
-      if (breath) {
-        const lfo = ctx.createOscillator()
-        const amount = ctx.createGain()
-        lfo.frequency.value = breath
-        amount.gain.value = volume * VOLUME * 2
-        lfo.connect(amount).connect(gain.gain)
-        lfo.start()
-        sources.push(lfo)
-      }
-    }
-    const timers = new Set<ReturnType<typeof setTimeout>>()
-    for (const { every: [from, to], sounds } of calls) {
-      const next = () => {
-        const timer = setTimeout(() => {
-          timers.delete(timer)
-          sounds[Math.floor(Math.random() * sounds.length)]!.forEach(voice => playVoice(ctx, { ...voice, volume: (voice.volume ?? 1) * 0.6 }, out))
-          next()
-        }, (from + Math.random() * (to - from)) * 1000)
-        timers.add(timer)
-      }
-      next()
-    }
-    return () => {
-      timers.forEach(clearTimeout)
-      out.gain.cancelScheduledValues(ctx.currentTime)
-      out.gain.setTargetAtTime(0, ctx.currentTime, 0.12)
-      setTimeout(() => {
-        sources.forEach(source => source.stop())
-        out.disconnect()
-      }, 700)
-    }
-  }
-
-  let alive = false
-  function update() {
-    const now = place()
-    // only a tap may create or wake the audio; here it is used when it already runs
-    const on = alive && now && !muted.value && !document.hidden && context?.state === 'running'
-    if (on && !stop) stop = start(context!, now)
-    else if (!on && stop) {
-      stop()
-      stop = undefined
-    }
-  }
-  function onTap() {
-    if (muted.value || !place()) return
-    const ctx = audio()
-    if (ctx?.state === 'suspended') ctx.resume().then(update).catch(() => {})
-    else update()
-  }
-  onMounted(() => {
-    alive = true
-    document.addEventListener('click', onTap)
-    document.addEventListener('visibilitychange', update)
-    update()
-  })
-  onBeforeUnmount(() => {
-    alive = false
-    update()
-    document.removeEventListener('click', onTap)
-    document.removeEventListener('visibilitychange', update)
-  })
-  watch(muted, update)
-  watch(place, () => {
-    stop?.()
-    stop = undefined
-    if (alive) update()
-  })
 }

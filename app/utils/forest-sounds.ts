@@ -1,17 +1,14 @@
 import type { RunName } from './runs'
 import type { Cue, Soundscape } from './voices'
 import {
-  A5, C5, C6, D5, D6, E5, E6, G5, G6, bell, boing, bow, buzz, chew, chirp, creak, cricket, drip, frog, gasp, giggle, hoot, hop, knock, later, peck, pop, quiet, rustle,
+  A5, C5, C6, D5, D6, E5, E6, G5, G6, bell, boing, bow, buzz, chew, creak, drip, gasp, giggle, hoot, hop, knock, later, peck, pop, quiet, rustle,
   say, shimmer, sigh, slide, snore, splash, squeak, squish, steps, tada, thud, times, tune, whoosh,
 } from './voices'
 
 /**
- * What is heard in the forest (docs/worlds/forest.md): the quiet life of each of its eight places and one main sound
- * for everything that happens. The seconds are those of the drawings in forest-day.ts … forest-night.ts.
+ * What is heard in the forest (docs/worlds/forest.md): one main sound for everything that happens.
+ * There is no background on purpose: it was tried and only disturbed. The seconds are those of the drawings in forest-day.ts … forest-night.ts.
  */
-const birds = [chirp(2500), chirp(3000, 2), chirp(2200, 4), quiet(0.8, [...chirp(2700, 2), ...later(0.3, chirp(2300, 2))])]
-const tinkle = [bell(E6, 0.8), bell(G6, 0.8), bell(D6, 0.8), bell(A5 * 2, 0.8)].map(s => quiet(0.25, s))
-
 /** When the burrs stick, and when the fireflies light up one by one */
 const STUCK_AT = Array.from({ length: 9 }, (_, i) => 0.5 + i * 0.08)
 const TRACK_AT = Array.from({ length: 10 }, (_, i) => 0.23 + i * 0.13)
@@ -19,10 +16,6 @@ const TRACK_AT = Array.from({ length: 10 }, (_, i) => 0.23 + i * 0.13)
 export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
   /** Dawn: almost nothing, a drop, the first sleepy bird */
   dawn: {
-    ambience: {
-      bed: [{ freq: 420, volume: 0.1, breath: 0.07 }],
-      calls: [{ every: [3, 7], sounds: [drip(800), drip(1000), drip(680)].map(s => quiet(0.5, s)) }, { every: [8, 16], sounds: [quiet(0.5, chirp(2100, 2)), quiet(0.4, [...chirp(1900, 1), ...later(0.5, chirp(2300, 1))])] }],
-    },
     obstacles: [
       [[0.4, hop()], [0.84, [...drip(520), ...quiet(0.6, splash(0.6))]], [1.06, boing(260)], [1.36, bell(E6, 0.7)], [2.28, quiet(0.6, thud())]],
       [[0.45, bell(C5)], [0.95, bell(E5)], [1.4, bell(G5)], [1.85, bell(C6, 0.9)], [2.35, slide(700, 380, 0.4)]],
@@ -41,10 +34,6 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
   },
   /** Morning: all the birds at once */
   burrows: {
-    ambience: {
-      bed: [{ freq: 2800, volume: 0.03, breath: 0.1 }],
-      calls: [{ every: [1.4, 3.6], sounds: birds.map(s => quiet(0.55, s)) }, { every: [7, 14], sounds: [quiet(0.5, buzz(1.1, 230)), quiet(0.4, buzz(0.8, 260))] }],
-    },
     obstacles: [
       [[0.3, pop(520)], [0.48, pop(620)], [0.88, pop(740)], [1.15, giggle(1000)]],
       [[0.5, boing(170)], [0.85, squeak(900)], [1.15, boing(260)], [1.62, quiet(0.6, whoosh(0.22, 2800, 1300))], [2.1, quiet(0.6, thud())]],
@@ -62,10 +51,6 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
   },
   /** Late morning under the old oaks: leaves, a creaking branch, a cuckoo far away */
   oaks: {
-    ambience: {
-      bed: [{ freq: 2600, q: 0.6, volume: 0.08, breath: 0.12 }, { freq: 500, volume: 0.05, breath: 0.07 }],
-      calls: [{ every: [8, 15], sounds: [times(2, 0.85, () => [{ freq: 660, length: 0.2, volume: 0.22, attack: 0.03 }, { freq: 523, at: 0.28, length: 0.3, volume: 0.22, attack: 0.03 }])] }, { every: [7, 13], sounds: [quiet(0.35, creak(140, 190, 0.7)), quiet(0.35, creak(210, 150, 0.8))] }, { every: [5, 10], sounds: birds.map(s => quiet(0.3, s)) }],
-    },
     obstacles: [
       [[0.35, rustle(0.4)], ...Array.from({ length: 9 }, (_, i): Cue => [0.7 + i * 0.18, quiet(0.6, knock(380 + (i % 3) * 70))]), [2.4, knock(620)]],
       [[0.42, hop()], [0.55, times(18, 0.085, i => quiet(0.25 + i * 0.015, knock(230 + i * 9)))], [2.12, tada()]],
@@ -83,10 +68,6 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
   },
   /** Noon at the river: water, frogs somewhere far */
   river: {
-    ambience: {
-      bed: [{ freq: 900, q: 0.8, volume: 0.1, breath: 0.35 }, { freq: 2400, q: 0.9, volume: 0.04, breath: 0.23 }],
-      calls: [{ every: [1.5, 4], sounds: [drip(500), drip(640), drip(420), [...drip(560), ...later(0.12, drip(700))]].map(s => quiet(0.35, s)) }, { every: [7, 14], sounds: [quiet(0.35, frog()), quiet(0.3, [...frog(200), ...later(0.6, frog(250))])] }],
-    },
     obstacles: [
       [[0.05, chew(3)], [0.6, hop()], [0.75, times(8, 0.17, i => quiet(0.7, squish(i % 2 ? 220 : 260)))], [2.2, hop()]],
       [[0.5, splash(0.5)], [0.82, [...buzz(1.2, 170), ...quiet(0.8, whoosh(1.2, 700, 1800))]], [1.3, hop()], [1.65, splash(0.8)], [2.1, splash(0.5)]],
@@ -104,10 +85,6 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
   },
   /** Afternoon: dry leaves and a light wind */
   gully: {
-    ambience: {
-      bed: [{ freq: 1700, q: 0.6, volume: 0.06, breath: 0.16 }, { freq: 420, volume: 0.06, breath: 0.09 }],
-      calls: [{ every: [2.5, 6], sounds: [rustle(0.5, 3000), rustle(0.35, 3800), rustle(0.7, 2500)].map(s => quiet(0.28, s)) }, { every: [8, 15], sounds: [quiet(0.35, buzz(1, 210))] }],
-    },
     obstacles: [
       [[0.28, hop()], [0.55, rustle(0.5, 2200)], [0.95, rustle(0.6, 2800)], [1.45, rustle(0.6, 3200)], [2.12, [...rustle(0.4, 2000), ...pop(520)]], [2.5, quiet(0.7, tune([G5, G5, C6], 0.09, 0.2))]],
       [[0.5, buzz(1.7, 200)], [0.65, quiet(0.6, buzz(1.4, 262))], [2.2, quiet(0.6, thud())]],
@@ -126,10 +103,6 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
   },
   /** Sunset: crickets begin, somebody is called home, a fiddle far away */
   stumps: {
-    ambience: {
-      bed: [{ freq: 380, volume: 0.07, breath: 0.07 }],
-      calls: [{ every: [1.8, 4], sounds: [cricket(), cricket(3900), [...cricket(4300), ...later(0.4, cricket(4300))]] }, { every: [12, 22], sounds: [quiet(0.22, say(440, [1.25, 1.5, 1])), quiet(0.18, say(560, [1.25, 1.5, 1]))] }, { every: [9, 17], sounds: [quiet(0.3, [...bow(A5 / 2, 0.5), ...later(0.45, bow(C5, 0.4)), ...later(0.85, bow(E5 / 2, 1))]), quiet(0.3, [...bow(E5 / 2, 0.45), ...later(0.45, bow(D5 / 2, 0.45)), ...later(0.9, bow(C5 / 2, 1))])] }],
-    },
     obstacles: [
       [[0.3, quiet(0.6, gasp(420))], [0.6, bell(G5, 0.3)], [0.85, quiet(0.6, steps(9, 0.13, 180))], [2.15, quiet(0.6, sigh(520))]],
       // the four notes of the morning, downwards
@@ -148,10 +121,6 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
   },
   /** Dusk in the thicket: an owl, little rustles, a lullaby from afar */
   thicket: {
-    ambience: {
-      bed: [{ freq: 300, volume: 0.11, breath: 0.06 }],
-      calls: [{ every: [8, 16], sounds: [quiet(0.35, hoot(390)), quiet(0.3, hoot(430))] }, { every: [4, 9], sounds: [quiet(0.2, rustle(0.4, 2600)), quiet(0.16, rustle(0.6, 3200))] }, { every: [13, 24], sounds: [quiet(0.22, tune([E5, G5, E5, D5, C5], 0.42, 0.8)), quiet(0.22, tune([G5, E5, D5, E5, C5], 0.42, 0.8))] }],
-    },
     obstacles: [
       [[0.5, knock(420)], [0.62, times(4, 0.06, i => quiet(0.5, knock(620 + i * 60)))], [1.05, hop()], [1.12, whoosh(1.1, 500, 1900)], [1.2, times(9, 0.1, () => quiet(0.35, knock(210)))], [1.75, say(430, [1, 1.35])], [2.3, hop(360)]],
       [[0.3, steps(3, 0.07, 400)], [0.48, slide(900, 340, 0.3)], ...[0.8, 1, 1.2, 1.55, 1.75].map((at, i): Cue => [at, quiet(0.7, squish(200 + i * 25))]), [1.32, quiet(0.6, bell(E6, 0.7))], [2.05, tune([G5, C6], 0.1, 0.3)], [2.62, quiet(0.6, thud())]],
@@ -171,10 +140,6 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
   },
   /** Night at the lake: crickets, a splash, the little bells of the fireflies */
   lake: {
-    ambience: {
-      bed: [{ freq: 350, volume: 0.07, breath: 0.06 }, { freq: 900, q: 0.9, volume: 0.03, breath: 0.2 }],
-      calls: [{ every: [2, 4.5], sounds: [cricket(4000), cricket(4400), [...cricket(4100), ...later(0.35, cricket(4100))]] }, { every: [2.5, 6], sounds: tinkle }, { every: [7, 14], sounds: [quiet(0.3, splash(0.6)), quiet(0.35, drip(460))] }],
-    },
     obstacles: [
       // the mushrooms of the second lesson, now a xylophone
       [[0.45, [...boing(190), ...bell(C5)]], [0.82, bell(E5)], [0.95, [...boing(260), ...bell(G5)]], [1.34, bell(C6, 0.8)], [1.65, whoosh(0.5)], [1.9, quiet(0.6, bell(E5))], [2.2, quiet(0.6, bell(G5))], [2.35, quiet(0.6, thud())]],
