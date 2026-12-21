@@ -299,7 +299,7 @@ const HANG = { x: 168, y: -118 }
 const toyWay: Track = [[0, HANG.x, HANG.y], [6, HANG.x, HANG.y], [6.6, 304, -74, { hop: 30, r: 340 }], [7.2, 310, -66, { r: 340 }], [7.9, 408, -34, { r: 340 }], [11, 408, -34, { r: 340 }]]
 const PYJAMA = '#8f9ff0'
 /** Sits and cannot sleep (`joy` — the toy is back) */
-const BEAR_UP = (t: number, joy: boolean): Shape[] => [
+export const BEAR_UP = (t: number, joy: boolean): Shape[] => [
   fill(`${oval(-34, -6, 22, 11)}${oval(34, -6, 22, 11)}`, '#a06a45'), both('M-44 -8Q-52 -84 0 -86Q52 -84 44 -8Q0 4 -44 -8Z', PYJAMA, '#6f7fd0', 2.5), fill(`${oval(-22, -50, 3.4)}${oval(18, -62, 3.4)}${oval(0, -32, 3.4)}${oval(26, -28, 3.4)}${oval(-30, -22, 3.4)}`, '#fff6cf'),
   fill(`${oval(-28, -122, 12)}${oval(28, -122, 12)}`, '#a06a45'), fill(`${oval(-28, -122, 6)}${oval(28, -122, 6)}`, '#e9c9a0'), fill(oval(0, -98, 38, 32), '#b97b4b'), fill(oval(0, -86, 17, 13), '#e9c9a0'), fill(oval(0, -93, 6, 4.4), INK), cheeks(-88, 27),
   joy ? shut(-104, 15) : eyes(-104, 15, 0, 3.4), line(joy ? 'M-6 -81q6 6 12 0' : 'M-6 -77q6 -6 12 0', INK, 2.6),

@@ -64,9 +64,8 @@ const MATHS_BOOK: Record<string, Episode> = {
   'math-13': { run: 'streets', crew: ['snail', 'ladybug', 'frog'], lines: ['Важка пандочка втримала ціле місто!'] },
   'math-14': { run: 'kites', crew: ['snail', 'ladybug', 'frog'], lines: ['Блискавка — це хмаринка всіх фотографувала!'] },
 
-  // The old cloud lessons: they stay until the new lessons 7–8 are drawn
-  'math-15': { run: 'stars', crew: ['snail', 'ladybug', 'frog'], lines: ['Кумка заспівала Місяцю колискову!'] },
-  'math-16': { run: 'castle', crew: ['snail', 'ladybug', 'frog'], lines: ['Вітер просто хотів на свято!'] },
+  'math-15': { run: 'starway', crew: ['snail', 'ladybug', 'frog'], lines: ['Кумка заспівала — і Місяць вийшов!'] },
+  'math-16': { run: 'windhome', crew: ['snail', 'ladybug', 'frog'], lines: ['Вітер просто хотів на свято!'] },
 }
 
 /** Мандрик alone: one scene for every lesson of a category without a book (they have up to 16) */

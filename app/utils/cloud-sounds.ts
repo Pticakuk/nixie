@@ -6,7 +6,7 @@ import {
 
 /**
  * What is heard in the cloud city (docs/worlds/clouds.md): light and soft, every step is a pillow; nothing plays in the background.
- * The seconds are those of the drawings in cloud-dawn.ts, cloud-morning.ts, cloud-kitchen.ts and cloud-rainbow.ts.
+ * The seconds are those of the drawings in the cloud-*.ts files, lesson by lesson.
  */
 /** A landing on a cloud */
 const soft: Cue[1] = [{ freq: 420, noise: true, length: 0.26, to: 190, volume: 0.5, attack: 0.03 }, { freq: 150, length: 0.2, to: 90, volume: 0.45 }]
@@ -21,6 +21,11 @@ const B5 = 988
 const whistle: Cue[1] = [{ freq: 2600, length: 0.18, volume: 0.3, wobble: [30, 0.04] }]
 const beep: Cue[1] = [{ freq: 660, length: 0.12, type: 'square', volume: 0.12 }, { freq: 660, length: 0.12, type: 'square', volume: 0.12, at: 0.18 }]
 const tup: Cue[1] = [{ freq: 60, to: 45, length: 0.5, type: 'triangle', volume: 1.2, attack: 0.05 }]
+/** A cat's purr, a sad sigh of the Wind, and Кумка's little tune from the rainbow */
+const purr: Cue[1] = [{ freq: 70, length: 0.9, type: 'triangle', volume: 0.7, attack: 0.1, wobble: [24, 0.25] }]
+const windSigh = (k = 1): Cue[1] => [{ freq: 380, noise: true, length: 0.9, to: 900, q: 0.9, volume: 0.7 * k, attack: 0.5 }]
+const song = [E5, G5, A5, G5, E5, D5, E5]
+const slam: Cue[1] = [...thud(0.8), ...knock(260)]
 const snip: Cue[1] = [...quiet(0.5, knock(1500)), { freq: 3800, noise: true, length: 0.06, at: 0.05, volume: 0.35 }]
 
 export const CLOUD_SOUNDS = {
@@ -129,6 +134,41 @@ export const CLOUD_SOUNDS = {
     finale: [
       [0.4, quiet(0.6, shimmer(G5))], [0.55, gasp(650)], [1.0, steps(3, 0.08, 300)], [2.1, quiet(0.6, shimmer(G5))], [2.15, knock(1800)], [2.6, quiet(0.7, say(560, [1, 0.95, 1]))], [3.3, say(560, [1, 1.1, 0.9, 0.8])], [4.4, quiet(0.8, say(540, [1, 0.95, 0.9, 0.85]))],
       [5.3, say(520, [1, 1.1, 1.25, 1.35])], [6.0, steps(6, 0.12, 300)], [6.4, baa(500)], [7.0, say(600, [1, 1.2, 1.3])], [7.6, [...knock(1800), ...quiet(0.6, shimmer(C6))]], [8.2, quiet(0.5, rustle(0.6, 2600))], [9.6, bell(C6, 0.8)], [9.9, quiet(0.7, say(500, [1.2, 1]))], [10.3, quiet(0.4, sigh(260))],
+    ],
+  },
+  /** Evening on the starry street: a «дзинь» for every star, a purr, counting sheep, and Кумка's song */
+  starway: {
+    obstacles: [
+      [[0.3, say(620, [1, 1.1, 1.3])], [0.6, hop(380)], [0.75, quiet(0.7, hop(340))], [0.8, quiet(0.7, hop(420))], [0.9, quiet(0.6, whoosh(1.2, 300, 700))], [0.95, bell(C6, 0.4)], [1.2, bell(D6, 0.4)], [1.45, bell(E6, 0.4)], [1.65, bell(F5, 0.5)], [1.9, bell(G6, 0.4)], [2.1, bell(C6, 0.6)], [2.0, quiet(0.7, giggle(700))], [2.6, soft]],
+      [[0.35, tune([C5, D5, E5, G5, A5, C6, E6], 0.1, 0.4)], [1.1, shimmer(C6)], [1.15, say(560, [1.2, 1])], [1.3, creak(320, 360, 1.0)], [1.65, quiet(0.5, creak(300, 340, 0.6))], [2.5, soft], [2.6, quiet(0.7, soft)]],
+      [[0.25, purr], [0.6, hop(360)], [0.7, quiet(0.7, hop(400))], [0.8, quiet(0.6, rustle(1.4, 1200))], [1.1, say(560, [1, 1.2, 1.3])], [1.4, purr], [2.25, quiet(0.6, purr)], [2.4, quiet(0.6, rustle(0.5, 1800))], [2.5, soft]],
+      [[0.4, rustle(0.4, 2600)], [0.62, hop(360)], [0.9, rustle(0.4, 2600)], [1.12, hop(380)], [1.4, rustle(0.4, 2600)], [1.62, hop(400)], [2.0, shimmer(G5)], [2.1, whoosh(0.5, 500, 1600)], [2.6, soft], [2.7, quiet(0.6, shimmer(C6))]],
+      [[0.6, say(300, [1, 0.95])], [0.7, hop(360)], [1.05, say(310, [1, 0.95])], [1.1, quiet(0.6, hop(500))], [1.35, say(300, [1, 0.95])], [1.45, hop(300)], [1.8, say(290, [1, 0.95, 0.9])], [1.95, hop(420)], [2.2, snore()], [2.5, quiet(0.6, snore())]],
+      [[0.4, hop(380)], [0.55, steps(6, 0.09, 320)], [0.6, [{ freq: 110, length: 1.6, type: 'triangle', volume: 0.5, attack: 0.3, wobble: [3, 0.05] }]], [1.18, say(260, [1, 0.9])], [1.6, bell(G5, 1.0)], [2.4, soft], [2.6, quiet(0.6, soft)]],
+      [[0.35, hop(420)], [0.45, quiet(0.5, tune(song.slice(0, 3), 0.14, 0.3))], [0.8, gasp(700)], [1.1, quiet(0.5, sigh(520))], [1.2, quiet(0.55, tune(song, 0.14, 0.4))], [1.32, quiet(0.6, drip(900))], [1.5, quiet(0.6, drip(1000))], [1.68, quiet(0.6, drip(1100))], [2.05, steps(5, 0.12, 300)]],
+      [[0.35, say(560, [1, 1.2])], [0.9, quiet(0.7, say(900, [1.2, 1.1, 1, 0.9]))], [1.1, quiet(0.7, whoosh(0.8, 300, 500))], [1.5, quiet(0.5, rustle(0.3, 1600))], [1.55, steps(4, 0.25, 260)], [2.6, quiet(0.6, soft)]],
+    ],
+    finale: [
+      [0.4, quiet(0.7, say(820, [1.2, 1.1, 1, 1.05, 1.15]))], [1.3, quiet(0.7, say(820, [1.2, 1]))], [2.2, say(520, [1.2, 1])], [2.9, quiet(0.6, say(640, [1, 0.95, 0.9, 1]))], [4.1, say(520, [1, 1.1, 1.2])],
+      [5.0, quiet(0.6, tune(song, 0.3, 0.6))], [7.1, quiet(0.6, tune(song, 0.3, 0.7))], [7.6, quiet(0.5, shimmer(C6))], [8.6, tada()], [9.0, quiet(0.6, whoosh(1.0, 400, 800))], [9.8, quiet(0.4, slide(300, 420, 0.8))], [10.3, bell(C6, 0.6)],
+    ],
+  },
+  /** Night in the castle of the Wind: vanes, a heavy «туп», slamming doors, a sad carousel, breathing, four cups */
+  windhome: {
+    obstacles: [
+      [[0.3, say(600, [1, 1.2])], [0.4, quiet(0.6, creak(220, 260, 0.6))], [1.0, say(620, [1.3, 1.1])], [1.1, times(4, 0.07, i => knock(1400 + i * 100))], [1.2, quiet(0.6, say(500, [1, 0.9]))], [1.6, knock(1300)], [1.8, creak(160, 120, 0.6)], [2.4, steps(4, 0.12, 320)]],
+      [[0.15, quiet(0.6, creak(200, 240, 0.8))], [0.6, tup], [1.2, quiet(0.6, say(600, [1, 0.9]))], [1.3, steps(5, 0.14, 300)], [2.0, say(300, [1, 1.1, 1.2, 1.3])], [2.4, quiet(0.6, soft)]],
+      [[0.4, quiet(0.5, rustle(1.4, 2000))], [1.3, say(560, [1, 1.2, 1.35])], [1.4, shimmer(G5)], [2.0, quiet(0.6, say(600, [1, 1.1]))], [2.3, quiet(0.5, soft)]],
+      [[0.0, slam], [0.3, slam], [0.6, slam], [0.35, quiet(0.6, say(520, [1]))], [0.65, quiet(0.6, say(560, [1]))], [0.9, slam], [0.95, quiet(0.6, say(600, [1]))], [1.2, slam], [1.5, slam], [1.8, slam], [2.1, slam], [2.45, say(560, [1, 1.1])], [2.7, quiet(0.5, knock(1500))]],
+      [[0.3, say(580, [1, 1.25])], [0.5, tune([E5, D5, C5, D5, E5, E5], 0.28, 0.4)], [1.15, gasp(650)], [1.35, say(520, [1.2, 1.1, 1])], [1.5, hop(360)], [1.7, hop(400)], [1.9, hop(440)], [2.35, soft], [2.5, quiet(0.7, tune([C5, E5, G5], 0.15, 0.5))]],
+      [[0.3, [{ freq: 140, to: 110, length: 1.0, type: 'triangle', volume: 0.6, attack: 0.15, wobble: [5, 0.12] }]], [0.9, say(520, [1, 1.1, 1.2])], [1.12, hop(380)], [1.26, hop(400)], [1.6, quiet(0.6, say(700, [1, 0.95]))], [2.2, quiet(0.6, sigh(600))], [2.3, quiet(0.5, whoosh(0.5, 600, 1200))]],
+      [[0.2, windSigh()], [0.7, gasp(600)], [0.65, quiet(0.7, whoosh(0.7, 900, 300))], [1.0, say(300, [1, 1.1, 1.05])], [1.35, windSigh(0.7)], [1.85, quiet(0.7, whoosh(0.8, 900, 300))], [2.3, quiet(0.6, soft)]],
+      [[0.4, quiet(0.6, say(520, [1, 0.9, 0.85]))], [1.15, bell(E6, 0.5)], [1.55, bell(C6, 0.5)], [1.8, bell(G6, 0.5)], [2.05, bell(E6, 0.7)], [2.15, say(560, [1, 1.1, 1.2])], [2.2, creak(180, 240, 0.5)]],
+    ],
+    finale: [
+      [0.6, steps(6, 0.12, 300)], [1.7, quiet(0.7, say(360, [1, 0.95, 0.9, 0.85]))], [2.6, quiet(0.7, say(360, [1, 1.05, 0.95, 0.9, 0.85]))], [3.4, quiet(0.6, sigh(360))], [4.0, say(520, [1, 0.95, 0.9, 1, 1.05])],
+      [4.4, whoosh(0.5, 600, 900)], [5.0, quiet(0.5, rustle(0.5, 3000))], [5.6, say(400, [1, 1.1, 1.2])], [6.0, [...bell(C6, 0.6), ...quiet(0.5, shimmer(G5))]], [6.4, windSigh(0.6)], [6.7, bell(E6, 0.4)], [6.9, bell(G6, 0.4)], [7.1, bell(C6, 0.4)], [7.25, bell(E6, 0.6)],
+      [7.4, whoosh(1.6, 300, 900)], [8.0, quiet(0.6, shimmer(C6))], [9.0, quiet(0.6, shimmer(G5))], [9.7, tada()], [10.0, quiet(0.5, tune(song, 0.14, 0.4))],
     ],
   },
 } satisfies Record<string, Soundscape>

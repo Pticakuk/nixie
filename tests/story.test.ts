@@ -155,7 +155,7 @@ describe('the sounds of the runs', () => {
   }
 
   it('the forest, the desert and the clouds are heard', () => {
-    expect(Object.keys(SOUNDSCAPES)).toHaveLength(22)
+    expect(Object.keys(SOUNDSCAPES)).toHaveLength(24)
   })
 })
 

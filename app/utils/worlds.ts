@@ -3,6 +3,7 @@ import type { World } from './world-kit'
 import { both, box, fill, line, oval } from './stage'
 import { MAP_INK, mapCheeks, mapEyes, mapHill, mapRow, mapSmile } from './world-kit'
 import { DESERT_MAP } from './world-desert'
+import { CLOUDS_MAP } from './world-clouds'
 
 /* ---------- The forest ---------- */
 
@@ -89,7 +90,7 @@ const FOREST: World = {
 
 /** Worlds are added one by one; a level without one keeps the plain panel */
 const WORLDS: Record<string, World[]> = {
-  mathematics: [FOREST, DESERT_MAP],
+  mathematics: [FOREST, DESERT_MAP, CLOUDS_MAP],
 }
 
 export function worldOf(category: string, level: number): World | undefined {
