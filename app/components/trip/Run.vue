@@ -117,7 +117,7 @@ const friends = computed(() => {
   return [now.friend ?? []].flat().map(({ who, track, onFoot: walks }) => {
     const onFoot = typeof walks === 'function' ? walks(t.value) : walks
     const p = poseAt(track, t.value)
-    return { transform: tidy(`translate(${base + p.x} ${G + p.y}) rotate(${p.r}) scale(${p.face * 0.5} 0.5)`), o: p.o, who, moving: p.moving || (who === 'ladybug' && p.y < -2 && !onFoot), onFoot: onFoot || (who === 'ladybug' && p.y > -2) }
+    return { x: base + p.x, transform: tidy(`translate(${base + p.x} ${G + p.y}) rotate(${p.r}) scale(${p.face * 0.5} 0.5)`), o: p.o, who, moving: p.moving || (who === 'ladybug' && p.y < -2 && !onFoot), onFoot: onFoot || (who === 'ladybug' && p.y > -2) }
   })
 })
 
@@ -126,10 +126,17 @@ const worn = computed(() => {
   return now.wear?.(t.value, w.value) ?? []
 })
 
-/** The camera runs with the hero; in the finale it settles on the whole room */
+/**
+ * The camera runs with the hero, but holds back for a friend who lags behind, so nobody slips out at the left edge
+ * of a phone (docs/game/rules.md, «Усі в кадрі»); in the finale it settles on the whole room
+ */
 const camera = computed(() => {
   const end = n.value * SLOT
-  if (!inFinale.value) return hero.value.x - LEAD
+  if (!inFinale.value) {
+    const lead = hero.value.x - LEAD
+    const rear = Math.min(...friends.value.filter(f => f.o > 0.5 && f.x > hero.value.x - 260).map(f => f.x))
+    return Number.isFinite(rear) ? Math.max(hero.value.x - 330, Math.min(lead, rear - 90)) : lead
+  }
   const from = end + WAIT - LEAD
   return from + (end - from) * ramp(t.value, 0, 1.6)
 })

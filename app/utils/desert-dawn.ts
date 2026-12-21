@@ -93,7 +93,8 @@ const bank = (x: number) => -34 * Math.max(0, Math.cos(((x - 200) / 190) * Math.
 
 /* ---------- 8. The caravan ---------- */
 
-const caravan = [{ x: 104, rug: true }, { x: 226, rug: true }]
+// heads at x + 90: both camels whole in the picture while the child thinks (docs/worlds/desert.md, урок 1)
+const caravan = [{ x: 76, rug: true }, { x: 186, rug: true }]
 
 export const DAWN = {
   slide: {
@@ -219,7 +220,8 @@ export const DAWN = {
       const look = 0.8 - 1.8 * watching(t)
       return [{ art: heap(bank, 104, 296, '#eec582') }, ...[158, 242, 202].map((x, i) => ({ x, y: G + 1 + bank(x) + (i === 2 ? 4 : 0), s: i === 2 ? 0.8 : 1.08, art: MEERKAT(i === 2 && t > 1.7 ? -1 : look + Math.sin(w * 0.9 + i) * 0.15, i === 2 && t > 1.98 && t < 2.6) }))]
     },
-    front: t => [...shout('Замри!', 96, 100, t, 0.62, '#fff', 28), ...shout('Замри!', 206, 66, t, 1.56, '#fff', 28)],
+    // over the hero, never by the left edge
+    front: t => [...shout('Замри!', 150, 100, t, 0.62, '#fff', 28), ...shout('Замри!', 246, 66, t, 1.56, '#fff', 28)],
   },
   caravan: {
     seconds: 2.85,
@@ -249,7 +251,8 @@ const legsAt = (t: number) => 46 * ramp(t, 7.2, 8.3)
 /** The top of the hump */
 const hump = (t: number) => -(legsAt(t) + 78)
 const covered = (t: number) => 1 - ramp(t, 7.1, 7.8)
-const mother: Track = [[7.6, -150], [9.6, 62]]
+/** She walks in from the left and stops whole in the picture, her tail clear of the edge */
+const mother: Track = [[7.6, -150], [9.6, 116]]
 export const wakeFinale: Finale = {
   hero: (t) => {
     if (t < 2) return poseAt([[0, WAIT], [1.5, 222], [2, BABY, -82, { hop: 26 }]], t)

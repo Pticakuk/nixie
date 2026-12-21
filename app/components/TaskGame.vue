@@ -306,7 +306,7 @@ watch(status, async (now) => {
                     ↻ Ще раз
                   </button>
                   <NuxtLink
-                    :to="next ? `/${task.category?.slug}/${next.slug}` : `/${task.category?.slug ?? ''}`"
+                    :to="next ? `/${task.category?.slug}/${next.slug}` : `/${task.category?.slug ?? ''}?from=${task.slug}`"
                     class="btn-3d grid h-11 animate-bob place-items-center rounded-full bg-candy-green px-4 text-base text-white text-shadow-md sm:h-16 sm:px-6 sm:text-2xl"
                     style="--tile: var(--color-candy-green)"
                   >

@@ -71,13 +71,14 @@ const bodyClass = computed(() => {
         :key="message"
         class="origin-left rounded-3xl bg-white leading-snug text-nixie-ink shadow-md"
         :class="overlay
-          ? 'absolute bottom-6 left-full ml-1 w-56 px-3 py-2 text-base sm:bottom-12 sm:ml-3 sm:w-80 sm:px-5 sm:py-3 sm:text-xl short:bottom-4 short:w-52 short:px-3 short:py-2 short:text-base'
+          ? 'absolute top-0 left-full ml-1 w-56 px-3 py-2 text-base sm:top-auto sm:bottom-12 sm:ml-3 sm:w-80 sm:px-5 sm:py-3 sm:text-xl short:top-auto short:bottom-4 short:w-52 short:px-3 short:py-2 short:text-base'
           : 'relative mb-12 max-w-52 px-4 py-2.5 text-lg sm:mb-16 sm:max-w-60 sm:px-5 sm:py-3 sm:text-xl short:mb-8 short:text-base'"
         role="status"
         aria-live="polite"
       >
         {{ message }}
-        <!-- bubble tail pointing at Знайка -->
+        <!-- bubble tail pointing at Знайка. On an upright phone the bubble hangs down from the owl's head, so a long
+             line grows into the free space below, not up over the answers (Знайка sits right under them) -->
         <span
           class="absolute top-1/2 -left-1.5 size-4 -translate-y-1/2 rotate-45 bg-white"
           aria-hidden="true"

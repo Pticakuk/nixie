@@ -14,9 +14,14 @@ const heroSlug = computed(() => {
   return nextLessonSlug(props.tasks.map(t => t.slug), progress.value) ?? props.tasks.at(-1)?.slug
 })
 
-/** Opens on the level where the ant is, unless the child has already turned the page */
+/**
+ * Opens on the level of the lesson the child has just left (`?from=`, so a medallion just won is seen flying to its
+ * place, docs/game/rules.md, пункт 8), otherwise where the ant is, unless the child has already turned the page
+ */
+const route = useRoute()
 const chosen = ref<number>()
-const level = computed(() => chosen.value ?? props.tasks.find(t => t.slug === heroSlug.value)?.level ?? levels.value[0] ?? 1)
+const fromLevel = computed(() => props.tasks.find(t => t.slug === route.query.from)?.level)
+const level = computed(() => chosen.value ?? fromLevel.value ?? props.tasks.find(t => t.slug === heroSlug.value)?.level ?? levels.value[0] ?? 1)
 const at = computed(() => levels.value.indexOf(level.value))
 const { play } = useSounds()
 function turn(step: 1 | -1) {
@@ -43,7 +48,6 @@ const crew = computed(() => (heroSlug.value ? episodeOf(heroSlug.value).crew : [
 const ratio = computed(() => MAP_WIDTH / mapHeight(lessons.value.length))
 
 /* ---------- Development only: see the map after any number of lessons ---------- */
-const route = useRoute()
 const dev = import.meta.dev
 const pretend = ref<number | undefined>(!dev || route.query.done === undefined ? undefined : Number(route.query.done))
 const doneHere = computed(() => lessons.value.filter(t => !!progress.value.lessons[t.slug]).length)

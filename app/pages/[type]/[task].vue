@@ -18,7 +18,8 @@ useHead({ title: () => task.value?.name ?? 'nixie' })
 <template>
   <div class="flex w-full flex-col items-center max-sm:mb-auto max-sm:pt-2">
     <!-- the wrapper: on an upright phone the lesson sits at the top, so the answers are not pushed to the bottom edge -->
-    <BackLink :to="`/${route.params.type}`" />
+    <!-- back to the map of this lesson's level, not the first one -->
+    <BackLink :to="`/${route.params.type}?from=${route.params.task}`" />
     <!-- keyed: a fresh game (and Знайка's greeting) when the arrows open the next lesson -->
     <TaskGame
       v-if="task"
