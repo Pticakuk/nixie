@@ -20,6 +20,7 @@ jobs:
           node-version: 24
           cache: yarn
       - run: yarn install --frozen-lockfile
+      # GitHub Pages has no server: every page and the Contentful data are baked in at build time
       - run: yarn generate
         env:
           NUXT_APP_BASE_URL: /nixie/

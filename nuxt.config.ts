@@ -1,5 +1,29 @@
 import tailwindcss from '@tailwindcss/vite'
 
+/** No @types/node here (no extra deps), so `process` is reached through globalThis */
+const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
+/** GitHub Pages serves the site from /nixie/ (NUXT_APP_BASE_URL); files from public/ need that prefix too */
+const base = env.NUXT_APP_BASE_URL || '/'
+
+/**
+ * Every lesson as a route for `nuxt generate` (GitHub Pages has no server).
+ * The crawler cannot find them: the map of a level is drawn in the browser, so lesson links are not in the HTML.
+ */
+async function lessonRoutes(): Promise<string[]> {
+  const space = env.NUXT_CONTENTFUL_SPACE_ID
+  const token = env.NUXT_CONTENTFUL_ACCESS_TOKEN
+  if (!space || !token) return []
+  const res = await fetch(`https://graphql.contentful.com/content/v1/spaces/${space}/environments/${env.NUXT_CONTENTFUL_ENVIRONMENT || 'master'}`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: '{ taskCollection(limit: 500) { items { slug tackType { slug } } } }' }),
+  })
+  const json = await res.json() as { data?: { taskCollection: { items: ({ slug: string | null, tackType: { slug: string | null } | null } | null)[] } } }
+  return (json.data?.taskCollection.items ?? [])
+    .filter(item => item?.slug && item.tackType?.slug)
+    .map(item => `/${item!.tackType!.slug}/${item!.slug}`)
+}
+
 export default defineNuxtConfig({
 
   modules: ['@nuxt/eslint'],
@@ -23,10 +47,10 @@ export default defineNuxtConfig({
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
       ],
       link: [
-        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
-        { rel: 'icon', type: 'image/svg+xml', href: '/icon.svg' },
-        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
-        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'icon', type: 'image/x-icon', href: `${base}favicon.ico` },
+        { rel: 'icon', type: 'image/svg+xml', href: `${base}icon.svg` },
+        { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` },
+        { rel: 'manifest', href: `${base}manifest.webmanifest` },
       ],
     },
   },
@@ -48,6 +72,14 @@ export default defineNuxtConfig({
     typedPages: true,
   },
   compatibilityDate: '2025-07-15',
+
+  nitro: {
+    hooks: {
+      async 'prerender:routes'(routes) {
+        for (const route of await lessonRoutes()) routes.add(route)
+      },
+    },
+  },
 
   vite: {
     plugins: [tailwindcss()],

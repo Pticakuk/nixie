@@ -36,7 +36,7 @@ function open(event: MouseEvent, slug: string) {
     >
       <!-- a plain link: NuxtLink would navigate on its own before the jump could play -->
       <a
-        :href="`/${category.slug}`"
+        :href="$router.resolve(`/${category.slug}`).href"
         class="btn-3d flex aspect-4/3 flex-col items-center justify-center gap-2 rounded-[1.75rem] bg-(--tile) p-3 text-white sm:gap-3 sm:rounded-[2rem] sm:p-4 short:aspect-square short:rounded-3xl"
         :style="{ '--tile': categoryLook(category.slug).color }"
         @click="open($event, category.slug)"
