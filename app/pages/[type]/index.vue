@@ -50,6 +50,7 @@ watch(type, now => (hint.value = lessonsLine(now)))
       mood="idle"
       :message="hint"
       small
+      voice
     />
 
     <p

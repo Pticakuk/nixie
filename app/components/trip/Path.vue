@@ -21,7 +21,37 @@ const props = defineProps<{
   pretend?: number
 }>()
 
-const { isDone: reallyDone } = useProgress()
+const { isDone: reallyDone, ready } = useProgress()
+
+/**
+ * A medallion just won flies in big from the middle of the screen and settles on its place on the road,
+ * so the child sees where the reward went (docs/game/rules.md, пункт 8).
+ */
+const spots = useTemplateRef<HTMLElement[]>('spots')
+onMounted(() => {
+  if (props.pretend !== undefined) return
+  watch(ready, async (now) => {
+    if (!now) return
+    let slug: string | null = null
+    try {
+      slug = sessionStorage.getItem(JUST_WON_KEY)
+    }
+    catch {
+      return
+    }
+    if (!slug || !props.tasks.some(t => t.slug === slug)) return
+    sessionStorage.removeItem(JUST_WON_KEY)
+    await nextTick()
+    const el = spots.value?.find(spot => spot.dataset.slug === slug)
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const r = el.getBoundingClientRect()
+    const away = `translate(${innerWidth / 2 - r.left - r.width / 2}px, ${innerHeight / 2 - r.top - r.height / 2}px) scale(2.4)`
+    el.animate(
+      [{ transform: away, zIndex: 30, offset: 0 }, { transform: away, zIndex: 30, offset: 0.35 }, { transform: 'none', zIndex: 30 }],
+      { duration: 1900, delay: 250, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'backwards' },
+    )
+  }, { immediate: true })
+})
 const isDone = (slug: string) => (props.pretend === undefined ? reallyDone(slug) : props.tasks.findIndex(t => t.slug === slug) < props.pretend)
 const now = computed(() => (props.pretend === undefined ? props.heroSlug : props.tasks[props.pretend]?.slug))
 const complete = computed(() => (props.pretend === undefined ? props.done : props.pretend >= props.tasks.length))
@@ -179,7 +209,9 @@ function place(i: number) {
 
     <div
       v-for="(task, i) in tasks"
+      ref="spots"
       :key="task.id"
+      :data-slug="task.slug"
       class="absolute -translate-1/2"
       :class="task.slug === now ? 'z-10' : ''"
       :style="[place(i), { width: `${(world && task.slug === now ? 31 : 22.5)}%`, fontSize: 'min(9vw, 4.4dvh)' }]"

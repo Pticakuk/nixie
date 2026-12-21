@@ -5,6 +5,7 @@ import {
   MAX_READING_OPTIONS,
   PUZZLE_PIECES,
   answer,
+  comesBack,
   countingChoices,
   createGame,
   currentRiddle,
@@ -69,14 +70,29 @@ describe('game flow', () => {
     expect(s.revealed.every(Boolean)).toBe(true)
   })
 
-  it('a wrong answer moves on without a piece and queues the riddle again', () => {
+  it('a wrong answer moves on without a piece and the riddle comes back after one other', () => {
     let s = createGame(words, seeded())
     const first = currentRiddle(s)!
     s = answer(s, false)
     expect(currentRiddle(s)).not.toBe(first)
     expect(s.revealed.some(Boolean)).toBe(false)
-    expect(s.queue.at(-1)).toBe(first)
     expect(s.queue).toHaveLength(words.length + 1)
+    s = answer(s, true)
+    expect(currentRiddle(s)).toBe(first)
+  })
+
+  it('a riddle missed before the last step always comes back before the win', () => {
+    let s = createGame(words, seeded())
+    for (let i = 0; i < PUZZLE_PIECES - 2; i++) s = answer(s, true)
+    const missed = currentRiddle(s)!
+    expect(comesBack(s)).toBe(true)
+    s = answer(s, false)
+    s = answer(s, true)
+    expect(s.status).toBe('playing')
+    expect(currentRiddle(s)).toBe(missed)
+    s = answer(s, true)
+    expect(s.status).toBe('won')
+    expect(comesBack({ ...s, correct: PUZZLE_PIECES - 1 })).toBe(false)
   })
 
   it('cannot be lost: wrong answers come round until the puzzle is solved', () => {
@@ -129,10 +145,12 @@ describe('maths choices', () => {
       const result = mathsResult(riddle)
       expect(choices).toContain(result)
       expect(new Set(choices).size).toBe(choices.length)
-      expect(choices.every(n => n >= 0 && Math.abs(n - result) <= 3)).toBe(true)
+      expect(choices.every(n => n >= 0 && Math.abs(n - result) <= (result < 2 ? 3 : 2))).toBe(true)
       expect(choices).toEqual([...choices].sort((x, y) => x - y))
     }
     expect(mathsChoices(sum('d', 5, '+', 6))).toHaveLength(MATHS_CHOICES)
+    // «3 + 3»: no far-off nine to throw out
+    for (let i = 0; i < 20; i++) expect(mathsChoices(sum('e', 3, '+', 3), seeded(i)).every(n => Math.abs(n - 6) <= 2)).toBe(true)
   })
 
   it('game state carries choices for maths riddles only', () => {

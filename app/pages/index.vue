@@ -15,6 +15,7 @@ onMounted(() => (hello.value = guideLine('homeHello')))
         mood="idle"
         :message="hello"
         small
+        voice
       />
       <h1 class="title-pop text-6xl text-white sm:text-8xl short:order-first short:text-5xl">
         Nixie

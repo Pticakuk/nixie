@@ -32,8 +32,27 @@ watch(status, () => {
 })
 function replayStory() {
   told.value = false
+  storyLine.value = 0
   stage.value?.replay()
 }
+
+/**
+ * Знайка's lines and the finale's phrase are heard, not only read: a child of five hardly reads yet (rules.md, «Голос»).
+ * Silent when the sound is off, and in the listening lessons, where the English word must not be talked over.
+ */
+const { muted } = useSounds()
+const lastSaid = ref('')
+function speak(line: string) {
+  lastSaid.value = line
+  if (!muted.value && riddle.value?.kind !== 'listening') sayLine(line)
+}
+function sayAgain(line = lastSaid.value) {
+  if (line && !muted.value) sayLine(line)
+}
+onBeforeUnmount(stopSpeaking)
+watch([status, storyLine], ([now]) => {
+  if (now === 'won' && !CARTOON_PRIZE) setTimeout(() => status.value === 'won' && speak(episode.value.lines[storyLine.value] ?? ''), 500)
+})
 
 const isSyllableWord = computed(() => riddle.value?.kind === 'spelling' && !riddle.value.gap)
 
@@ -76,6 +95,7 @@ let phoneTimer: ReturnType<typeof setTimeout> | undefined
 function sayOnPhone(line: string, ms?: number) {
   clearTimeout(phoneTimer)
   phoneMessage.value = line
+  if (line) speak(line)
   if (ms) phoneTimer = setTimeout(() => (phoneMessage.value = ''), ms)
 }
 onBeforeUnmount(() => clearTimeout(phoneTimer))
@@ -96,7 +116,7 @@ watch([status, feedback, () => riddle.value?.id, calm], ([now, f, , calming], [,
     sayOnPhone('')
   }
   else if (f) {
-    guideMessage.value = guideLine(WRONG_LINES[kind ?? 'reading'])
+    guideMessage.value = guideLine(state.value && !comesBack(state.value) ? 'wrongLast' : WRONG_LINES[kind ?? 'reading'])
     sayOnPhone(guideMessage.value, 3000)
   }
   else if (calming && !wasCalm) {
@@ -171,7 +191,7 @@ watch(status, async (now) => {
     class="flex w-full flex-col items-center"
     :style="room && { '--floor': room.floor }"
     :class="room
-      ? 'absolute inset-x-0 top-0 min-h-dvh overflow-clip bg-[color-mix(in_oklab,var(--floor)_26%,#fffaf0)] pb-4 [--stage:min(56.25vw,42dvh)] short:pb-0 short:pl-[46vw] short:[--stage:25.9vw]'
+      ? 'absolute inset-x-0 top-0 min-h-dvh overflow-clip bg-[color-mix(in_oklab,var(--floor)_26%,#fffaf0)] pb-4 [--stage:min(66vw,46dvh)] short:pb-0 short:pl-[46vw] short:[--stage:25.9vw]'
       : prizeLayout
         ? 'max-w-5xl gap-4 sm:gap-5'
         : 'max-w-5xl gap-4 sm:gap-5 lg:grid lg:max-w-6xl lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start lg:gap-x-12 lg:gap-y-8 short:grid short:max-w-none short:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] short:items-center short:gap-x-6 short:gap-y-0'"
@@ -187,7 +207,7 @@ watch(status, async (now) => {
         : 'sm:static sm:gap-3 lg:absolute lg:inset-x-0 lg:top-5 lg:flex-row lg:justify-center lg:gap-5 short:absolute short:inset-x-0 short:top-2.5 short:flex-row short:justify-center short:gap-3'"
     >
       <h1 class="title-pop text-center text-2xl text-white sm:text-5xl short:text-2xl">
-        {{ task.name }}
+        {{ episode.title ?? task.name }}
       </h1>
       <LevelBadge
         v-if="task.category && !room"
@@ -213,7 +233,7 @@ watch(status, async (now) => {
 
     <div
       v-if="'run' in episode"
-      class="relative h-[calc(var(--stage)+4rem)] w-full shrink-0 overflow-clip sm:h-[calc(var(--stage)+5rem)] short:absolute short:inset-y-0 short:left-0 short:h-auto short:w-[46vw]"
+      class="relative h-[max(calc(var(--stage)+4rem),46dvh)] w-full shrink-0 overflow-clip sm:h-[max(calc(var(--stage)+5rem),46dvh)] short:absolute short:inset-y-0 short:left-0 short:h-auto short:w-[46vw]"
       :class="{ 'landscape:mx-auto landscape:w-[calc(var(--stage)*16/9)] short:mx-0 short:w-[46vw]': !room?.sky }"
     >
       <TripRun
@@ -223,7 +243,9 @@ watch(status, async (now) => {
         :pieces="total"
         :built="status === 'won' ? total : correct + (feedback?.kind === 'correct' ? 1 : 0)"
         :live="status === 'won'"
-        :label="episode.lines[0]"
+        :label="episode.lines.join(' ')"
+        :line-at="'next' in episode ? episode.next : undefined"
+        @line="storyLine = $event"
         @done="told = true"
       />
     </div>
@@ -303,6 +325,7 @@ watch(status, async (now) => {
         class="mt-2 hidden self-start lg:flex short:mt-0 short:flex"
         :mood="guideMood"
         :message="guideMessage"
+        @repeat="sayAgain(guideMessage)"
       />
     </aside>
 
@@ -329,7 +352,7 @@ watch(status, async (now) => {
     <div
       v-if="status === 'playing'"
       class="grid w-full"
-      :class="room ? 'relative my-auto px-2 py-3 sm:py-6 short:pt-14 short:pb-2' : 'mt-1 sm:mt-2 lg:col-start-2 lg:mt-0 short:col-start-2 short:mt-0'"
+      :class="room ? 'relative mt-auto px-2 py-3 sm:py-6 short:pt-14 short:pb-2' : 'mt-1 sm:mt-2 lg:col-start-2 lg:mt-0 short:col-start-2 short:mt-0'"
     >
       <Transition
         enter-from-class="opacity-0 scale-90"
@@ -384,6 +407,7 @@ watch(status, async (now) => {
           <MathsRound
             v-else
             :riddle="riddle"
+            :objects="OBJECT_HINT.has(task.slug)"
             :choices="state?.choices ?? []"
             :feedback="feedback"
             :calm="calm"
@@ -404,6 +428,7 @@ watch(status, async (now) => {
       :class="room ? 'z-10 mb-auto ml-3 sm:ml-8 landscape:absolute landscape:bottom-3 landscape:left-4 landscape:m-0 short:bottom-2 short:left-2' : 'mt-3 sm:hidden'"
       :mood="guideMood"
       :message="phoneMessage"
+      @repeat="sayAgain()"
     />
 
     <!-- the story under its cartoon: one line at a time, in a box of one size, so nothing jumps when the line changes -->
@@ -413,12 +438,24 @@ watch(status, async (now) => {
       :class="{ 'mt-auto max-w-[min(42rem,calc(100%-1.5rem))] short:pt-2': room }"
       aria-live="polite"
     >
-      <p
-        :key="storyLine"
-        class="animate-pop-in text-center text-xl leading-relaxed text-balance sm:text-3xl sm:leading-relaxed short:text-lg short:leading-snug"
-      >
-        {{ episode.lines[storyLine] }}
-      </p>
+      <div class="flex items-center gap-3">
+        <p
+          :key="storyLine"
+          class="animate-pop-in text-center text-2xl leading-snug text-balance sm:text-4xl sm:leading-snug short:text-xl short:leading-snug"
+        >
+          {{ episode.lines[storyLine] }}
+        </p>
+        <!-- the phrase once more, aloud -->
+        <button
+          type="button"
+          class="btn-3d grid size-12 shrink-0 place-items-center rounded-full bg-candy-yellow text-2xl sm:size-16 sm:text-3xl short:size-10 short:text-xl"
+          style="--tile: var(--color-candy-yellow)"
+          aria-label="Послухати ще раз"
+          @click="sayAgain(episode.lines[storyLine])"
+        >
+          🔊
+        </button>
+      </div>
     </div>
 
     <LessonNav

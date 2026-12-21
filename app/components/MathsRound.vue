@@ -12,10 +12,20 @@ const props = defineProps<{
   feedback: Feedback | null
   /** «Let's count first» pause after rushed mistakes: the example glows, answers wait */
   calm?: boolean
+  /** Dates under the example: as many as the first number, the second number of them roll away or in (desert lessons 1–4) */
+  objects?: boolean
 }>()
 defineEmits<{ pick: [value: number] }>()
 
 const sign = computed(() => SIGNS[props.riddle.sign] ?? props.riddle.sign)
+
+/** Only small «+» and «−» examples get the dates: more than ten would be counting, not a hint */
+const dates = computed(() => {
+  const { firstNumber: a, secondNumber: b, sign: s } = props.riddle
+  if (!props.objects || (s !== '+' && s !== '-') || a + b > 12 || b > a + 1) return []
+  if (s === '-') return Array.from({ length: a }, (_, i) => (i >= a - b ? 'away' : 'stay'))
+  return [...Array.from({ length: a }, () => 'stay'), ...Array.from({ length: b }, () => 'in')]
+})
 
 /** The slot shows the picked number while the answer is being checked */
 const picked = computed(() => props.feedback?.optionId)
@@ -60,6 +70,35 @@ const NUMBER = 'tile-3d grid h-16 min-w-16 place-items-center rounded-2xl bg-(--
           class="animate-blink text-nixie-ink/40"
         >?</span>
       </span>
+    </div>
+
+    <!-- the hint: count with a finger what is left (rules: «Підказка плюс-мінус один») -->
+    <div
+      v-if="dates.length"
+      class="-my-2 flex items-end justify-center gap-1 sm:gap-2"
+      aria-hidden="true"
+    >
+      <svg
+        v-for="(date, i) in dates"
+        :key="`${riddle.id}-${i}`"
+        viewBox="-12 -16 24 32"
+        class="h-9 w-7 sm:h-14 sm:w-11"
+        :class="date === 'away' ? 'animate-roll-away' : date === 'in' ? 'animate-roll-in' : ''"
+      >
+        <path
+          d="M0 -14C9 -14 10 -6 10 2C10 10 6 14 0 14C-6 14 -10 10 -10 2C-10 -6 -9 -14 0 -14Z"
+          fill="#a8622f"
+          stroke="#7a4220"
+          stroke-width="1.6"
+        />
+        <path
+          d="M-4 -8Q-6 0 -3 8"
+          stroke="#d08a52"
+          stroke-width="2.4"
+          fill="none"
+          stroke-linecap="round"
+        />
+      </svg>
     </div>
 
     <NumberChoices

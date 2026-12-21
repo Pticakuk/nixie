@@ -10,8 +10,8 @@ import type { RunName } from '~/utils/runs'
  * every right answer (`built` grows) takes the hero through one obstacle, and after the last one, when the lesson
  * is won (`live`), the finale plays.
  */
-const props = defineProps<{ run: RunName, pieces: number, built: number, live: boolean, label: string }>()
-const emit = defineEmits<{ done: [] }>()
+const props = defineProps<{ run: RunName, pieces: number, built: number, live: boolean, label: string, /** Second of the finale for the next line of the story */ lineAt?: number }>()
+const emit = defineEmits<{ done: [], line: [number] }>()
 
 const { width: W, height: H, ground: G } = STAGE
 const glow = `run-glow-${useId()}`
@@ -45,7 +45,7 @@ function tick(now: number) {
   const before = t.value
   if (passed.value < props.built) {
     // quick answers queue up: the hero hurries to catch up with the child
-    t.value += dt * (1 + (props.built - passed.value - 1) * 0.8)
+    t.value += dt * RUN_TEMPO * (1 + (props.built - passed.value - 1) * 0.8)
     hear(sounds.value?.obstacles[passed.value % 8], before, t.value)
     if (t.value >= runKeys(level.value, passed.value).seconds) {
       passed.value++
@@ -55,6 +55,7 @@ function tick(now: number) {
   else if (props.live && passed.value >= n.value) {
     t.value = Math.min(FINALE_SECONDS, t.value + dt)
     hear(sounds.value?.finale, before, t.value)
+    if (props.lineAt !== undefined && before < props.lineAt && t.value >= props.lineAt) emit('line', 1)
     if (t.value >= FINALE_SECONDS) {
       frame = 0
       emit('done')
@@ -79,6 +80,7 @@ function wake() {
   frame = requestAnimationFrame(tick)
 }
 function replay() {
+  emit('line', 0)
   passed.value = n.value
   t.value = 0
   wake()
@@ -132,14 +134,16 @@ const camera = computed(() => {
   return from + (end - from) * ramp(t.value, 0, 1.6)
 })
 /**
- * The visible piece of the stage: a little closer while the hero runs, the whole room in the finale. The ground stays at
+ * The visible piece of the stage: a little closer while the hero runs, the whole room in the finale. While the hero runs
+ * the view keeps more room behind him than before, so the friends who wait behind are in the picture on a phone
+ * (docs/game/rules.md, «Усі в кадрі»). The ground stays at
  * one height of the screen. The svg is not cut at its edges, so a higher or wider panel simply shows more of the place.
  */
 const view = computed(() => {
   const k = inFinale.value ? ramp(t.value, 0, 1.6) : 0
   const width = 400 + (W - 400) * k
   const height = width * H / W
-  return `${tidy(String(50 * (1 - k)))} ${tidy(String(G - height * G / H))} ${tidy(String(width))} ${tidy(String(height))}`
+  return `${tidy(String(20 * (1 - k)))} ${tidy(String(G - height * G / H))} ${tidy(String(width))} ${tidy(String(height))}`
 })
 const lantern = computed(() => {
   const now = inFinale.value ? level.value.finale : runKeys(level.value, passed.value)

@@ -8,7 +8,8 @@
  *  - one attempt per riddle shown; every correct answer removes one random piece of the puzzle over the cartoon;
  *    as many correct answers as there are pieces (per level, PUZZLE_PIECES by default) open it;
  *  - a lesson cannot be lost (little kids learn fear of mistakes, not care, from "game over"):
- *    a wrongly answered riddle goes to the end of the queue and comes round again until the puzzle is solved.
+ *    a wrongly answered riddle comes round again after one other riddle (docs/game/rules.md, «Помилка»), so Знайка's
+ *    «we'll come back to it» is true; only a slip on the very last step cannot come back before the win (`comesBack`).
  *    No retries on the spot and no dimmed options: they would turn reading into tapping by elimination.
  */
 import type { CountingRiddle, MathsRiddle, PictureRiddle, Riddle } from '~~/shared/types/content'
@@ -106,11 +107,19 @@ function revealRandomPiece(revealed: boolean[], rng: Rng): boolean[] {
   return revealed.map((open, i) => open || i === pick)
 }
 
-/** Register an answer for the current riddle and move on; a wrong one comes round again later. */
+/** A riddle answered wrongly now will be shown again before the lesson is won: one other riddle must come first */
+export function comesBack(state: GameState): boolean {
+  return state.revealed.length - state.correct >= 2
+}
+
+/** Register an answer for the current riddle and move on; a wrong one comes round again after one other riddle. */
 export function answer(state: GameState, isCorrect: boolean, rng: Rng = Math.random): GameState {
   const riddle = currentRiddle(state)
   if (!riddle) return state
-  if (!isCorrect) return withRound({ ...state, queue: [...state.queue, riddle] }, state.index + 1, rng)
+  if (!isCorrect) {
+    const at = comesBack(state) ? state.index + 2 : state.queue.length
+    return withRound({ ...state, queue: [...state.queue.slice(0, at), riddle, ...state.queue.slice(at)] }, state.index + 1, rng)
+  }
 
   const next = { ...state, correct: state.correct + 1, revealed: revealRandomPiece(state.revealed, rng) }
   if (next.correct >= next.revealed.length) return { ...next, options: [], choices: [], status: 'won' }
@@ -135,8 +144,9 @@ export function isMathsAnswerCorrect(riddle: MathsRiddle, input: string | number
 }
 
 /**
- * The right result plus close wrong ones (±1…±3, never negative), sorted like a number line,
- * so the child has to count rather than spot an odd-looking number.
+ * The right result plus close wrong ones (±1 and ±2 first, ±3 only where the number line is too short; never negative),
+ * sorted like a number line, so the child has to count rather than throw out a number that is far off (owner, 2026-12-21:
+ * 4, 5, 6, 9 for «3 + 3» gave the nine away).
  */
 export function mathsChoices(riddle: MathsRiddle, rng: Rng = Math.random): number[] {
   return nearChoices(mathsResult(riddle), 0, Infinity, rng)
@@ -148,7 +158,8 @@ export function countingChoices(riddle: CountingRiddle, rng: Rng = Math.random):
 }
 
 function nearChoices(result: number, min: number, max: number, rng: Rng): number[] {
-  const near = [-3, -2, -1, 1, 2, 3].map(d => result + d).filter(n => n >= min && n <= max)
-  const wrong = shuffle(near, rng).slice(0, MATHS_CHOICES - 1)
+  const fits = (d: number[]) => d.map(x => result + x).filter(n => n >= min && n <= max)
+  const near = shuffle(fits([-2, -1, 1, 2]), rng)
+  const wrong = [...near, ...shuffle(fits([-3, 3]), rng)].slice(0, MATHS_CHOICES - 1)
   return [result, ...wrong].sort((a, b) => a - b)
 }

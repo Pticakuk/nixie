@@ -17,6 +17,8 @@ interface EpisodeBase {
   crew: TripFriend[]
   /** Friends met for the first time here */
   guest?: TripFriend
+  /** The lesson's short name on the screen instead of «Математика 19» (the «Назва на екрані» of docs/worlds/*.md) */
+  title?: string
 }
 /** A sketch that gets its pieces and comes alive (utils/scenes.ts) */
 export interface SceneEpisode extends EpisodeBase {
@@ -26,46 +28,54 @@ export interface SceneEpisode extends EpisodeBase {
   /** Without friends on the stage */
   solo?: boolean
 }
-/** A level to run through, one obstacle for every right answer (utils/run.ts); one short line for the finale */
+/**
+ * A level to run through, one obstacle for every right answer (utils/run.ts).
+ * One short line for the finale, or two: first what was done together, then the hook (docs/game/rules.md, «Тон»);
+ * the second comes at second `next` of the finale.
+ */
 export interface RunEpisode extends EpisodeBase {
   run: RunName
-  lines: [string]
+  lines: [string] | [string, string]
+  next?: number
 }
 export type Episode = SceneEpisode | RunEpisode
 
+/** «Плюс-мінус один»: the first desert lessons show dates under the example; from lesson 5 on the child does without (docs/worlds/desert.md) */
+export const OBJECT_HINT = new Set(['math-1', 'math-2', 'math-3', 'math-4'])
+
 const MATHS_BOOK: Record<string, Episode> = {
   // 1. The forest, one long day (docs/worlds/forest.md); from 7 on Тихон travels along
-  'count-1': { run: 'dawn', crew: [], lines: ['Вітер розніс великі ліхтарі!'] },
-  'count-2': { run: 'burrows', crew: [], lines: ['Тепер вуха були в кожного куща!'] },
-  'count-3': { run: 'oaks', crew: [], lines: ['Загублені жолуді стали деревцями!'] },
-  'count-4': { run: 'river', crew: [], lines: ['Бобер забув зробити двері!'] },
-  'count-5': { run: 'gully', crew: [], lines: ['Їжачок став ялинкою!'] },
-  'count-6': { run: 'stumps', crew: [], guest: 'snail', lines: ['Тихона забули знайти ще вранці!'] },
-  'count-7': { run: 'thicket', crew: ['snail'], lines: ['Ведмедик не міг заснути без зайчика!'] },
-  'count-8': { run: 'lake', crew: ['snail'], lines: ['Світлячки намалювали в небі дракона!'] },
+  'count-1': { title: 'Узлісся', run: 'dawn', crew: [], lines: ['Ура! Разом ми пройшли все узлісся!', 'Ой! Вітер розніс великі ліхтарі!'], next: 4 },
+  'count-2': { title: 'Галявина з нірками', run: 'burrows', crew: [], lines: ['Тепер вуха були в кожного куща!'] },
+  'count-3': { title: 'Старі дуби', run: 'oaks', crew: [], lines: ['Загублені жолуді стали деревцями!'] },
+  'count-4': { title: 'Лісова річка', run: 'river', crew: [], lines: ['Бобер забув зробити двері!'] },
+  'count-5': { title: 'Листяний яр', run: 'gully', crew: [], lines: ['Їжачок став ялинкою!'] },
+  'count-6': { title: 'Галявина пеньків', run: 'stumps', crew: [], guest: 'snail', lines: ['Тихона забули знайти ще вранці!'] },
+  'count-7': { title: 'Хаща', run: 'thicket', crew: ['snail'], lines: ['Ведмедик не міг заснути без зайчика!'] },
+  'count-8': { title: 'Озеро й найвища сосна', run: 'lake', crew: ['snail'], lines: ['Світлячки намалювали в небі дракона!'] },
 
   // 2. The ladybug: «I am afraid to fly»
   // The new desert (docs/worlds/desert.md), made lesson by lesson; at its end the ladybug flies for the first time
-  'math-1': { run: 'edge', crew: ['snail'], lines: ['Пагорб виявився сонним верблюденям!'] },
-  'math-2': { run: 'cactuses', crew: ['snail'], lines: ['Кактусові зв\'язали м\'який светр!'] },
-  'math-3': { run: 'salt', crew: ['snail'], lines: ['Страус думав, що його не видно!'] },
-  'math-4': { run: 'oasis', crew: ['snail'], guest: 'ladybug', lines: ['Крапка боялася злізти з пальми!'] },
-  'math-5': { run: 'gorge', crew: ['snail', 'ladybug'], lines: ['Під піском спав справжній кит!'] },
-  'math-6': { run: 'town', crew: ['snail', 'ladybug'], lines: ['Сфінкс забув відповідь на загадку!'] },
-  'math-7': { run: 'mummy', crew: ['snail', 'ladybug'], lines: ['У мумії сховалося кошеня!'] },
-  'math-8': { run: 'dunesky', crew: ['snail', 'ladybug'], lines: ['Крапка злетіла вище за бурю!'] },
+  'math-1': { title: 'Край пустелі', run: 'edge', crew: ['snail'], lines: ['Пагорб виявився сонним верблюденям!'] },
+  'math-2': { title: 'Поле кактусів', run: 'cactuses', crew: ['snail'], lines: ['Кактусові зв\'язали м\'який светр!'] },
+  'math-3': { title: 'Солоне дзеркало', run: 'salt', crew: ['snail'], lines: ['Страус думав, що його не видно!'] },
+  'math-4': { title: 'Оаза', run: 'oasis', crew: ['snail'], guest: 'ladybug', lines: ['Крапка боялася злізти з пальми!'] },
+  'math-5': { title: 'Каньйон', run: 'gorge', crew: ['snail', 'ladybug'], lines: ['Під піском спав справжній кит!'] },
+  'math-6': { title: 'Старе місто', run: 'town', crew: ['snail', 'ladybug'], lines: ['Сфінкс забув відповідь на загадку!'] },
+  'math-7': { title: 'Усередині піраміди', run: 'mummy', crew: ['snail', 'ladybug'], lines: ['У мумії сховалося кошеня!'] },
+  'math-8': { title: 'Зоряні дюни', run: 'dunesky', crew: ['snail', 'ladybug'], lines: ['Крапка злетіла вище за бурю!'] },
 
   // 3. The cloud city (docs/worlds/clouds.md), lesson by lesson.
-  'math-9': { run: 'pier', crew: ['snail', 'ladybug'], lines: ['Лелеченя навчилося приземлятися!'] },
-  'math-10': { run: 'pasture', crew: ['snail', 'ladybug'], lines: ['Стригтися не страшно, а лоскотно!'] },
-  'math-11': { run: 'cookery', crew: ['snail', 'ladybug'], lines: ['Грім — це бурчав голодний животик!'] },
-  'math-12': { run: 'paints', crew: ['snail', 'ladybug'], guest: 'frog', lines: ['Зелена смужка виявилася жабкою Кумкою!'] },
+  'math-9': { title: 'Хмарна пристань', run: 'pier', crew: ['snail', 'ladybug'], lines: ['Лелеченя навчилося приземлятися!'] },
+  'math-10': { title: 'Пухнасте пасовисько', run: 'pasture', crew: ['snail', 'ladybug'], lines: ['Стригтися не страшно, а лоскотно!'] },
+  'math-11': { title: 'Небесна кухня', run: 'cookery', crew: ['snail', 'ladybug'], lines: ['Грім — це бурчав голодний животик!'] },
+  'math-12': { title: 'Майстерня веселки', run: 'paints', crew: ['snail', 'ladybug'], guest: 'frog', lines: ['Зелена смужка виявилася жабкою Кумкою!'] },
 
-  'math-13': { run: 'streets', crew: ['snail', 'ladybug', 'frog'], lines: ['Важка пандочка втримала ціле місто!'] },
-  'math-14': { run: 'kites', crew: ['snail', 'ladybug', 'frog'], lines: ['Блискавка — це хмаринка всіх фотографувала!'] },
+  'math-13': { title: 'Вулиці міста', run: 'streets', crew: ['snail', 'ladybug', 'frog'], lines: ['Важка пандочка втримала ціле місто!'] },
+  'math-14': { title: 'Пагорб зміїв', run: 'kites', crew: ['snail', 'ladybug', 'frog'], lines: ['Блискавка — це хмаринка всіх фотографувала!'] },
 
-  'math-15': { run: 'starway', crew: ['snail', 'ladybug', 'frog'], lines: ['Кумка заспівала — і Місяць вийшов!'] },
-  'math-16': { run: 'windhome', crew: ['snail', 'ladybug', 'frog'], lines: ['Вітер просто хотів на свято!'] },
+  'math-15': { title: 'Зоряна вулиця', run: 'starway', crew: ['snail', 'ladybug', 'frog'], lines: ['Кумка заспівала — і Місяць вийшов!'] },
+  'math-16': { title: 'Замок Вітру', run: 'windhome', crew: ['snail', 'ladybug', 'frog'], lines: ['Вітер просто хотів на свято!'] },
 }
 
 /** Мандрик alone: one scene for every lesson of a category without a book (they have up to 16) */

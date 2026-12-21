@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isSlowPress, pickVoice, spokenText } from '../app/utils/speech'
+import { isSlowPress, pickUkrainianVoice, pickVoice, spokenLine, spokenText } from '../app/utils/speech'
 
 const v = (name: string, lang = 'en-US') => ({ name, lang })
 
@@ -30,5 +30,19 @@ describe('pickVoice', () => {
 
   it('ignores non-English voices', () => {
     expect(pickVoice([v('Lesya', 'uk-UA')])).toBeUndefined()
+  })
+})
+
+describe('Знайка\'s Ukrainian voice', () => {
+  it('prefers Lesya and never takes an English voice', () => {
+    const voices = [{ name: 'Samantha', lang: 'en-US' }, { name: 'Other', lang: 'uk_UA' }, { name: 'Lesya', lang: 'uk-UA' }]
+    expect(pickUkrainianVoice(voices)?.name).toBe('Lesya')
+    expect(pickUkrainianVoice(voices.slice(0, 2))?.name).toBe('Other')
+    expect(pickUkrainianVoice(voices.slice(0, 1))).toBeUndefined()
+  })
+
+  it('reads the words, not the emoji', () => {
+    expect(spokenLine('Привіт! Я Знайка 🦉')).toBe('Привіт! Я Знайка')
+    expect(spokenLine('Далі ➜ «так»')).toBe('Далі так')
   })
 })

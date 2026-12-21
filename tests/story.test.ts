@@ -28,12 +28,13 @@ describe('the maths book', () => {
     expect(met.size).toBe(3)
   })
 
-  it('a run takes one short line for a lesson, up to eight words', () => {
+  it('a run takes one or two short lines for a lesson, up to eight words each; the second has its moment', () => {
     const runs = episodes.filter(e => 'run' in e)
     expect(runs).toHaveLength(24)
     for (const e of runs) {
-      expect(e.lines).toHaveLength(1)
-      expect(e.lines[0].split(/\s+/).filter(word => word !== '—').length).toBeLessThanOrEqual(8)
+      expect(e.lines.length).toBeLessThanOrEqual(2)
+      for (const line of e.lines) expect(line.split(/\s+/).filter(word => word !== '—').length).toBeLessThanOrEqual(8)
+      if (e.lines.length === 2) expect('next' in e && e.next! > 0 && e.next! < FINALE_SECONDS).toBe(true)
     }
   })
 

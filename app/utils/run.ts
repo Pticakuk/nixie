@@ -16,6 +16,8 @@ export const FOLLOW = WAIT - 56
 export const TAIL = FOLLOW - 40
 /** The hero stands this far from the left edge of the picture while running */
 export const LEAD = 130
+/** The obstacles go 10% slower than they are written, so the moves do not flicker (owner, 2026-12-21); the finale keeps its time */
+export const RUN_TEMPO = 1 / 1.1
 export const FINALE_SECONDS = 11
 
 /** x inside the slot (0–320), y on the stage (the ground at 205); `t` — seconds since the right answer */

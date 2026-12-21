@@ -421,13 +421,15 @@ const windFinale: Finale = {
   still: [4.2, 7.9],
   back: (t) => {
     const breeze = ramp(t, 2.2, 3.9)
-    const peek = poseAt([[0, 600, -120], [2, 530, -118], [2.7, 452, -112], [3.5, 446, -110], [4, 404, -100], [5.6, 396, -104], [6.6, 640, -250]], t)
+    // the Wind flies out from behind the right tree and hangs over the rope, all of it in the picture even on a phone
+    const peek = poseAt([[0, 600, -176], [2, 520, -176], [2.7, 384, -172], [3.5, 380, -170], [4, 368, -166], [5.6, 364, -168], [6.6, 640, -260]], t)
     const blowing = t > 3.8 && t < 5.7
     const green = greenAt(t)
     const sway = t < 4.2 ? Math.sin(t * (2 + breeze * 4)) * (3 + breeze * 16) : Math.sin(t * 9) * 8
     return [
-      { x: peek.x, y: G + peek.y, s: 0.92 * (blowing ? 1.06 + Math.sin(t * 30) * 0.015 : 1), art: windy(t, blowing ? 'blow' : 'happy') },
       { x: 58, y: G, art: BIG_TREE }, { x: 434, y: G, art: BIG_TREE },
+      // in front of the crown: the tree must not hide whose face it is
+      { x: peek.x, y: G + peek.y, s: 0.92 * (blowing ? 1.06 + Math.sin(t * 30) * 0.015 : 1), art: windy(t, blowing ? 'blow' : 'happy') },
       { y: G, art: [line(t < 5.8 ? `M66 -138Q240 ${-104 - breeze * 12 * Math.abs(Math.sin(t * 5))} 426 -138` : `M66 -138Q${82 + Math.sin(t * 2) * 5} -80 76 -40M426 -138Q408 -90 416 -52`, '#fff6e0', 3)] },
       ...ROPE_LAMPS.map((l, i) => {
         const go = Math.max(0, t - 4 - (4 - i) * 0.22)
