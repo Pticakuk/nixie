@@ -87,8 +87,8 @@ export const CLOUDS_MAP: World = {
     { art: [line('M10 130Q20 170 30 184M46 114Q44 160 40 180M78 138Q66 170 54 184', '#fff', 1.2, 0.8)] },
     puffy(-110, 270, 1.2, '#ffe9e0'), puffy(450, 262, 1.1, '#ffe9e0'), puffy(116, 290, 0.6, '#fff4ee'), puffy(236, 296, 0.6, '#fff4ee'),
     // night: the shy Moon on the left, the castle of the Wind
-    { x: 22, y: 306, art: [fill(oval(0, 0, 60), 'glow'), both(oval(0, 0, 26), '#fff3c4', '#f0d27a', 2), fill(oval(-8, -4, 3, 3.6), INK), fill(oval(-14, 5, 5, 3.4), '#ffb3b3', 0.8)] },
-    puffy(34, 336, 1.1, '#8d86cf'),
+    { x: 268, y: 300, s: 0.7, art: [fill(oval(0, 0, 60), 'glow'), both(oval(0, 0, 26), '#fff3c4', '#f0d27a', 2), fill(oval(-8, -4, 3, 3.6), INK), fill(oval(-14, 5, 5, 3.4), '#ffb3b3', 0.8)] },
+    puffy(282, 322, 0.8, '#8d86cf'),
     tower(150, 330, 22, 46), tower(178, 330, 28, 78), tower(206, 330, 22, 56), tower(124, 330, 18, 34), tower(232, 330, 18, 38),
     vaneOn(150, 330 - 46 - 22), vaneOn(178, 330 - 78 - 28), vaneOn(206, 330 - 56 - 22), vaneOn(124, 330 - 34 - 18), vaneOn(232, 330 - 38 - 18),
     bank(336, '#7d78c4'),
