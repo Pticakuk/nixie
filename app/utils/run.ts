@@ -12,6 +12,8 @@ export const SLOT = 320
 export const WAIT = 40
 /** A friend who travels along waits half a step behind */
 export const FOLLOW = WAIT - 56
+/** The third one in the line (Кумка) waits behind Тихон */
+export const TAIL = FOLLOW - 40
 /** The hero stands this far from the left edge of the picture while running */
 export const LEAD = 130
 export const FINALE_SECONDS = 11
@@ -28,8 +30,10 @@ export interface Obstacle {
   /** `w` is a slow clock that never stops: the quiet life of what waits for the hero */
   back: (t: number, w: number) => Item[]
   front?: (t: number, w: number) => Item[]
-  /** Who goes through it together with the hero: from [0, FOLLOW] to [seconds, FOLLOW + SLOT] */
-  friend?: FinaleFriend
+  /** Who goes through it together with the hero: from [0, FOLLOW] to [seconds, FOLLOW + SLOT]; whoever rides on them goes along */
+  friend?: FinaleFriend | FinaleFriend[]
+  /** What the heroes carry together, over them; only while they are here */
+  wear?: (t: number, w: number) => Item[]
   /** False while the little lantern is not on the backpack */
   lantern?: (t: number) => boolean
   /** So fast that the antennae fly back like a scarf: from, to */
@@ -44,6 +48,8 @@ export interface Finale {
   still?: [number, number]
   back: (t: number) => Item[]
   front?: (t: number) => Item[]
+  /** What the heroes carry together, over them */
+  wear?: (t: number, w: number) => Item[]
   /** False while the little lantern is not on the backpack */
   lantern?: (t: number) => boolean
   /** Darkness 0–1 */

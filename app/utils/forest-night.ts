@@ -25,17 +25,17 @@ const BLUE = '#5dbbea'
 
 /* ---------- Two of them ---------- */
 
-const snail = (track: Track, onFoot?: FinaleFriend['onFoot']): FinaleFriend => ({ who: 'snail', track, onFoot })
+export const snail = (track: Track, onFoot?: FinaleFriend['onFoot']): FinaleFriend => ({ who: 'snail', track, onFoot })
 /** The shell alone, its middle at 0,0: somebody is hiding inside */
-const SHELL: Shape[] = [fill(oval(0, 0, 13.5), BLUE), line('M0 0q2.5 -3 4.5 0.5q1 5.5 -4.5 6q-7.5 -0.5 -7.5 -7.5q1 -8.5 9 -8.5q9.5 1 9.5 10.5', '#fff', 2.3)]
+export const SHELL: Shape[] = [fill(oval(0, 0, 13.5), BLUE), line('M0 0q2.5 -3 4.5 0.5q1 5.5 -4.5 6q-7.5 -0.5 -7.5 -7.5q1 -8.5 9 -8.5q9.5 1 9.5 10.5', '#fff', 2.3)]
 /** The head that looks out of the shell, the neck starts at 0,0 */
-const HEAD = (open = true): Shape[] => [
+export const HEAD = (open = true): Shape[] => [
   line('M13 -8L12 -19M19 -8L20 -19', '#f0bd4a', 2.5), fill('M-4 4Q-2 -14 12 -14Q23 -13 21 -4Q18 4 8 5Z', '#ffd77d'),
   ...(open ? [fill(`${oval(12, -21, 4)}${oval(20.5, -21, 4)}`, '#fff'), fill(`${oval(13, -21, 2.1)}${oval(21.5, -21, 2.1)}`, INK)] : [line('M8 -20q3.5 -4 7 0M17 -20q3.5 -4 7 0', INK, 1.8)]),
   fill(oval(11, -5, 2.2), '#ff8fb1', 0.8), line('M14 -5q2 2.5 4 0', INK, 1.5),
 ]
-const BOARD: Shape[] = [line('M-23 -9.5q2 3 6 3H18q4 0 6 -3', '#b38cff', 3.5)]
-const NUTS = (turn: number): Shape[] => [-13, 14].flatMap(x => [fill(oval(x, -3, 4), BARK), line(`M${x - Math.cos(turn) * 2.5} ${-3 - Math.sin(turn) * 2.5}L${x + Math.cos(turn) * 2.5} ${-3 + Math.sin(turn) * 2.5}`, '#f0d09a', 1.5)])
+export const BOARD: Shape[] = [line('M-23 -9.5q2 3 6 3H18q4 0 6 -3', '#b38cff', 3.5)]
+export const NUTS = (turn: number): Shape[] => [-13, 14].flatMap(x => [fill(oval(x, -3, 4), BARK), line(`M${x - Math.cos(turn) * 2.5} ${-3 - Math.sin(turn) * 2.5}L${x + Math.cos(turn) * 2.5} ${-3 + Math.sin(turn) * 2.5}`, '#f0d09a', 1.5)])
 /** Feelers touch feelers: our sign after a good trick */
 const together = (x: number, y: number, t: number, from: number): Item[] => {
   const k = pulse(t, from, from + 0.6)

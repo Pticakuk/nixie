@@ -119,6 +119,11 @@ const friends = computed(() => {
   })
 })
 
+const worn = computed(() => {
+  const now = inFinale.value ? level.value.finale : runKeys(level.value, passed.value)
+  return now.wear?.(t.value, w.value) ?? []
+})
+
 /** The camera runs with the hero; in the finale it settles on the whole room */
 const camera = computed(() => {
   const end = n.value * SLOT
@@ -326,6 +331,15 @@ const stripes = computed(() => {
           :running="hero.running"
           :wind="hero.wind"
           :happy="hero.happy"
+        />
+      </g>
+      <g
+        v-if="worn.length"
+        :transform="`translate(${passed * SLOT} 0)`"
+      >
+        <TripArt
+          :items="worn"
+          :glow="glow"
         />
       </g>
       <rect

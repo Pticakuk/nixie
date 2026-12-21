@@ -1,12 +1,14 @@
 import type { RunName } from './runs'
 import type { Cue, Soundscape } from './voices'
+import { CLOUD_SOUNDS } from './cloud-sounds'
+import { DESERT_SOUNDS } from './desert-sounds'
 import {
   A5, C5, C6, D5, D6, E5, E6, G5, G6, bell, boing, bow, buzz, chew, creak, drip, gasp, giggle, hoot, hop, knock, later, peck, pop, quiet, rustle,
   say, shimmer, sigh, slide, snore, splash, squeak, squish, steps, tada, thud, times, tune, whoosh,
 } from './voices'
 
 /**
- * What is heard in the forest (docs/worlds/forest.md): one main sound for everything that happens.
+ * What is heard in the runs. Here is the forest (docs/worlds/forest.md), the desert is in desert-sounds.ts: one main sound for everything that happens.
  * There is no background on purpose: it was tried and only disturbed. The seconds are those of the drawings in forest-day.ts … forest-night.ts.
  */
 /** When the burrs stick, and when the fireflies light up one by one */
@@ -14,6 +16,8 @@ const STUCK_AT = Array.from({ length: 9 }, (_, i) => 0.5 + i * 0.08)
 const TRACK_AT = Array.from({ length: 10 }, (_, i) => 0.23 + i * 0.13)
 
 export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
+  ...DESERT_SOUNDS,
+  ...CLOUD_SOUNDS,
   /** Dawn: almost nothing, a drop, the first sleepy bird */
   dawn: {
     obstacles: [

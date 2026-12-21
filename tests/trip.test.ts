@@ -32,10 +32,15 @@ describe('level map', () => {
 })
 
 describe('worlds of the levels', () => {
-  it('the first maths level is the forest, with a colour for each of its eight lessons', () => {
-    const forest = worldOf('mathematics', 1)!
-    expect(forest.lessons).toHaveLength(8)
-    expect(JSON.stringify(forest)).not.toMatch(/NaN|null|undefined/)
+  it.each([[1, 'Ліс'], [2, 'Пустеля']])('maths level %i is a world, with a colour and a hero for each of its eight lessons', (level, name) => {
+    const world = worldOf('mathematics', level)!
+    expect(world.name).toBe(name)
+    expect(world.lessons).toHaveLength(8)
+    expect(world.finales).toHaveLength(8)
+    expect(JSON.stringify(world)).not.toMatch(/NaN|null|undefined/)
+  })
+
+  it('other categories have no worlds yet', () => {
     expect(worldOf('reading', 1)).toBeUndefined()
   })
 })

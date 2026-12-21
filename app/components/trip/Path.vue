@@ -28,7 +28,7 @@ const complete = computed(() => (props.pretend === undefined ? props.done : prop
 
 /** The big lantern without its long rope */
 const goal = computed(() => {
-  const lantern = bigLantern(0, 0, complete.value ? 1 : 0, '#ffb86b')
+  const lantern = bigLantern(0, 0, complete.value ? 1 : 0, world.value?.lantern)
   return [{ ...lantern, art: [line('M-9 -18Q-9 -32 0 -32Q9 -32 9 -18', '#b8863c', 4), ...lantern.art!.filter(shape => shape.f)] }]
 })
 const height = computed(() => mapHeight(props.tasks.length))

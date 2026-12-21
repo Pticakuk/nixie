@@ -13,6 +13,8 @@
   font-weight: normal;
   font-style: normal;
   font-display: swap;
+  /* without the small «ф»: its width is wrong there and it lies on the next letter */
+  unicode-range: U+0-443, U+445-10FFFF;
 }
 
 @theme {

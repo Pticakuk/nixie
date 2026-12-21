@@ -1,6 +1,6 @@
 import type { Run } from '../app/utils/run'
 import { describe, expect, it } from 'vitest'
-import { FINALE_SECONDS, FOLLOW, SLOT, WAIT } from '../app/utils/run'
+import { FINALE_SECONDS, FOLLOW, SLOT, TAIL, WAIT } from '../app/utils/run'
 import { RUNS } from '../app/utils/runs'
 import { SOUNDSCAPES } from '../app/utils/forest-sounds'
 import { SCENES } from '../app/utils/scenes'
@@ -98,12 +98,25 @@ describe('runs', () => {
     })
 
     it(`${name}: a friend goes through all the obstacles or through none`, () => {
-      const friends = run.obstacles.flatMap(o => o.friend ? [{ track: o.friend.track, seconds: o.seconds }] : [])
-      expect([0, 8]).toContain(friends.length)
-      for (const { track, seconds } of friends) {
-        expect(poseAt(track, 0)).toMatchObject({ x: FOLLOW, y: 0, r: 0, o: 1, face: 1 })
+      const all = run.obstacles.flatMap(o => [o.friend ?? []].flat().map(f => ({ ...f, seconds: o.seconds })))
+      const friends = all.filter(f => f.who !== 'ladybug')
+      // the ladybug rides on the shell: she ends just as she started, one slot further
+      const riders = all.filter(f => f.who === 'ladybug')
+      expect([0, 8]).toContain(riders.length)
+      for (const { track, seconds } of riders) {
+        const from = poseAt(track, 0)
+        const to = poseAt(track, seconds)
+        expect(to.x - from.x).toBeCloseTo(SLOT)
+        expect(to.y).toBeCloseTo(from.y)
+        expect(to).toMatchObject({ o: 1, face: 1 })
+      }
+      for (const who of new Set(friends.map(f => f.who))) expect(friends.filter(f => f.who === who)).toHaveLength(8)
+      for (const { who, track, seconds } of friends) {
+        // Тихон goes right behind the hero, Кумка behind him
+        const start = who === 'frog' ? TAIL : FOLLOW
+        expect(poseAt(track, 0)).toMatchObject({ x: start, y: 0, r: 0, o: 1, face: 1 })
         const end = poseAt(track, seconds)
-        expect(end.x).toBeCloseTo(FOLLOW + SLOT)
+        expect(end.x).toBeCloseTo(start + SLOT)
         expect(end.y).toBeCloseTo(0)
         expect(end).toMatchObject({ r: 0, o: 1, face: 1 })
       }
@@ -121,7 +134,7 @@ describe('runs', () => {
   }
 })
 
-describe('the sounds of the forest', () => {
+describe('the sounds of the runs', () => {
   for (const [name, { obstacles, finale }] of Object.entries(SOUNDSCAPES)) {
     it(`${name}: every obstacle and the finale are heard, nothing too loud, long or late`, () => {
       const run = RUNS[name as keyof typeof RUNS] as Run
@@ -141,8 +154,8 @@ describe('the sounds of the forest', () => {
     })
   }
 
-  it('all eight lessons have their own place', () => {
-    expect(Object.keys(SOUNDSCAPES)).toHaveLength(8)
+  it('the forest, the desert and the clouds are heard', () => {
+    expect(Object.keys(SOUNDSCAPES)).toHaveLength(22)
   })
 })
 

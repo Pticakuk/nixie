@@ -45,26 +45,26 @@ const MATHS_BOOK: Record<string, Episode> = {
   'count-8': { run: 'lake', crew: ['snail'], lines: ['Світлячки намалювали в небі дракона!'] },
 
   // 2. The ladybug: «I am afraid to fly»
-  // The forest (a run): here they meet
-  'math-1': { run: 'grove', crew: ['snail'], lines: ['Ведмедик хропів на весь гай!'] },
-  'math-2': { run: 'autumn', crew: ['snail'], lines: ['Мишки танцювали навколо їжачка!'] },
-  'math-3': { run: 'deep', crew: ['snail'], guest: 'ladybug', lines: ['Крапка боялася злізти з пенька!'] },
-  'math-4': { run: 'wood', crew: ['snail', 'ladybug'], lines: ['Світлячки катали друзів по небу!'] },
-  // The desert, made as a run; at its end the ladybug flies for the first time
-  'math-5': { run: 'dunes', crew: ['snail', 'ladybug'], lines: ['Кактус просто хотів обійматися!'] },
-  'math-6': { run: 'canyon', crew: ['snail', 'ladybug'], lines: ['Під піском спав кит!'] },
-  'math-7': { run: 'pyramid', crew: ['snail', 'ladybug'], lines: ['У мумії сховалося кошеня!'] },
-  'math-8': { run: 'night', crew: ['snail', 'ladybug'], lines: ['Крапка злетіла вище за бурю!'] },
+  // The new desert (docs/worlds/desert.md), made lesson by lesson; at its end the ladybug flies for the first time
+  'math-1': { run: 'edge', crew: ['snail'], lines: ['Пагорб виявився сонним верблюденям!'] },
+  'math-2': { run: 'cactuses', crew: ['snail'], lines: ['Кактусові зв\'язали м\'який светр!'] },
+  'math-3': { run: 'salt', crew: ['snail'], lines: ['Страус думав, що його не видно!'] },
+  'math-4': { run: 'oasis', crew: ['snail'], guest: 'ladybug', lines: ['Крапка боялася злізти з пальми!'] },
+  'math-5': { run: 'gorge', crew: ['snail', 'ladybug'], lines: ['Під піском спав справжній кит!'] },
+  'math-6': { run: 'town', crew: ['snail', 'ladybug'], lines: ['Сфінкс забув відповідь на загадку!'] },
+  'math-7': { run: 'mummy', crew: ['snail', 'ladybug'], lines: ['У мумії сховалося кошеня!'] },
+  'math-8': { run: 'dunesky', crew: ['snail', 'ladybug'], lines: ['Крапка злетіла вище за бурю!'] },
 
-  // 3. The old house with ghosts (also a run), and the frog: «I only sing when nobody hears»
-  'math-9': { run: 'hall', crew: ['snail', 'ladybug'], lines: ['Привид боявся темряви!'] },
-  'math-10': { run: 'library', crew: ['snail', 'ladybug'], lines: ['Привид загубив свою ковдру!'] },
-  'math-11': { run: 'kitchen', crew: ['snail', 'ladybug'], lines: ['Рятуйся, каша тікає!'] },
-  'math-12': { run: 'attic', crew: ['snail', 'ladybug'], guest: 'frog', lines: ['Страшний голос — це жабка Кумка!'] },
+  // 3. The cloud city (docs/worlds/clouds.md), lesson by lesson.
+  'math-9': { run: 'pier', crew: ['snail', 'ladybug'], lines: ['Лелеченя навчилося приземлятися!'] },
+  'math-10': { run: 'pasture', crew: ['snail', 'ladybug'], lines: ['Стригтися не страшно, а лоскотно!'] },
+  'math-11': { run: 'cookery', crew: ['snail', 'ladybug'], lines: ['Грім — це бурчав голодний животик!'] },
+  'math-12': { run: 'paints', crew: ['snail', 'ladybug'], guest: 'frog', lines: ['Зелена смужка виявилася жабкою Кумкою!'] },
 
-  // 4. The cloud city (a run): the Wind from the first lesson gets its invitation
-  'math-13': { run: 'clouds', crew: ['snail', 'ladybug', 'frog'], lines: ['Грім — це хмаринки грають у боулінг!'] },
-  'math-14': { run: 'rainbow', crew: ['snail', 'ladybug', 'frog'], lines: ['Крапка розфарбувала веселку!'] },
+  'math-13': { run: 'streets', crew: ['snail', 'ladybug', 'frog'], lines: ['Важка пандочка втримала ціле місто!'] },
+  'math-14': { run: 'kites', crew: ['snail', 'ladybug', 'frog'], lines: ['Блискавка — це хмаринка всіх фотографувала!'] },
+
+  // The old cloud lessons: they stay until the new lessons 7–8 are drawn
   'math-15': { run: 'stars', crew: ['snail', 'ladybug', 'frog'], lines: ['Кумка заспівала Місяцю колискову!'] },
   'math-16': { run: 'castle', crew: ['snail', 'ladybug', 'frog'], lines: ['Вітер просто хотів на свято!'] },
 }
