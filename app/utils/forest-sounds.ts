@@ -14,12 +14,11 @@ import {
 /** When the burrs stick, and when the fireflies light up one by one */
 const STUCK_AT = Array.from({ length: 9 }, (_, i) => 0.5 + i * 0.08)
 const TRACK_AT = Array.from({ length: 10 }, (_, i) => 0.23 + i * 0.13)
-/** The dry chatter of the magpie, her wings, her hungry children */
-const CHATTER = times(6, 0.07, i => [{ freq: 2300 + (i % 2) * 500, noise: true, length: 0.045, q: 4, volume: 0.8, attack: 0.005 }])
+/** The wings of the magpie, her hungry children */
 const FLAP = times(3, 0.17, () => quiet(0.5, whoosh(0.15, 380, 720)))
 const PEEP = times(3, 0.17, i => quiet(0.8, squeak(1650 + (i % 2) * 180)))
-/** The hero tastes the porridge */
-const TASTED = 6.2
+/** A bowl flies from the pile to a friend, and the number that is left comes up: always one note lower, as if counted down */
+const GIFT = (at: number, note: number): Cue[] => [[at, quiet(0.6, whoosh(0.35, 500, 1100))], [at + 0.6, [...knock(620), ...bell(note, 0.8)]]]
 
 export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
   ...DESERT_SOUNDS,
@@ -38,16 +37,19 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
       [[0.1, whoosh(1.2, 900, 1500)], [1.35, whoosh(0.4, 1400, 700)], [1.8, slide(380, 1050, 0.8)], [1.85, whoosh(0.8, 500, 1900)], [2.75, quiet(0.6, thud())]],
     ],
     opening: [
-      [0.3, steps(5, 0.18, 330)], [1.4, hop()], [1.68, bell(E5, 0.3)], [2.1, hop(340)], [2.9, say(560, [1, 1.25])], [4.6, times(4, 0.32, () => quiet(0.3, squish(170)))], [TASTED, chew(3)], [6.45, tune([E5, G5], 0.12, 0.3)], [8.4, bell(C6, 0.8)], [8.9, shimmer(C6)], [9.2, steps(7, 0.16, 300)], [10.5, quiet(0.6, creak(280, 200, 0.3))],
-      // everything gets quiet, only big wings are heard
-      [11.3, quiet(0.5, whoosh(1.5, 260, 480))], [12.4, quiet(0.7, gasp(420))], [13.2, quiet(0.7, whoosh(1.2, 300, 560))],
-      [14.5, whoosh(0.7, 500, 1900)], [15.2, [...knock(900), ...thud(0.5)]], [15.5, CHATTER], [15.7, FLAP], [16.2, gasp(700)], [16.4, FLAP], [17, FLAP], [17.25, slide(900, 260, 0.5)], [17.8, [...thud(), ...rustle(0.4)]],
-      [18.4, quiet(0.5, FLAP)], [19.2, quiet(0.35, CHATTER)], [20.7, quiet(0.6, slide(760, 420, 1))], [22.2, quiet(0.6, creak(200, 280, 0.3))], [22.4, steps(4, 0.15, 300)], [23.5, sigh(480)], [25.3, say(420, [1, 1.12, 0.95])], [26.4, tune([C5, E5, G5], 0.12, 0.3)], [27.8, tune([E5, G5, C6])], [30, tune([C5, E5, G5, C6])], [30.2, steps(8, 0.14, 330)],
+      [0.3, steps(5, 0.18, 330)], [0.4, quiet(0.3, squish(170))], [1.6, quiet(0.4, PEEP)], [2.4, quiet(0.3, squish(170))],
+      // six bowls on the table, one after another
+      ...[C5, D5, E5, G5, A5, C6].map((f, i): Cue => [4.7 + i * 0.55, bell(f, 0.5)]),
+      ...[0, 1, 2, 3, 4, 5].map((i): Cue => [9.4 + i * 0.55, quiet(0.7, knock(420 + i * 60))]),
+      [13.2, [...hop(), ...whoosh(0.8, 500, 1300)]], [14.1, thud(0.7)], [14.3, times(8, 0.2, i => quiet(0.5, knock(i % 2 ? 560 : 480)))], [14.6, quiet(0.6, PEEP)], [16, quiet(0.6, PEEP)], [16.3, sigh(520)],
+      [17.4, quiet(0.6, whoosh(0.5, 500, 900))], ...[0, 1, 2, 3, 4, 5].map((i): Cue => [17.9 + i * 0.6, pop(460 + i * 60)]), [21.8, say(480, [1, 1.12, 0.95])], [24.4, tune([C5, E5, G5, C6])], [25.2, hop()], [26.2, say(420, [1, 1.2])], [28.1, steps(9, 0.14, 330)],
     ],
+
     finale: [
-      [0.3, steps(5, 0.15, 330)], [1.25, gasp(620)], [1.9, quiet(0.7, peck(2))], ...[2.2, 2.6, 3, 3.4].map((at): Cue => [at, quiet(0.35, steps(2, 0.14, 240))]), [3.2, quiet(0.6, peck(2))], [3.9, slide(420, 560, 0.4)], [4.45, slide(480, 820, 0.6)], [5.1, [...gasp(900), ...whoosh(0.4, 2600, 700), ...thud(0.8)]], [5.45, CHATTER], [5.7, FLAP], [6.2, FLAP], [6.7, quiet(0.6, FLAP)],
-      ...[C5, D5, E5, G5, A5].map((f, i): Cue => [7 + i * 0.5, bell(f, 0.5)]), [9.6, tada()], [10.35, say(620, [1, 1.35])],
+      [0.3, steps(6, 0.16, 330)], [1.9, times(6, 0.22, i => quiet(0.4, knock(i % 2 ? 560 : 480)))], [3.6, slide(420, 560, 0.4)], [4.3, slide(480, 820, 0.6)], [5, [...gasp(900), ...whoosh(0.5, 2600, 700), ...thud(0.8)]], [5.8, gasp(700)],
+      ...[C5, D5, E5, G5, A5, C6].map((f, i): Cue => [6.2 + i * 0.5, [...quiet(0.6, knock(480)), ...bell(f, 0.5)]]), [9.2, tada()], [9.8, giggle(900)],
     ],
+
   },
   /** Morning: all the birds at once */
   burrows: {
@@ -63,7 +65,8 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
     ],
     finale: [
       [0.1, say(620, [1])], [0.65, say(620, [1.12])], [1.2, say(620, [1.26])], [2.2, say(700, [1, 1.2, 0.95])], [3.2, sigh(460)], [4.1, tune([E5, C6], 0.12, 0.3)], [4.9, shimmer(G5)], [5, rustle(0.3)], [5.45, rustle(0.3)], [5.9, rustle(0.3)], [6.35, rustle(0.3)],
-      [7, gasp(420)], [7.5, gasp(520)], [8.1, giggle(760)], [8.7, giggle(840)], [9.15, pop(560)], [9.4, tada()], [10, giggle(1050)],
+      [7, gasp(420)], [7.5, gasp(520)], [8.1, giggle(760)], [8.7, giggle(840)], [9.15, pop(560)], [9.4, tada()],
+      ...GIFT(9.9, A5),
     ],
   },
   /** Late morning under the old oaks: leaves, a creaking branch, a cuckoo far away */
@@ -80,7 +83,8 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
     ],
     finale: [
       [0.15, rustle(0.75, 1300)], [1.1, rustle(0.75, 1300)], [2.4, sigh(700)], [3, quiet(0.6, sigh(620))], [4.4, gasp(520)], [5.2, slide(320, 620, 0.7)], [5.7, gasp(760)],
-      ...[6.2, 6.45, 6.7, 6.9, 7.1, 7.3, 7.5, 7.65].map((at, i): Cue => [at, quiet(0.8, bell([C5, D5, E5, G5, A5, C6, D6, E6][i]!, 0.45))]), [8.4, giggle(1100)], [8.8, hop(420)], [9.3, hop(470)], [9.8, hop(520)], [10.1, tada()],
+      ...[6.2, 6.45, 6.7, 6.9, 7.1, 7.3, 7.5, 7.65].map((at, i): Cue => [at, quiet(0.8, bell([C5, D5, E5, G5, A5, C6, D6, E6][i]!, 0.45))]), [8.4, giggle(1100)], [8.8, hop(420)], [9.2, hop(470)],
+      ...GIFT(10, G5),
     ],
   },
   /** Noon at the river: water, frogs somewhere far */
@@ -97,7 +101,8 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
     ],
     finale: [
       [0.3, say(330, [1, 1.2, 1.1])], [1.9, whoosh(0.4)], [2.5, thud(0.8)], [2.6, tada()], [3.45, times(3, 0.16, () => knock(240))], [4.25, say(300, [1.2, 0.9, 1.15])], [5.4, rustle(0.7, 1900)], [6.25, knock(300)], [6.4, chew(6)], [7.45, pop(300)], [8, giggle(420)], [8.1, giggle(800)], [8.6, giggle(460)],
-      [9.1, slide(900, 420, 0.7)], [9.85, splash(1.1)], [10.25, splash(0.9)], [10.5, giggle(820)],
+      [9.1, slide(900, 420, 0.7)], [9.85, splash(1.1)], [10.25, splash(0.9)],
+      ...GIFT(10.35, E5),
     ],
   },
   /** Afternoon: dry leaves and a light wind */
@@ -115,7 +120,8 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
     finale: [
       [0.1, times(10, 0.13, i => quiet(0.7, knock(170 + i * 12)))], [0.55, slide(760, 430, 0.8)], [1.3, rustle(0.8, 2400)], [2.3, quiet(0.6, thud())], [3.2, sigh(520)], [4.1, quiet(0.7, gasp(400))], [4.85, tune([E5, C6], 0.12, 0.3)], [5.2, hop()], [5.65, bell(E6, 1)], [6, shimmer(G5)], [6.6, shimmer(C6)], [6.9, tada()],
       // a round dance
-      ...[7.8, 8.05, 8.3, 8.55, 8.8, 9.05, 9.3, 9.55, 9.8, 10.05, 10.3, 10.55].map((at, i): Cue => [at, quiet(0.7, bell([C5, E5, G5, E5, D5, G5, A5, G5, C5, E5, D5, C5][i]!, 0.3))]),
+      ...[7.8, 8.05, 8.3, 8.55, 8.8, 9.05, 9.3, 9.55].map((at, i): Cue => [at, quiet(0.7, bell([C5, E5, G5, E5, D5, G5, A5, G5][i]!, 0.3))]),
+      ...GIFT(9.8, D5),
     ],
   },
   /** Sunset: crickets begin, somebody is called home, a fiddle far away */
@@ -133,7 +139,8 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
     ],
     finale: [
       [0.1, snore()], [1.7, slide(420, 780, 0.5)], [2.3, [...gasp(900), ...whoosh(0.5, 2600, 700), ...thud(0.8)]], [2.45, rustle(0.8, 2600)], [3.7, say(430, [1, 1.1, 1.3])], [4.5, sigh(420)], [5.6, say(620, [1, 1.1, 1.35])], [5.9, tada()], [6.8, times(5, 0.13, () => quiet(0.6, hop(420)))], [7.1, say(880, [1, 1.2, 1.1])], [7.7, shimmer(G5)], [8.1, sigh(620)],
-      [8.5, quiet(0.7, tune([G5, E5, C5], 0.25, 0.6))], [9.9, say(560, [1, 1.1, 1.2, 1])], [10.2, quiet(0.6, tune([C5, E5, G5], 0.22, 0.7))],
+      [8.5, quiet(0.7, tune([G5, E5, C5], 0.25, 0.6))], [10.1, say(560, [1, 1.1, 1.2, 1])], [10.2, quiet(0.6, tune([C5, E5, G5], 0.22, 0.7))],
+      ...GIFT(9.2, C5),
     ],
   },
   /** Dusk in the thicket: an owl, little rustles, a lullaby from afar */
@@ -152,7 +159,8 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
     ],
     finale: [
       [0.5, sigh(330)], [1.2, quiet(0.6, sigh(300))], [1.65, hop()], [2.35, hop(340)], [2.5, quiet(0.7, sigh(560))], ...[3, 3.4, 3.8, 4.2, 4.6, 4.95].map((at, i): Cue => [at, quiet(0.55, squish(190 + i * 18))]), [5.15, tune([G5, C6], 0.12, 0.35)], [5.8, bell(E6, 0.5)], [6.05, whoosh(0.4, 900, 500)], [6.6, say(250, [1, 1.2, 1.35])],
-      [7.3, quiet(0.7, thud())], [8, quiet(0.7, snore())], [9, quiet(0.7, rustle(0.6, 2400))], [10.2, quiet(0.6, snore())], [8.6, quiet(0.45, tune([E5, G5, E5, D5, C5], 0.45, 0.9))],
+      [7.3, quiet(0.7, thud())], [8, quiet(0.7, snore())], [9, quiet(0.7, rustle(0.6, 2400))], [8.6, quiet(0.45, tune([E5, G5, E5, D5, C5], 0.45, 0.9))],
+      ...GIFT(9.9, C5 / 2),
     ],
   },
   /** Night at the lake: crickets, a splash, the little bells of the fireflies */
@@ -170,18 +178,20 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
       [...TRACK_AT.map((at, i): Cue => [at, quiet(0.8, bell([C5, D5, E5, G5, A5, C6, D6, E6, G6, 1760][i]!, 0.5))]), [1.75, shimmer(C6)], [2.35, bell(C6 * 2, 0.8)]],
     ],
     finale: [
-      [1.1, sigh(420)], [1.4, PEEP], [1.9, times(3, 0.1, i => quiet(0.5, knock(300 + i * 40)))], [2.35, slide(700, 300, 0.25)], [2.85, times(4, 0.08, i => quiet(0.5, knock(300 + i * 40)))], [3.15, slide(760, 280, 0.3)], [3.5, sigh(380)],
-      ...[4, 4.6, 5.2, 5.8, 6.4, 7].map((at, i): Cue => [at, quiet(0.55, squish(190 + i * 18))]), [4.2, quiet(0.6, shimmer(C5))], [5.4, quiet(0.7, PEEP)], [6, quiet(0.6, shimmer(G5))],
-      // five beaks, five notes
-      ...[C5, D5, E5, G5, A5].map((f, i): Cue => [7.9 + i * 0.34, [...bell(f, 0.4), ...quiet(0.6, squeak(1700))]]), [9.7, whoosh(0.4, 500, 1200)], [9.95, gasp(700)],
+      [0.2, steps(8, 0.17, 330)], [2, bell(C5, 0.5)], ...[D5, E5, G5, A5, C6].map((f, i): Cue => [2.2 + i * 0.7, [...quiet(0.5, steps(2, 0.12, 280)), ...bell(f, 0.6)]]), [5, thud(0.8)], [6, tada()], [7, say(620, [1, 1.3])], [7.1, quiet(0.7, steps(10, 0.13, 320))],
+      [8.7, quiet(0.6, PEEP)], [9.8, PEEP],
     ],
+
     ending: [
-      [0.8, quiet(0.6, whoosh(0.6, 700, 400))], [1.6, PEEP], [2.6, quiet(0.7, PEEP)], [3.3, sigh(520)], [4.5, say(360, [1, 1.2])], [5, say(360, [1, 1.3])], ...[6, 6.24, 6.48, 6.72, 6.96].map((at, i): Cue => [at, hop(420 + i * 50)]), [7.4, FLAP], [7.7, creak(230, 170, 0.8)], [8.4, slide(980, 430, 1.4)], [8.8, creak(210, 160, 0.8)], [10.4, thud(0.6)], [10.5, tune([C5, E5, G5, C6], 0.14, 0.5)], ...[10.9, 11.1, 11.35, 11.55, 11.8].map((at, i): Cue => [at, quiet(0.7, hop(520 + i * 40))]),
-      [12.2, sigh(560)], [12.8, knock(700)], [13.6, bell(C6, 1)], [13.7, say(420, [1, 1.12, 1.25])],
+      [0.8, chew(5)], [2.2, tune([C5, E5, G5], 0.14, 0.4)], [3, quiet(0.6, chew(3))], [6, PEEP], [6.5, FLAP], [7.4, FLAP], [7, times(10, 0.32, i => quiet(0.4, squish(190 + i * 10)))], [8.4, quiet(0.6, FLAP)], [9, quiet(0.8, whoosh(0.5, 500, 300))], [10.2, sigh(620)], [10.6, quiet(0.5, PEEP)],
+      [13.2, gasp(640)], [13.6, say(420, [1, 1.12, 1.25])], ...[14.3, 14.5, 14.7, 14.9, 15.1].map((at, i): Cue => [at, hop(420 + i * 50)]), [15.6, creak(230, 170, 0.8)], [15.7, slide(980, 430, 1.4)], [17.6, thud(0.6)], ...[18, 18.15, 18.3, 18.45, 18.6].map((at, i): Cue => [at, quiet(0.7, hop(520 + i * 40))]),
+      // five more bowls
+      ...[C5, D5, E5, G5, A5].map((f, i): Cue => [19.9 + i * 0.55, [...quiet(0.6, knock(480)), ...bell(f, 0.5)]]),
       // «цьому дала»: a note higher for every one
-      ...[C5, D5, E5, G5].map((f, i): Cue => [15.95 + i * 1.3, [...bell(f, 0.6), ...quiet(0.5, squish(200))]]), ...[16.6, 17.9, 19.2, 20.4].map((at): Cue => [at, quiet(0.5, chew(3))]),
-      [21.8, quiet(0.6, gasp(700))], [22.5, quiet(0.7, sigh(900))], [24.2, steps(5, 0.12, 320)], [24.9, creak(200, 300, 0.4)], [25.9, [...splash(0.7), ...squish(170)]], [26.2, slide(330, 700, 0.9)], [26.7, giggle(900)], [27, giggle(520)], [27.3, giggle(1200)], [27.7, tada()], [28.3, chew(4)],
-      [29.8, quiet(0.7, knock(560))], [31.6, bell(E5, 0.6)], [33.8, bell(G6 * 1.2, 1.1)], [35, say(560, [1, 1.35])],
+      ...[24.6, 25.8, 26.9, 28.1].map((at, i): Cue => [at, [...bell([C5, D5, E5, G5][i]!, 0.6), ...quiet(0.5, squish(200))]]), ...[25.2, 26.4, 27.5].map((at): Cue => [at, quiet(0.5, chew(2))]),
+      [29.3, quiet(0.6, gasp(700))], [30.2, quiet(0.7, sigh(900))], [32.8, creak(200, 300, 0.4)], [33.7, [...splash(0.7), ...squish(170)]], [34, slide(330, 700, 0.9)], [34.8, giggle(900)], [35.2, giggle(520)], [35.6, giggle(1200)], [36, tada()], [36.8, chew(4)],
+      [38.2, quiet(0.7, knock(560))], [39, say(700, [1, 1.2, 1.1])], [40.6, chew(4)], [42.6, tune([C5, E5, G5, C6], 0.16, 0.6)], [43.4, giggle(900)], [44, quiet(0.7, tune([G5, E5, C5], 0.25, 0.8))],
     ],
+
   },
 }

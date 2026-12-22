@@ -162,6 +162,8 @@ const friends = computed(() => {
   })
 })
 
+/** The pile of bowls goes along through the lesson; a tale draws it itself */
+const bowls = computed(() => (tale.value ? 0 : (inFinale.value && level.value.finale.bowls ? level.value.finale.bowls(t.value) : level.value.bowls) ?? 0))
 const worn = computed(() => now.value.wear?.(t.value, w.value) ?? [])
 
 /** A tale is told in its own shots: where the camera looks and how close. A finale may come closer too, when the room is in view */
@@ -418,6 +420,11 @@ const stripes = computed(() => {
           :running="hero.running"
           :wind="hero.wind"
           :happy="hero.happy"
+        />
+        <TripArt
+          v-if="bowls"
+          :items="pile(bowls, hero.running ? t * 5 : w)"
+          :glow="glow"
         />
       </g>
       <g

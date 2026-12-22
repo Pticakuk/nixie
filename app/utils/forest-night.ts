@@ -2,7 +2,9 @@ import type { Finale, FinaleFriend, Obstacle, Room, Run } from './run'
 import type { Item, Pose, Shape, Track } from './stage'
 import { ACORN, BUNNY, OWL, STUMP, THICKET, cheeks, eyes, mushroom, smile } from './forest'
 import { JUMPER } from './forest-day'
-import { MAGPIE_SITTING, MAGPIE_WING, NEST, TALL_PINE, brood, flyBy, spoonItems, word } from './forest-glade'
+import type { Guest } from './forest-guests'
+import { BOWL, NEST, TALL_PINE, brood, during, gift, word } from './forest-glade'
+import { bowlInPaws, guest } from './forest-guests'
 import { FROM, PEBBLES, TUFT, along, drop, mix, pine, pulse, ridge, round, shut, splash, zzz } from './forest-kit/draw'
 import { FOLLOW, SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
@@ -316,32 +318,19 @@ const climber = (t: number): Pose => {
   if (t < 8) return poseAt([[7, 144, -136], [8, BED + 8, -60, { hop: 40 }]], t)
   return { x: BED + 8, y: -snore(t) + 1 - Math.max(0, Math.sin((t - 8) * 2.7)) * 9, r: Math.sin(t * 2.7) * 4, s: 1, o: 1, face: 1, moving: false }
 }
-const FAR = { x: 436, s: 0.56 }
-const FAR_PINE = (t: number): Item[] => {
-  const nest = { x: FAR.x - NEST.x * FAR.s, y: G + NEST.y * FAR.s }
-  const home = t > 10.2
-  return [
-    { x: FAR.x, y: G, s: FAR.s, flip: true, art: TALL_PINE(true) },
-    ...(home ? [{ x: nest.x + 12, y: nest.y - 2, s: FAR.s, flip: true, art: MAGPIE_SITTING('happy') }] : flyBy(t, 8.4, 10.2, { x: [-70, nest.x], y: [-150, nest.y - G - 12] }, 'nothing', FAR.s)),
-    ...brood(0, 0, i => ramp(t, 9.7 + i * 0.08, 10 + i * 0.08), i => pulse((t * 2.2 + i * 0.3) % 1, 0, 1)).map(item => ({ ...item, x: nest.x + (item.x ?? 0) * FAR.s, y: nest.y + (item.y ?? 0) * FAR.s, s: (item.s ?? 1) * FAR.s })),
-  ]
-}
 const bearFinale: Finale = {
-  // everybody sleeps here, and somebody comes home over there
-  cam: [[8.7, 240], [10.2, 350, -22, { s: 1.6 }], [11, 350, -22, { s: 1.6 }]],
   night: t => 0.1 + 0.2 * ramp(t, 7, 9),
   hero: (t) => {
     if (t < 8) return poseAt([[0, WAIT], [1.6, 168], [2.1, 168, 0, { hop: 52, face: 1 }], [2.3, 168, 0, { face: 1 }], [2.8, 168, 0, { hop: 60, face: 1 }], [3.5, 196, 0, { face: -1 }], [5.9, 196, 0, { face: -1 }], [6.3, 196, 0, { hop: 22, face: 1 }], [7.2, 222], [8, BED - 40, -56, { hop: 34 }]], t)
     return { x: BED - 40, y: -snore(t) + 4 - Math.max(0, Math.sin((t - 8) * 2.7 + 0.5)) * 12, r: Math.sin(t * 2.7) * -5, moving: false }
   },
   still: [8, 11],
+  bowls: t => (t < 9.9 ? 1 : 0),
   friend: snail(climber, t => t > 2.6),
   back: (t) => {
     const down = ramp(t, 7.2, 7.8)
     const toy = poseAt(toyWay, t)
     return [
-      // the tallest pine is just behind the bear, and there she comes home with an empty spoon
-      ...FAR_PINE(t),
       { x: 104, y: G, art: [both('M-20 6Q-13 -60 -16 -300H16Q13 -60 22 6Z', '#86617f', '#594062', 3.5), line('M-4 -60v-30M5 -190v-26', '#594062', 3), line('M12 -138Q52 -144 88 -132', '#86617f', 9), fill(`${oval(102, -131, 15, 9)}${oval(90, -142, 12, 8)}${oval(88, -122, 11, 7)}${oval(34, -147, 11, 7)}${oval(60, -131, 11, 7)}`, '#4b6d66')] },
       ...(t > 2.95 ? [{ y: G, art: [line(`M84 -2V${climber(Math.min(t, 5)).y}`, '#e6ecff', 4, 0.8)] }] : []),
       ...(down < 1 ? [{ x: 350, y: G, r: t < 1 ? Math.sin(t * 6) * 4 : t > 3 && t < 5.7 ? Math.sin(t * 9) * 1.2 : 0, o: 1 - down, art: BEAR_UP(t, t > 6.5) }] : []),
@@ -357,7 +346,9 @@ const bearFinale: Finale = {
       // a leaf for a blanket
       ...(cover ? [{ x: BED - 4, y: G - mix(120, snore(t) * 0.42, cover), o: cover, r: -4, art: [both('M-66 10Q-30 -24 12 -20Q50 -18 66 8Q30 22 -8 20Q-44 22 -66 10Z', '#5fa06c', '#3f7a52', 2.5), line('M-60 9Q0 2 60 7M-28 4l-8 -12M0 3l-4 -16M26 3l4 -13', '#3f7a52', 2)] }] : []),
       ...(t > 3.4 && t < 5.7 ? [{ x: 206, y: G - 58, o: 0.5 + 0.5 * Math.sin(t * 9), art: [line('M0 -5V-13M7 -2l6 -6M-7 -2l-6 -6', GOLD, 3)] }] : []),
-      ...shout('Хнюп…', 350, 60, t, 0.5, '#8fd1f2', 26), ...shout('Високо!', 190, 92, t, 2.5, '#ffc3d2', 26), ...shout('Чвяк… чвяк…', 78, 60, t, 3.6, '#d9f5b0', 24), ...shout('Дійшов!', 166, 34, t, 5.1, '#ffe08a', 34), ...shout('Мій зайчик!', 344, 50, t, 6.6, '#ffc3d2', 34), ...shout('На добраніч…', 200, 66, t, 9.2, '#e2d6ff', 28), ...shout('Пі-пі-пі!', 392, 66, t, 10.1, '#fff6cf', 24),
+      ...shout('Хнюп…', 350, 60, t, 0.5, '#8fd1f2', 26), ...shout('Високо!', 190, 92, t, 2.5, '#ffc3d2', 26), ...shout('Чвяк… чвяк…', 78, 60, t, 3.6, '#d9f5b0', 24), ...shout('Дійшов!', 166, 34, t, 5.1, '#ffe08a', 34), ...shout('Мій зайчик!', 344, 50, t, 6.6, '#ffc3d2', 34), ...shout('На добраніч…', 200, 66, t, 9.2, '#e2d6ff', 28),
+      // the last one waits for him to wake up
+      ...gift(t, 9.9, 0, poseAt(bearFinale.hero, t), { x: 404, y: 34 }),
       ...(t > 8 ? zzz(BED + 112, G - 62, t * 1.5).map(z => ({ ...z, s: z.s! * 1.7 })) : []),
     ]
   },
@@ -638,60 +629,40 @@ const LAKE_OBSTACLES = {
   },
 } satisfies Record<string, Obstacle>
 
-/* ---------- Finale 8: Тихон looks into the nest ---------- */
+/* ---------- Finale 8: all six are here. All of them? ---------- */
 
-const PINE = 330
-const CLIMB = PINE - 12
+const PINE = 180
 const NEST_AT = { x: PINE + NEST.x, y: G + NEST.y }
-/** The beaks look out one by one, a child has the time to count them */
-const beakAt = (i: number) => 7.9 + i * 0.34
-/** He comes to the pine, sticks to the trunk and climbs it slowly, with stops, up to the bough with the nest */
-const tihon = (t: number): Pose => {
-  if (t < 3.6) return poseAt([[0, FOLLOW], [1.2, 270], [2, 270, 0, { face: 1 }], [3.2, 270, 0, { face: 1 }], [3.6, CLIMB, 0, { face: 1 }]], t)
-  if (t < 7.3) {
-    const up = ramp(t, 3.8, 7.2)
-    return { x: CLIMB, y: -146 * (up - Math.sin(up * Math.PI * 6) * 0.025), r: -90, s: 1, o: 1, face: 1, moving: true }
-  }
-  return poseAt([[7.3, CLIMB, -146, { r: -90 }], [7.7, PINE + 2, NEST.y + 2], [11, PINE + 2, NEST.y + 2]], t)
-}
+/** Тихон is already here with his bowl, the others come one by one, a child has the time to count them */
+const COMING: { who: Exclude<Guest, 'tihon'>, x: number }[] = [{ who: 'hedgehog', x: 274 }, { who: 'beaver', x: 230 }, { who: 'squirrel', x: 184 }, { who: 'bunny', x: 142 }, { who: 'bear', x: 88 }]
+const comeAt = (i: number) => 2.2 + i * 0.7
+/** They hurry on to the porridge, and only the child sees who is over their heads */
+const LEAVE = 7
+const tihon: Track = [[0, FOLLOW], [2, 322], [LEAVE, 322], [LEAVE + 1.4, 640]]
 const lakeFinale: Finale = {
-  // runs to the pine and climbs it twice, and twice slides down; then stands below and holds his fists
-  hero: [[0, WAIT], [1.1, 288], [1.5, 288, 0, { face: 1 }], [1.8, 310, 0, { face: 1 }], [2.3, 312, -58, { r: -80, face: 1 }], [2.6, 312, 0, { r: -16, face: 1 }], [2.8, 308, 0, { face: 1 }], [3.1, 312, -70, { r: -80, face: 1 }], [3.4, 312, 0, { r: -16, face: 1 }], [3.8, 270, 0, { face: 1 }], [8, 270, 0, { face: 1 }], [9.6, 270, 0, { hop: 12, hops: 5, face: 1 }], [11, 270, 0, { face: 1 }]],
-  friend: snail(tihon, t => t < 3.6 || t > 7.3),
-  // closer to the nest: a child counts the beaks
-  cam: [[6.3, 240], [7.7, 378, -104, { s: 1.9 }], [11, 378, -104, { s: 1.9 }]],
+  hero: [[0, WAIT], [1.7, 396], [2, 396, 0, { face: -1 }], [6, 396, 0, { hop: 7, hops: 6, face: -1 }], [LEAVE - 0.2, 396, 0, { face: -1 }], [LEAVE, 396, 0, { face: 1 }], [LEAVE + 1.2, 680, 0, { hop: 10, hops: 4 }]],
+  friend: snail(tihon),
+  cam: [[6.9, 240], [8.6, 238, -112, { s: 1.9 }], [11, 238, -112, { s: 1.9 }]],
   // the picture goes dark softly, and the ending of the tale begins (forest-ending.ts)
   night: t => ramp(t, 10.6, 11),
   back: (t) => {
-    const me = tihon(t)
-    // the mother is back at once: she is afraid for them
-    const near = ramp(t, 9.7, 10.1)
-    return [
-      { x: PINE, y: G, art: TALL_PINE(true) },
-      // the silvery trace he leaves on the trunk
-      ...(t > 3.8 ? [{ y: G, art: [line(`M${CLIMB} -2V${Math.max(me.y, -146)}`, '#e6ecff', 4, 0.8)] }] : []),
-      ...(t > 9.4 ? [{ x: NEST_AT.x + mix(70, 22, near), y: NEST_AT.y - 6 - (1 - near) * 40, flip: true, art: MAGPIE_SITTING('afraid', near) }] : []),
-      ...brood(NEST_AT.x, NEST_AT.y, i => ramp(t, beakAt(i), beakAt(i) + 0.2), i => (t > 9.8 ? 0.2 : 0.55 + 0.45 * Math.sin(t * 9 + i * 1.7))),
-      ...(t > 9.4 ? [{ x: NEST_AT.x + mix(70, 22, near), y: NEST_AT.y - 6 - (1 - near) * 40, flip: true, art: MAGPIE_WING(near) }] : []),
-      ...(t > 9.4 ? spoonItems({ x: NEST_AT.x + 4, y: NEST.y - 12 - (1 - near) * 40, r: 5 }, 'grains') : []),
-    ]
+    const out = (i: number) => (i % 2 ? during(t, 8.6, 9.5, 0.2) : 0) + ramp(t, 9.7 + i * 0.06, 9.9 + i * 0.06)
+    return [{ x: PINE, y: G, art: TALL_PINE(true) }, ...brood(NEST_AT.x, NEST_AT.y, out, i => 0.35 + 0.35 * Math.sin(t * 8 + i * 1.7))]
   },
   front: (t) => {
-    const me = tihon(t)
-    const come = ramp(t, 3.4, 4.4)
+    const me = poseAt(tihon, t)
+    const mine = ramp(t, 2, 2.3)
     return [
-      // fireflies fly to him and light his way up
-      ...(t > 3.4
-        ? Array.from({ length: 14 }, (_, i): Item => {
-            const a = t * (1.6 + (i % 3) * 0.3) + i * 0.9
-            const far = { x: (i * 137) % 470, y: 30 + (i * 67) % 150 }
-            const wide = 1 + ramp(t, 7.2, 8.2) * 0.9
-            const near = { x: me.x + Math.cos(a) * (26 + (i % 4) * 8) * wide, y: G + me.y - 12 + Math.sin(a) * (22 + (i % 3) * 7) * wide }
-            return fly(mix(far.x, near.x, come), mix(far.y, near.y, come), 2.6 + (i % 3) * 0.6, 0.6 + 0.4 * Math.sin(t * 6 + i))
-          })
-        : []),
-      ...[0, 1, 2, 3, 4].flatMap(i => word(String(i + 1), NEST_AT.x - 26 + i * 13, NEST_AT.y - 46, ramp(t, beakAt(i), beakAt(i) + 0.15) * (1 - ramp(t, 9.5, 9.7)), '#fff', 17)),
-      ...shout('Пі-пі-пі!', 390, 6, t, 1.4, '#fff6cf', 24), ...shout('Високо…', 262, 100, t, 1.1, '#cfe0ff', 26), ...shout('Ой!', 306, 120, t, 2.55, '#ffc3d2', 30), ...shout('Ох…', 306, 120, t, 3.35, '#cfe0ff', 28), ...shout('Пі-пі!', 392, 6, t, 5.4, '#fff6cf', 24), ...shout('Ой!', 436, -10, t, 9.9, '#fff', 18),
+      ...(mine ? [{ x: me.x + 34, y: G + 8, s: mine * 0.9, art: BOWL(0) }] : []),
+      ...COMING.flatMap(({ who, x }, i): Item[] => {
+        const p = poseAt([[comeAt(i) - 0.9, x - 250, 0], [comeAt(i), x, 0, { hop: 12, hops: 4 }], [LEAVE, x, 0], [LEAVE + 1.5, x + 420, 0, { hop: 12, hops: 5 }]], t)
+        const y = p.y - pulse(t, comeAt(i), comeAt(i) + 0.4) * 5
+        return t < comeAt(i) - 0.9 ? [] : [...guest(who, p.x, y, 1, t), ...bowlInPaws(who, p.x, y, 0, 0)]
+      }).reverse(),
+      ...word('1', 322, G - 62, during(t, 2, LEAVE, 0.2), '#fff', 26),
+      ...COMING.flatMap(({ who, x }, i) => word(String(i + 2), x, G - (who === 'bear' ? 96 : who === 'bunny' ? 82 : 66), during(t, comeAt(i), LEAVE, 0.2), i === 4 ? '#ffe08a' : '#fff', i === 4 ? 34 : 26)),
+      ...Array.from({ length: 12 }, (_, i) => fly(30 + i * 38 + Math.sin(t + i * 2) * 14, 60 + (i * 47) % 110 + Math.cos(t * 1.1 + i) * 9, 2.4, 0.35 + 0.35 * Math.sin(t * 2 + i * 1.6))),
+      ...shout('Усі тут!', 330, 84, t, 6, '#ffe08a', 34), ...shout('По кашу!', 300, 84, t, LEAVE, '#fff', 28), ...shout('Пі?', 214, 6, t, 8.7, '#fff6cf', 18), ...shout('Пі-пі-пі!', 246, 2, t, 9.8, '#fff6cf', 18),
     ]
   },
 }
@@ -743,6 +714,6 @@ const ROOMS = {
 const a: Record<keyof typeof THICKET_OBSTACLES, Obstacle> = THICKET_OBSTACLES
 const b: Record<keyof typeof LAKE_OBSTACLES, Obstacle> = LAKE_OBSTACLES
 export const FOREST_NIGHT = {
-  thicket: { room: ROOMS.thicket, finale: bearFinale, light: 84, obstacles: [a.skateboard, a.cliff, a.coneRain, a.shellLamp, a.thornTunnel, a.twoInHollow, a.owlTrain, a.bigSteps] },
+  thicket: { room: ROOMS.thicket, finale: bearFinale, bowls: 1, light: 84, obstacles: [a.skateboard, a.cliff, a.coneRain, a.shellLamp, a.thornTunnel, a.twoInHollow, a.owlTrain, a.bigSteps] },
   lake: { room: ROOMS.lake, finale: lakeFinale, light: 96, obstacles: [b.glowMushrooms, b.upsideDown, b.shellBoat, b.moth, b.seesawTwo, b.eyesInTheDark, b.zipTwo, b.fireflyPath] },
 } satisfies Record<string, Run>

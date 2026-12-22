@@ -152,6 +152,13 @@ describe('the tale of a world', () => {
     }
   })
 
+  it('gives the six bowls away one by one, and every lesson begins with those that are left', () => {
+    const lessons = ['dawn', 'burrows', 'oaks', 'river', 'gully', 'stumps', 'thicket', 'lake'].map(name => RUNS[name as keyof typeof RUNS] as Run)
+    expect(lessons.map(run => run.bowls ?? 0)).toEqual([6, 6, 5, 4, 3, 2, 1, 0])
+    // in the first finale the bowls stand on the stump at the end, all six
+    for (const [i, run] of lessons.entries()) if (i > 0 && i < 7) expect(run.finale.bowls!(FINALE_SECONDS)).toBe(lessons[i + 1]!.bowls ?? 0)
+  })
+
   it('begins and ends in the lessons the map knows about', () => {
     expect(episodeOf('count-1')).toHaveProperty('opening')
     expect(episodeOf('count-8')).toHaveProperty('ending')

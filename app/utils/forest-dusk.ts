@@ -3,7 +3,7 @@ import type { Item, Pose, Shape, Track } from './stage'
 import { ACORN, BUNNY, BUSH, FOREST_OBSTACLES, MOLE, STUMP, WATER, WOODPECKER, cheeks, eyes, smile } from './forest'
 import { ANT_HEAD, BEETLE, BUD_COLOURS, JUMPER, tulip } from './forest-day'
 import { FROM, TUFT, along, bird, drop, mix, pine, pulse, ridge, round, shut, splash, zzz } from './forest-kit/draw'
-import { flyBy } from './forest-glade'
+import { gift } from './forest-glade'
 import { SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
 
@@ -272,8 +272,9 @@ export const NEEDLES = (k: number) => `${Array.from({ length: 30 }, (_, i) => {
 const STAR: Shape[] = [line('M0 6L1 17', '#b9803a', 2.6), both('M0 -17L4 -7L11 -12L10 -3L18 -2L11 4L14 11L4 8L0 12L-4 8L-14 11L-11 4L-18 -2L-10 -3L-11 -12L-4 -7Z', '#ffd24d', '#e0a02a', 1.8), line('M0 10V-9M0 3L10 -2M0 3L-10 -2', '#e0a02a', 1.4)]
 const starWay: Track = [[4.6, 250, 4, { r: 70 }], [4.95, 246, -44, { r: 0 }], [5.6, HOG, -122, { hop: 34, r: 360 }], [7.1, HOG, -126, { r: 360 }]]
 const hogFinale: Finale = {
-  hero: [[0, WAIT], [1.3, 150], [2, 150, 0, { hop: 16 }], [3.2, 226], [4.4, 226, 0, { face: 1 }], [4.6, 226, 0, { r: -10 }], [4.8, 226, 0, { r: 8 }], [4.95, 226, 0, { hop: 18, face: 1 }], [5.6, 226, 0, { hop: 26, face: 1 }], [8.2, 216, 0, { face: 1 }], [9.2, 216, 0, { hop: 14, hops: 3, face: 1 }], [9.95, 250, 0, { face: 1 }], [11, 250, 0, { hop: 12, hops: 3, face: 1 }]],
+  hero: [[0, WAIT], [1.3, 150], [2, 150, 0, { hop: 16 }], [3.2, 226], [4.4, 226, 0, { face: 1 }], [4.6, 226, 0, { r: -10 }], [4.8, 226, 0, { r: 8 }], [4.95, 226, 0, { hop: 18, face: 1 }], [5.6, 226, 0, { hop: 26, face: 1 }], [8.2, 216, 0, { face: 1 }], [9.2, 216, 0, { hop: 14, hops: 3, face: 1 }], [9.7, 236, 0, { face: 1 }], [11, 236, 0, { face: 1 }]],
   night: t => 0.08 * ramp(t, 6, 7.2),
+  bowls: t => (t < 9.8 ? 3 : 2),
   back: (t) => {
     const p = poseAt(hogRoll, t)
     const k = ramp(t, 6, 7.1)
@@ -286,7 +287,6 @@ const hogFinale: Finale = {
     const sway = t > 7.4 ? Math.sin(t * 4.5) * 3 : 0
     const y = G - 48 - k * 6
     return [
-      ...flyBy(t, 8.4, 10.6, { x: [-70, 176], y: [-140, -160] }, 'apple'),
       ...mice(t, false),
       ...(k ? [{ x: HOG, y, o: k, art: [fill(oval(0, -10, 104), 'glow')] }] : []),
       { x: p.x, y: y + p.y, r: turn + sway, art: [both(NEEDLES(k), '#8a5f48', '#6b4636', 3), ...(k ? [{ ...both(NEEDLES(k), '#4fae6e', '#2f7f50', 3), o: k }] : [])] },
@@ -314,7 +314,7 @@ const hogFinale: Finale = {
       { x: star.x, y: G + star.y, s: 0.9 + k * 0.25, r: star.r + (t > 5.6 ? Math.sin(t * 5) * 5 : 0), art: [...(k ? [fill(oval(0, 0, 40 * k), 'glow')] : []), ...STAR] },
       ...(k > 0.6 ? ON_NEEDLES.map((thing, i) => ({ x: HOG + tree(thing.x, thing.y, 1).x, y: G - 54 + tree(thing.x, thing.y, 1).y, o: 0.35 + 0.35 * Math.sin(t * 5 + i * 2), art: [fill(oval(0, 0, 19), 'glow')] })) : []),
       ...mice(t, true),
-      ...shout('Ой-ой, кочуся-а!', 360, 84, t, 0.5, '#ffe08a', 28), ...shout('Який я смішний…', 320, 92, t, 3.1, '#cfe0ff', 26), ...shout('Хм-м…', 226, 120, t, 4.1, '#fff', 24), ...shout('Ідея!', 222, 112, t, 4.85, '#ffe08a', 30), ...shout('Ялинка!', 320, 34, t, 6.8, '#d9f5b0', 40),
+      ...shout('Ой-ой, кочуся-а!', 360, 84, t, 0.5, '#ffe08a', 28), ...shout('Який я смішний…', 320, 92, t, 3.1, '#cfe0ff', 26), ...shout('Хм-м…', 226, 120, t, 4.1, '#fff', 24), ...shout('Ідея!', 222, 112, t, 4.85, '#ffe08a', 30), ...shout('Ялинка!', 320, 34, t, 6.8, '#d9f5b0', 40), ...gift(t, 9.8, 2, poseAt(hogFinale.hero, t), { x: HOG, y: -12 }),
     ]
   },
 }
@@ -579,13 +579,14 @@ const STUMPS_OBSTACLES = {
 
 const SNAIL = 304
 const PEEP: Shape[] = [fill(oval(0, 0, 13.5), '#5dbbea'), line('M0 0q2.5 -3 4.5 0.5q1 5.5 -4.5 6q-7.5 -0.5 -7.5 -7.5q1 -8.5 9 -8.5q9.5 1 9.5 10.5', '#fff', 2.3)]
-const snailWay: Track = [[0, SNAIL, 0, { face: -1 }], [5.8, SNAIL, 0, { face: -1 }], [6.4, SNAIL, 0, { hop: 8, hops: 2, face: -1 }], [8.9, SNAIL, 0, { face: -1 }], [9.1, SNAIL, 0, { face: 1 }], [11, 342]]
+const snailWay: Track = [[0, SNAIL, 0, { face: -1 }], [5.8, SNAIL, 0, { face: -1 }], [6.4, SNAIL, 0, { hop: 8, hops: 2, face: -1 }], [11, SNAIL, 0, { face: -1 }]]
 const REST = Array.from({ length: 22 }, (_, i) => {
   const dx = ((i * 37) % 88) - 44
   return { dx, h: ((i * 23) % 44) * (1 - Math.abs(dx) / 62), i }
 })
 const foundFinale: Finale = {
-  hero: [[0, WAIT], [1.2, 196], [1.6, 236, 0, { r: 8 }], [2.2, 238, 0, { r: 8 }], [2.5, 200, 0, { hop: 20, face: 1 }], [3.4, 200, 0, { face: 1 }], [4.2, 226], [5.4, 226, 0, { face: 1 }], [5.9, 226, 0, { hop: 42, face: 1 }], [6.5, 226, 0, { hop: 30, face: 1 }], [8.7, 214, 0, { face: 1 }], [9.7, 412], [9.8, 412, 0, { face: -1 }], [10.7, 412, 0, { face: -1 }], [11, 414, 0, { face: 1 }]],
+  hero: [[0, WAIT], [1.2, 196], [1.6, 236, 0, { r: 8 }], [2.2, 238, 0, { r: 8 }], [2.5, 200, 0, { hop: 20, face: 1 }], [3.4, 200, 0, { face: 1 }], [4.2, 226], [5.4, 226, 0, { face: 1 }], [5.9, 226, 0, { hop: 42, face: 1 }], [6.5, 226, 0, { hop: 30, face: 1 }], [8.7, 214, 0, { face: 1 }], [11, 214, 0, { face: 1 }]],
+  bowls: t => (t < 9.2 ? 2 : 1),
   friend: { who: 'snail', onFoot: true, track: t => ({ ...poseAt(snailWay, t), o: t > 2.25 ? 1 : 0 }) },
   night: t => 0.34 * ramp(t, 7.6, 10.4),
   back: (t) => {
@@ -610,14 +611,12 @@ const foundFinale: Finale = {
     const one = t > 3.6
     const wreath = ramp(t, 7.6, 8)
     return [
-      // low, just over their heads: now he could catch her up
-      ...flyBy(t, 8.4, 10.7, { x: [-70, 330], y: [-120, -138] }, 'bowls', 1),
       // he shuts his eyes when he hides; then opens one of them
       ...(lids ? [{ y: G + p.y, art: [fill(`${oval(eye(22), -24, 5.2)}${one ? '' : oval(eye(13.5), -24, 5.2)}`, '#ffd77d'), line(`M${eye(22) - 4} -23.500q4 3 8 0${one ? '' : `M${eye(13.5) - 4} -23.500q4 3 8 0`}`, INK, 1.9)] }] : []),
       ...(wreath ? [{ x: p.x - 4 * face, y: G + p.y - 24 - (1 - wreath) * 40, o: wreath, art: Array.from({ length: 7 }, (_, i) => (i / 6) * Math.PI + Math.PI).flatMap((a, i) => [fill(oval(Math.cos(a) * 15 + 5, Math.sin(a) * 4 + 12 - Math.sin(-a) * 3, 4.5, 3), GREEN), fill(oval(Math.cos(a) * 15, Math.sin(a) * 4 + 11, 4), [GOLD, '#ff9fbd', '#fff'][i % 3]!)]) }] : []),
       ...(t > 8 && t < 8.9 ? [{ x: 332, y: G - 78, s: 0.8 + pulse(t, 8, 8.9) * 0.4, o: pulse(t, 8, 8.9), art: [fill('M0 12Q-22 -4 -12 -13Q-4 -18 0 -8Q4 -18 12 -13Q22 -4 0 12Z', '#ff8fb1')] }] : []),
       ...(t > 4.3 && t < 5.5 ? [{ x: 246, y: G - 64, o: pulse(t, 4.3, 5.5), art: [drop(0, 0, 3.4, '#a9c9f2')] }] : []),
-      ...(t < 1.9 ? shout('Хр-р… хр-р…', SNAIL, 124, t, 0.9, '#e2d6ff', 22) : []), ...shout('А-а-а…', SNAIL, 112, t, 1.65, '#bfe0ff', 26), ...shout('АПЧХИ!', 290, 72, t, 2.3, '#ffe08a', 42), ...shout('Я виграв?', 320, 122, t, 3.7, '#fff', 26), ...shout('Ти виграв!', 226, 92, t, 5.6, '#ffe08a', 38), ...shout('Ось де ти!', 370, 104, t, 7, '#fff', 30), ...shout('Пробач…', 384, 108, t, 8, '#ffc3d2', 26), ...shout('Я почекаю!', 372, 128, t, 9.85, '#ffe9c4', 28),
+      ...(t < 1.9 ? shout('Хр-р… хр-р…', SNAIL, 124, t, 0.9, '#e2d6ff', 22) : []), ...shout('А-а-а…', SNAIL, 112, t, 1.65, '#bfe0ff', 26), ...shout('АПЧХИ!', 290, 72, t, 2.3, '#ffe08a', 42), ...shout('Я виграв?', 320, 122, t, 3.7, '#fff', 26), ...shout('Ти виграв!', 226, 92, t, 5.6, '#ffe08a', 38), ...shout('Ось де ти!', 370, 104, t, 7, '#fff', 30), ...shout('Пробач…', 384, 108, t, 8, '#ffc3d2', 26), ...shout('Ходімо разом!', 300, 96, t, 10.1, '#ffe9c4', 28), ...gift(t, 9.2, 1, poseAt(foundFinale.hero, t), { x: 264, y: 4 }),
     ]
   },
 }
@@ -668,6 +667,6 @@ const f = FOREST_OBSTACLES as Record<keyof typeof FOREST_OBSTACLES, Obstacle>
 const a: Record<keyof typeof GULLY_OBSTACLES, Obstacle> = GULLY_OBSTACLES
 const b: Record<keyof typeof STUMPS_OBSTACLES, Obstacle> = STUMPS_OBSTACLES
 export const FOREST_DUSK = {
-  gully: { room: ROOMS.gully, finale: hogFinale, obstacles: [a.leafPile, f.bees, a.apple, a.burrs, a.echo, a.metro, f.zip, a.walkingThings] },
-  stumps: { room: ROOMS.stumps, finale: foundFinale, obstacles: [b.stoneBridge, b.sleepyTulips, b.cricket, b.record, b.spiderLift, b.lastRay, b.allHere, b.hopscotch] },
+  gully: { room: ROOMS.gully, bowls: 3, finale: hogFinale, obstacles: [a.leafPile, f.bees, a.apple, a.burrs, a.echo, a.metro, f.zip, a.walkingThings] },
+  stumps: { room: ROOMS.stumps, bowls: 2, finale: foundFinale, obstacles: [b.stoneBridge, b.sleepyTulips, b.cricket, b.record, b.spiderLift, b.lastRay, b.allHere, b.hopscotch] },
 } satisfies Record<string, Run>

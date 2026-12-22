@@ -1,7 +1,7 @@
 import type { Finale, Obstacle, Room, Run } from './run'
 import type { Item, Shape } from './stage'
 import { BEE, BUNNY, BUSH, FLOWERS, FOREST_OBSTACLES, MOLE, STUMP, cheeks, eyes, smile } from './forest'
-import { GRAIN, MAGPIE_FEATHER, MAGPIE_SITTING, flyBy, magpie, spoonItems, word } from './forest-glade'
+import { BOWL, gift, word } from './forest-glade'
 import { FROM, PEBBLES, TUFT, along, asleep, bird, blade, drop, mix, pine, pulse, ridge, round, shut, splash, zzz } from './forest-kit/draw'
 import { candyColor } from './look'
 import { SLOT, WAIT, shout } from './run'
@@ -407,53 +407,44 @@ const ROOMS = {
   },
 } satisfies Record<string, Room>
 
-/* ---------- Finale 1: five grains, and a feather that tickles ---------- */
+/* ---------- Finale 1: a tickling fluff, and six bowls in the air ---------- */
 
-/** The stump where the magpie gathers grains; five of them are left on it */
+/** A wide stump: all six bowls find a place on it */
 const TABLE_STUMP = { x: 300, h: 34 }
-const LEFT = [262, 281, 300, 319, 338]
-const SNEEZE = 5.1
-const COUNTED = 7
-const grainFinale: Finale = {
-  // sees her, goes on tiptoe, holds the sneeze back as long as he can
-  hero: [[0, WAIT], [1.2, 112], [1.6, 112, 0, { hop: 12 }], [2, 112], [3.9, 194, 0, { hop: 5, hops: 5 }], [4.2, 194], [SNEEZE - 0.1, 192, 0, { r: -17, face: 1 }], [SNEEZE + 0.12, 200, 0, { r: 18 }], [SNEEZE + 0.6, 200, 0, { hop: 12 }], [6.2, 200], [6.8, 224], [COUNTED, 224], [COUNTED + 2.5, 224, 0, { hop: 8, hops: 5 }], [9.9, 224], [10.3, 224, 0, { hop: 16 }], [11, 224]],
-  // closer to the grains: a child counts them too
-  cam: [[5.9, 240], [7, 284, 0, { s: 1.45 }], [11, 284, 0, { s: 1.45 }]],
-  back: (t) => {
-    const scared = ramp(t, SNEEZE, SNEEZE + 0.25)
-    const away = poseAt([[SNEEZE + 0.35, 306, -74], [6.2, 372, -120], [7.6, 440, -150, { s: 0.7 }], [9.2, 320, -148, { s: 0.42 }], [11, 216, -158, { s: 0.3 }]], t)
-    const peck = scared ? 0 : Math.max(0, Math.sin(t * 4.4)) ** 2 * 26
-    return [
-      { x: 40, y: G + 2, s: 1.3, art: round('#7dbb8c', '#a3d3a8', '#a08672') },
-      { x: 384, y: G + 2, s: 1.02, art: pine('#7cb88d', '#97cba3', '#a08672') }, { x: 432, y: G + 2, s: 1.2, art: pine('#6db584', '#93cf9c', '#a08672') },
-      { x: TABLE_STUMP.x, y: G, art: STUMP(TABLE_STUMP.h, 52) },
-      ...LEFT.map((x, i): Item => ({ x, y: G - TABLE_STUMP.h - 4 - pulse(t, COUNTED + i * 0.5, COUNTED + 0.45 + i * 0.5) * 16, s: 1 + pulse(t, COUNTED + i * 0.5, COUNTED + 0.45 + i * 0.5) * 0.5, r: i * 40 - 60, art: GRAIN })),
-      ...(t < SNEEZE + 0.35
-        ? [
-            ...spoonItems({ x: 330, y: -TABLE_STUMP.h - 8, r: 4 }, 'grains'),
-            { x: 296 + scared * 4, y: G - TABLE_STUMP.h - 2 - scared * 26, r: peck, art: MAGPIE_SITTING(scared ? 'afraid' : 'calm', 0, scared) },
-          ]
-        : magpie(away.x, away.y, { t, loot: 'grains', s: away.s, face: away.face, mood: t < 6.4 ? 'afraid' : 'calm' })),
-    ]
-  },
+const ON_STUMP = [255, 273, 291, 309, 327, 345]
+const SNEEZE = 5
+/** They come down one by one, a child has the time to count them */
+const landAt = (i: number) => 6.2 + i * 0.5
+const FLUFF: Shape[] = [line('M0 0V-13', '#8a7f9c', 1.6), line('M0 -13L-9 -19M0 -13L-5 -23M0 -13V-25M0 -13L5 -23M0 -13L9 -19', '#fff', 1.8), fill(oval(0, 1, 1.6, 2.6), '#8a7f9c')]
+const bowlsFinale: Finale = {
+  bowls: t => (t < SNEEZE ? 6 : 0),
+  // goes on tiptoe not to drop the pile, holds the sneeze back as long as he can
+  hero: [[0, WAIT], [1.4, 130], [1.8, 130], [3.3, 190, 0, { hop: 5, hops: 4 }], [3.8, 190, 0, { r: -5 }], [SNEEZE - 0.1, 188, 0, { r: -17, face: 1 }], [SNEEZE + 0.12, 196, 0, { r: 18 }], [SNEEZE + 0.6, 196, 0, { hop: 12 }], [9.2, 196, 0, { face: 1 }], [11, 196, 0, { hop: 16, hops: 3, face: 1 }]],
+  // closer to the bowls: a child counts them too
+  cam: [[5.4, 240], [6.4, 272, 0, { s: 1.35 }], [11, 272, 0, { s: 1.35 }]],
+  back: () => [
+    { x: 40, y: G + 2, s: 1.3, art: round('#7dbb8c', '#a3d3a8', '#a08672') },
+    { x: 384, y: G + 2, s: 1.02, art: pine('#7cb88d', '#97cba3', '#a08672') }, { x: 432, y: G + 2, s: 1.2, art: pine('#6db584', '#93cf9c', '#a08672') },
+    { x: TABLE_STUMP.x, y: G, art: STUMP(TABLE_STUMP.h, 62) },
+  ],
   front: (t) => {
-    const hero = poseAt(grainFinale.hero, t)
-    // it nods over his head, nearer and nearer to the nose
-    const near = ramp(t, 3.2, 4.4) * (1 - ramp(t, SNEEZE + 0.1, SNEEZE + 0.5))
-    const ray = ramp(t, 9, 10.6)
+    const hero = poseAt(bowlsFinale.hero, t)
+    const fluff = t < SNEEZE
+      ? poseAt([[0, 420, -170], [1.6, 320, -128, { r: 14 }], [2.6, 268, -92, { r: -12 }], [3.4, hero.x + 27, hero.y - 40, { r: 10 }], [SNEEZE, hero.x + 27, hero.y - 40, { r: 10 }]], t)
+      : poseAt([[SNEEZE, 220, -44], [SNEEZE + 0.7, 350, -120, { r: 220 }], [8, 480, -190, { r: 260 }]], t)
+    const ray = ramp(t, 8.8, 10.4)
     return [
-      { x: hero.x - 5, y: G + hero.y - 27, r: hero.r + 8 + near * 62 + Math.sin(t * (4 + near * 14)) * (5 + near * 6), art: MAGPIE_FEATHER },
-      // grains jump up with the sneeze
-      ...(t > SNEEZE && t < SNEEZE + 0.9
-        ? [0, 1, 2, 3, 4, 5].map((i) => {
-            const k = (t - SNEEZE) / 0.9
-            return { x: 300 + (i - 2.5) * 30 * k, y: G - 46 - Math.sin(k * Math.PI) * (40 + (i % 3) * 14), r: k * 400 + i * 50, o: 1 - k ** 3, s: 0.8, art: GRAIN }
-          })
-        : []),
-      ...LEFT.flatMap((x, i) => word(String(i + 1), x, G - TABLE_STUMP.h - 28, ramp(t, COUNTED + i * 0.5, COUNTED + 0.2 + i * 0.5), '#fff', 26)),
+      { x: fluff.x, y: G + fluff.y, r: fluff.r + Math.sin(t * (t > 3.4 && t < SNEEZE ? 16 : 3)) * 8, s: 1.2, art: FLUFF },
+      ...(t < SNEEZE
+        ? []
+        : ON_STUMP.map((x, i): Item => {
+            const k = Math.min(1, (t - SNEEZE) / (landAt(i) - SNEEZE))
+            const jump = pulse(t, landAt(i), landAt(i) + 0.3) * 6
+            return { x: mix(hero.x - 5, x, k), y: G + mix(-30 - i * 5.5, -TABLE_STUMP.h - 2, k) - Math.sin(k * Math.PI) * (72 + i * 11) - jump, r: k < 1 ? k * 360 * (i % 2 ? -1 : 1) * (1 + (i > 3 ? 1 : 0)) : 0, s: 0.92, art: BOWL(0) }
+          })),
+      ...ON_STUMP.flatMap((x, i) => word(String(i + 1), x, G - TABLE_STUMP.h - 26, ramp(t, landAt(i), landAt(i) + 0.2), i === 5 ? '#ffe08a' : '#fff', i === 5 ? 24 : 17)),
       ...(ray ? [{ x: 480, y: -20, o: ray * 0.32, art: [fill('M0 0L-420 250H-250ZM0 0L-200 250H-70Z', '#fff3b8')] }] : []),
-      ...shout('О!', 122, 124, t, 1.2, '#ffe08a', 32), ...shout('Тук-тук!', 300, 82, t, 1.9, '#fff', 22), ...shout('А-а…', 176, 120, t, 3.6, '#bfe0ff', 24), ...shout('А-а-а…', 186, 112, t, 4.3, '#bfe0ff', 30), ...shout('АПЧХИ!', 214, 92, t, SNEEZE, '#ffe08a', 42),
-      ...shout('Че-че-че!', 356, 40, t, SNEEZE + 0.4, '#fff', 26), ...shout('5!', 300, 96, t, 9.6, '#ffe08a', 36), ...word('?', 240, 124, ramp(t, 10.3, 10.6), '#fff', 34),
+      ...shout('Обережно…', 170, 74, t, 2, '#fff', 24), ...shout('А-а…', 176, 70, t, 3.6, '#bfe0ff', 24), ...shout('А-а-а…', 186, 64, t, 4.3, '#bfe0ff', 30), ...shout('АПЧХИ!', 214, 104, t, SNEEZE, '#ffe08a', 42), ...shout('Ой-ой!', 196, 112, t, 5.8, '#ffc3d2', 24), ...shout('Усі цілі!', 236, 60, t, 9.4, '#ffe08a', 30),
     ]
   },
 }
@@ -464,14 +455,14 @@ const HIDING = [62, 146, 230, 344, 428]
 /** When the ant puts two leaves on each bush; the bunny sits behind the fourth one */
 const DECORATED = [6.35, 5.9, 5.45, 0, 5]
 const seekFinale: Finale = {
-  hero: [[0, WAIT], [1.2, 100], [4, 100, 0, { face: 1 }], [4.3, 100, 0, { hop: 14, face: 1 }], [5, 412, 0, { hop: 10, hops: 5 }], [5.45, 240, 0, { hop: 24 }], [5.9, 156, 0, { hop: 24 }], [6.35, 74, 0, { hop: 24 }], [7, 108, 0, { face: 1 }], [9.2, 108, 0, { face: 1 }], [11, 108, 0, { hop: 20, hops: 5, face: 1 }]],
+  hero: [[0, WAIT], [1.2, 100], [4, 100, 0, { face: 1 }], [4.3, 100, 0, { hop: 14, face: 1 }], [5, 412, 0, { hop: 10, hops: 5 }], [5.45, 240, 0, { hop: 24 }], [5.9, 156, 0, { hop: 24 }], [6.35, 74, 0, { hop: 24 }], [7, 108, 0, { face: 1 }], [9.1, 108, 0, { face: 1 }], [9.7, 222, 0, { hop: 12, hops: 2 }], [11, 222, 0, { face: 1 }]],
+  bowls: t => (t < 9.9 ? 6 : 5),
   back: (t) => {
     // the bunny sighs: the ears go down, and up again when the others have "ears" as well
     const sad = ramp(t, 3, 3.6) * (1 - ramp(t, 5.4, 6.2))
     const out = ramp(t, 9.1, 9.5)
     const show = ramp(t, 2.5, 2.8) * (1 - ramp(t, 4.6, 5))
     return [
-      ...flyBy(t, 8.2, 10.6, { x: [-70, 244], y: [-150, -166] }, 'carrot'),
       ...HIDING.flatMap((x, i): Item[] => {
         if (i === 3) {
           return out
@@ -485,7 +476,7 @@ const seekFinale: Finale = {
         return k ? [{ x, y: G - 38, s: k, r: Math.sin(t * 3 + i) * 3, art: [...blade([-7, 2], [-16, -26], [-13, -52], 6), ...blade([7, 2], [16, -26], [13, -50], 6)] }] : []
       }),
       ...HIDING.map((x, i) => ({ x, y: G, r: Math.abs(t - DECORATED[i]! - 0.1) < 0.2 || (i === 3 && t > 8.9 && t < 9.2) ? Math.sin(t * 50) * 3 : 0, art: BUSH(58, 30) })),
-      ...(out ? [{ x: mix(344, 326, out), y: G - pulse(t, 9.1, 9.75) * 60 - (t > 9.75 ? Math.abs(Math.sin((t - 9.75) * 5)) * 16 : 0), s: 1.15, art: BUNNY }] : []),
+      ...(out ? [{ x: mix(344, 360, out), y: G - pulse(t, 9.1, 9.75) * 60 - (t > 10.5 ? Math.abs(Math.sin((t - 10.5) * 6)) * 5 : 0), s: 1.15, art: BUNNY }] : []),
     ]
   },
   front: (t) => {
@@ -501,7 +492,7 @@ const seekFinale: Finale = {
       { x: 444, y: G + 42, s: 0.56, art: [both(box(-7, -18, 14, 20, 6), '#fff3e4', '#e2cfb4', 1.5), both('M-20 -14Q-18 -33 0 -33Q18 -33 20 -14Q0 -9 -20 -14Z', '#ffb43d', '#fff', 1.8)] },
       ...[1, 2, 3].flatMap(i => shout(String(i), 288, 112, t, i * 0.55 - 0.45, '#fff', 30)),
       ...shout('Ось ти де!', 250, 104, t, 2.2, '#ffe08a', 30), ...shout('Ех…', 356, 110, t, 3.3, '#cfc6e6', 26), ...shout('Ідея!', 112, 120, t, 4.1, '#ffe08a', 28),
-      ...shout('?', 270, 112, t, 7, '#fff', 38), ...shout('??', 310, 106, t, 7.5, '#fff', 38), ...shout('Хи-хи-хи!', 250, 104, t, 8.2, '#ffc3d2', 32), ...shout('Я тут!', 330, 84, t, 9.4, '#ffe08a', 36),
+      ...shout('?', 270, 112, t, 7, '#fff', 38), ...shout('??', 310, 106, t, 7.5, '#fff', 38), ...shout('Хи-хи-хи!', 250, 104, t, 8.2, '#ffc3d2', 32), ...shout('Я тут!', 330, 84, t, 9.2, '#ffe08a', 36), ...gift(t, 9.9, 5, poseAt(seekFinale.hero, t), { x: 360, y: -4 - (t > 10.5 ? Math.abs(Math.sin((t - 10.5) * 6)) * 5 : 0) }),
     ]
   },
 }
@@ -512,6 +503,6 @@ const f = FOREST_OBSTACLES as Record<keyof typeof FOREST_OBSTACLES, Obstacle>
 const a: Record<keyof typeof DAWN_OBSTACLES, Obstacle> = DAWN_OBSTACLES
 const b: Record<keyof typeof MORNING_OBSTACLES, Obstacle> = MORNING_OBSTACLES
 export const FOREST_DAY = {
-  dawn: { room: ROOMS.dawn, finale: grainFinale, obstacles: [a.dewdrop, a.tulips, a.mist, f.fern, a.web, f.log, a.dormouse, a.firstWind] },
-  burrows: { room: ROOMS.morning, finale: seekFinale, obstacles: [f.bush, f.mushrooms, b.rope, f.mole, b.bells, b.burrows, b.daisy, b.ears] },
+  dawn: { room: ROOMS.dawn, bowls: 6, finale: bowlsFinale, obstacles: [a.dewdrop, a.tulips, a.mist, f.fern, a.web, f.log, a.dormouse, a.firstWind] },
+  burrows: { room: ROOMS.morning, bowls: 6, finale: seekFinale, obstacles: [f.bush, f.mushrooms, b.rope, f.mole, b.bells, b.burrows, b.daisy, b.ears] },
 } satisfies Record<string, Run>

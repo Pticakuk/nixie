@@ -2,7 +2,7 @@ import type { Finale, Obstacle, Room, Run } from './run'
 import type { Item, Shape } from './stage'
 import { ACORN, BEAVER, FOREST_OBSTACLES, SQUIRREL, STUMP, WATER, cheeks, eyes, smile } from './forest'
 import { FROM, PEBBLES, TUFT, along, blade, drop, mix, pine, pulse, ridge, round, shut, splash } from './forest-kit/draw'
-import { flyBy } from './forest-glade'
+import { gift } from './forest-glade'
 import { SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
 
@@ -493,10 +493,10 @@ const SAPLING = (h: number, k: number): Shape[] => {
   ]
 }
 const acornFinale: Finale = {
-  hero: [[0, WAIT], [1.4, 112], [2.6, 112], [3.5, 206], [4, 206, 0, { face: 1 }], [4.3, 212, 0, { face: 1 }], [4.7, 206, 0, { hop: 12, face: 1 }], [6.2, 206, 0, { face: 1 }], [7.4, 180, 0, { face: 1 }], [8.5, 180, 0, { hop: 14, hops: 2, face: 1 }], [9.8, 340, 0, { hop: 10, hops: 4 }], [11, 230, 0, { hop: 14, hops: 3 }]],
+  hero: [[0, WAIT], [1.4, 112], [2.6, 112], [3.5, 206], [4, 206, 0, { face: 1 }], [4.3, 212, 0, { face: 1 }], [4.7, 206, 0, { hop: 12, face: 1 }], [6.2, 206, 0, { face: 1 }], [7.4, 180, 0, { face: 1 }], [8.5, 180, 0, { hop: 14, hops: 2, face: 1 }], [9.8, 220, 0, { hop: 10, hops: 2 }], [11, 220, 0, { face: 1 }]],
+  bowls: t => (t < 10 ? 5 : 4),
   back: (t) => {
     return [
-      ...flyBy(t, 8.2, 10.6, { x: [-70, 196], y: [-140, -164] }, 'nuts'),
       ...YOUNG.filter((_, i) => i).map(({ x, h, at }) => {
         const k = ramp(t, at + 0.15, at + 1.2)
         return t > at ? { x, y: G, s: ramp(t, at, at + 0.2), r: Math.sin(t * 6 + x) * 3 * (1 - k * 0.6), art: SAPLING(h, k) } : { x, y: G, o: 0, art: [] }
@@ -510,7 +510,7 @@ const acornFinale: Finale = {
     const joy = t > 8.3
     // from one hole to the next, then down on the ground, and at the end from tree to tree
     const p = joy
-      ? poseAt([[8.3, 290, 0], [8.8, 302, -84, { hop: 16 }], [9.3, 352, -116, { hop: 26 }], [9.8, 402, -92, { hop: 26 }], [10.4, 444, -110, { hop: 24 }], [11, 402, -92, { hop: 28 }]], t)
+      ? poseAt([[8.3, 290, 0], [8.8, 302, -84, { hop: 16 }], [9.2, 352, -116, { hop: 26 }], [9.8, 300, 0, { hop: 30 }], [11, 300]], t)
       : poseAt([[0, 214], [0.9, 214], [1.15, 330, 0, { hop: 22 }], [1.95, 330], [2.4, 292], [8.3, 290]], t)
     const sad = t > 2.4 && t < 5
     const head = digging ? 24 + Math.sin(t * 30) * 5 : 0
@@ -523,12 +523,12 @@ const acornFinale: Finale = {
           })
         : [])),
       { x: first.x, y: G + 4, r: t > 4.2 && t < 5.2 ? Math.sin(t * 16) * 9 : 0, s: 1.1, art: SAPLING(first.h, k) },
-      { x: p.x, y: G + 6 + p.y, r: joy ? 0 : -head, flip: p.face > 0 && (joy || (t > 0.9 && t < 1.2)), s: 1.12, art: t > 0.3 && t < 5.6 ? SAD_SQUIRREL : SQUIRREL },
+      { x: p.x, y: G + 6 + p.y, r: joy ? 0 : -head, flip: p.face > 0 && ((joy && t < 9.2) || (t > 0.9 && t < 1.2)), s: 1.12, art: t > 0.3 && t < 5.6 ? SAD_SQUIRREL : SQUIRREL },
       // wrapped up in her own tail
       ...(sad ? [{ x: p.x, y: G + 6, s: 1.12 * ramp(t, 2.4, 2.8), art: [line('M22 -8Q-4 2 -17 -12', '#e08a4c', 15), line('M20 -9Q-3 -1 -15 -12', '#f2ad74', 5)] }] : []),
       ...(t > 2.8 && t < 5.6 ? [{ x: p.x - 13, y: G - 26 + ((t * 16) % 16), o: 0.95, art: [drop(0, 0, 3, '#7cc4f2')] }] : []),
       ...shout('Нема…', 232, 112, t, 0.45, '#fff', 26), ...shout('І тут нема…', 340, 108, t, 1.4, '#fff', 26), ...shout('Де ж вони?!', 300, 104, t, 2.45, '#ffc3d2', 30),
-      ...shout('Глянь!', 206, 110, t, 4.4, '#ffe08a', 30), ...shout('О!', 300, 110, t, 5.7, '#d9f5b0', 34), ...shout('Вони виросли!', 240, 70, t, 7.5, '#ffe08a', 34),
+      ...shout('Глянь!', 206, 110, t, 4.4, '#ffe08a', 30), ...shout('О!', 300, 110, t, 5.7, '#d9f5b0', 34), ...shout('Вони виросли!', 240, 70, t, 7.5, '#ffe08a', 34), ...gift(t, 10, 4, poseAt(acornFinale.hero, t), { x: 299, y: 5 }),
     ]
   },
 }
@@ -551,6 +551,9 @@ const lodge = (part: 'low' | 'top'): Shape[] => [
 const beaverFinale: Finale = {
   hero: [[0, WAIT], [1, 108], [3.3, 108], [3.5, 108, 0, { hop: 16 }], [4.3, 344], [4.45, 344, 0, { face: -1 }], [5.2, 196], [5.35, 196, 0, { face: 1 }], [6.2, 206, 0, { hop: 5, hops: 3, face: 1 }], [6.4, 196, 0, { face: 1 }], [7.4, 178, 0, { face: 1 }], [8.9, 178, 0, { hop: 16, hops: 3, face: 1 }], [9.5, 250, -38, { hop: 34 }], [10.2, 374, 2, { r: 22 }], [10.45, 404, 8, { hop: 12 }], [11, 404, 8]],
   still: [9.4, 11],
+  // after them to the river
+  cam: [[8.8, 240], [10, 338], [11, 338]],
+  bowls: t => (t < 10.35 ? 4 : 3),
   back: (t) => {
     const last = poseAt([[0, 0, -142], [1.9, 0, -148], [2.5, 0, -124]], t)
     const closed = ramp(t, 2.1, 2.6)
@@ -559,12 +562,11 @@ const beaverFinale: Finale = {
     const open = t > 7.4
     const roar = t > 7.9 && t < 9.2 ? Math.abs(Math.sin(t * 11)) * 4 : 0
     const ringPath = Array.from({ length: 25 }, (_, i) => (i / 24) * drawn * Math.PI * 2 - Math.PI / 2).map((a, i) => `${i ? 'L' : 'M'}${DOOR.x + Math.cos(a) * DOOR.r} ${DOOR.y + Math.sin(a) * DOOR.r}`).join('')
-    const slide = poseAt([[8.9, DOOR.x, DOOR.y + 14], [9.2, 262, -32], [9.85, 384, 4], [10.1, 446, 14, { hop: 14 }], [11, 452, 14]], t)
+    const slide = poseAt([[8.9, DOOR.x, DOOR.y + 14], [9.2, 262, -32], [9.85, 384, 4], [10.1, 466, 14, { hop: 14 }], [11, 474, 14]], t)
     const out = t > 8.9
     return [
       // the river in front of the house
       { art: [WATER(366, 1000, t, BLUE), line(`M${384 + (t * 12) % 30} ${G + 30}h26M${440 - (t * 9) % 24} ${G + 22}h18`, '#e4f7ff', 3)] },
-      ...flyBy(t, 8.5, 10.7, { x: [-70, 236], y: [-150, -168] }, 'water'),
       // inside up to the chest, proud of the last branch
       ...(closed < 1 ? [{ x: LODGE.x, y: G - 52 + (t > 0.3 && t < 1.8 ? Math.abs(Math.sin(t * 6)) * -5 : 0) + closed * 34, s: 1.12, art: [...BEAVER, line(`M-16 -22Q${-34} -50 -26 ${t < 2 ? -78 - Math.sin(t * 9) * 4 : -70}M16 -22Q34 -50 26 ${t < 2 ? -78 + Math.sin(t * 9) * 4 : -70}`, '#b97b4b', 8)] }] : []),
       ...(closed ? [{ x: LODGE.x + knock, y: G - (1 - closed) * 30, o: closed, art: lodge('top') }] : []),
@@ -597,7 +599,9 @@ const beaverFinale: Finale = {
         : []),
       ...(t > 9.8 ? [{ art: [{ ...WATER(366, 1000, t, '#7cc9f0'), o: 0.75 }] }] : []),
       ...shout('Готово!', 232, 44, t, 2.5, '#ffe08a', 34), ...shout('Стук-стук!', 232, 96, t, 3.45, '#fff', 28), ...shout('Ой! А як вийти?', 236, 60, t, 4.25, '#ffc3d2', 30),
-      ...shout('Хрум-хрум!', 250, 92, t, 6.4, '#f7dfae', 32), ...shout('ХА-ХА!', 240, 60, t, 8, '#ffe08a', 38), ...shout('Плюх!', 402, 130, t, 9.9, '#fff', 34), ...shout('Плюх!', 430, 100, t, 10.15, '#bfe8ff', 30),
+      ...shout('Хрум-хрум!', 250, 92, t, 6.4, '#f7dfae', 32), ...shout('ХА-ХА!', 240, 60, t, 8, '#ffe08a', 38), ...shout('Плюх!', 402, 130, t, 9.9, '#fff', 34), ...shout('Плюх!', 450, 100, t, 10.15, '#bfe8ff', 30),
+      // it swims to him like a little boat
+      ...gift(t, 10.35, 3, p, { x: 439, y: 12 + Math.sin(t * 5) * 1.5 }),
     ]
   },
 }
@@ -610,6 +614,6 @@ const caterpillar: Obstacle = { ...f.caterpillar, back: (t, w) => [...f.caterpil
 const a: Record<keyof typeof OAKS_OBSTACLES, Obstacle> = OAKS_OBSTACLES
 const b: Record<keyof typeof RIVER_OBSTACLES, Obstacle> = RIVER_OBSTACLES
 export const FOREST_NOON = {
-  oaks: { room: ROOMS.oaks, finale: acornFinale, obstacles: [f.acorns, a.coneBall, f.hollow, a.catapult, a.raspberries, f.woodpecker, a.glider, a.basket] },
-  river: { room: ROOMS.river, finale: beaverFinale, obstacles: [caterpillar, b.waterski, b.stilts, b.waterfall, b.heron, b.rapids, b.otter, f.beaver] },
+  oaks: { room: ROOMS.oaks, bowls: 5, finale: acornFinale, obstacles: [f.acorns, a.coneBall, f.hollow, a.catapult, a.raspberries, f.woodpecker, a.glider, a.basket] },
+  river: { room: ROOMS.river, bowls: 4, finale: beaverFinale, obstacles: [caterpillar, b.waterski, b.stilts, b.waterfall, b.heron, b.rapids, b.otter, f.beaver] },
 } satisfies Record<string, Run>

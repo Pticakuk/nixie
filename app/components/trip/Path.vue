@@ -72,7 +72,8 @@ const tale = computed(() => {
   const [opening, ending] = [slug('opening'), slug('ending')]
   return opening && ending ? { opening: `/${props.category}/${opening}?opening`, ending: `/${props.category}/${ending}?ending` } : undefined
 })
-const TALE_START: Item[] = [{ x: -2, y: 0, r: -38, s: 1.05, art: SPOON }]
+/** Grandma's pot: the tale begins and ends at it */
+const TALE_START: Item[] = [{ x: 0, y: 25, art: POT(1) }]
 /** Full of porridge when the whole road is walked; until then only the dark shape of a bowl */
 const taleEnd = computed<Item[]>(() => [{ x: 0, y: 24, s: 3, art: BOWL(complete.value ? 1 : 0) }])
 const road = computed(() => mapRoad(props.tasks.length, !!tale.value))

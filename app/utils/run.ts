@@ -56,6 +56,8 @@ export interface Finale {
   lantern?: (t: number) => boolean
   /** Darkness 0–1 */
   night?: (t: number) => number
+  /** How many bowls are still on the hero's back (`Run.bowls`) */
+  bowls?: (t: number) => number
   /** One of the friends (or all of them) plays a part */
   friend?: FinaleFriend | FinaleFriend[]
   /** Where the camera looks: [second, x, y, { s: how close }]; y < 0 — up from the ground. A finale begins it from the whole room, [second, 240] */
@@ -103,6 +105,8 @@ export interface Run {
   ending?: Tale
   obstacles: Obstacle[]
   finale: Finale
+  /** The forest: so many bowls ride on the hero's back through the lesson, one for every friend he will still meet */
+  bowls?: number
   /** The little lantern from the first lesson is on the backpack */
   lantern?: boolean
   /** It is dark: how far around the light reaches. The little lantern shines, or, without it, the shell of Тихон */

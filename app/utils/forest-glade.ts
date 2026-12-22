@@ -1,10 +1,10 @@
 import type { Item, Shape } from './stage'
-import { STAGE, both, box, fill, line, oval } from './stage'
+import { mix } from './forest-kit/draw'
+import { STAGE, both, box, fill, line, oval, ramp } from './stage'
 
 /**
- * Grandma's glade and everybody of the forest tale «Бабусина ложка» (docs/worlds/forest-tale.md): grandma ant, the magpie,
- * her five children, the spoon. The tale begins and ends here, under the same tall pine; forest-opening.ts and
- * forest-ending.ts tell its two halves, and at the end of the finales the magpie flies by with something in the spoon.
+ * What the forest tale «Мисочка для кожного» (docs/worlds/forest-tale.md) is made of: the tall pine with the nest, grandma ant,
+ * the magpie and her five children, the bowls, the spoon, the pot. The place and the guests are in forest-guests.ts.
  */
 const G = STAGE.ground
 const INK = '#3b2a4f'
@@ -65,34 +65,21 @@ export const brood = (x: number, y: number, out: (i: number) => number, open: (i
 
 /* ---------- The spoon ---------- */
 
-/** Everything the magpie carries in the spoon through the day; the child collects guesses */
-export type Loot = 'grains' | 'carrot' | 'nuts' | 'water' | 'apple' | 'bowls' | 'porridge' | 'nothing'
-export const GRAIN: Shape[] = [both('M-6 0Q-4 -5 1 -4.500Q7 -4 7 0Q7 4 1 4.500Q-4 5 -6 0Z', '#f3b93f', '#b57a24', 1.3), line('M-3 0H4', '#b57a24', 1.2)]
-const NUT = (x: number, y: number): Shape[] => [fill(oval(x, y, 5, 5.6), '#c98a55'), fill(`M${x - 5.5} ${y - 2.5}q5.500 -7 11 0q-5.500 2.500 -11 0Z`, DARK)]
-/** It lies in the bowl of the spoon, whose middle is at 0,0 */
-const LOOT: Record<Loot, Shape[]> = {
-  nothing: [],
-  grains: [[-6, -7], [0, -9], [6, -7], [-3, -12], [3, -12]].map(([x, y]) => both(oval(x!, y!, 3.6, 2.7), '#f3b93f', '#b57a24', 1)),
-  carrot: [both('M-12 -13Q-8 -18 -2 -15L18 -5Q2 -3 -8 -6Q-13 -8 -12 -13Z', '#ff9440', '#d9692a', 1.4), line('M-4 -13l2 3M3 -11l1 3', '#d9692a', 1.3), line('M-11 -12L-20 -17M-11 -13L-16 -21M-11 -12L-21 -11', '#58b06a', 2.8)],
-  nuts: [...NUT(-6, -8), ...NUT(6, -8), ...NUT(0, -14)],
-  water: [fill('M-11 -3Q0 -13 11 -3Q0 3 -11 -3Z', '#7cc9f0'), line('M-5 -6q4 -3 8 -2', '#fff', 1.8)],
-  apple: [fill('M0 -18Q-6 -22 -10 -16Q-13 -7 -4 -3Q0 -5 4 -3Q13 -7 10 -16Q6 -22 0 -18Z', '#ef5d5d'), fill(oval(-5.5, -13, 2, 3), '#ffb3a8'), line('M0 -18q1 -5 4 -6', DARK, 2), fill('M2 -21q5 -5 9 -1q-4 4 -9 1Z', '#5cb978')],
-  bowls: [0, 1, 2, 3, 4].map(i => both(`M-9 ${-8 - i * 4.4}h18q-1 6 -9 6q-8 0 -9 -6Z`, i % 2 ? '#f7dcb8' : '#d98a5c', '#8f5a3c', 1.2)),
-  porridge: [fill('M-12 -2Q-11 -13 0 -14Q11 -13 12 -2Q0 3 -12 -2Z', PORRIDGE), fill(oval(-3, -9, 5, 2.4), PORRIDGE_LIGHT)],
-}
 /** Grandma's painted spoon: the middle at 0,0, the bowl to the right. Its red paint is seen from far away */
-export const SPOON: Shape[] = [
+const SPOON: Shape[] = [
   both('M-31 -3.800Q-35 0 -31 3.800L9 2.800V-2.800Z', '#e9b673', '#9c6440', 1.8), both(oval(20, 0, 12.5, 8.5), '#e9b673', RED, 2.6), fill(oval(20, 0.6, 8, 4.8), '#c98f52'),
   fill([0, 1, 2, 3, 4].map(i => oval(-21 + Math.cos(i * 1.257) * 3.2, Math.sin(i * 1.257) * 3.2, 2.6)).join(''), RED), fill(oval(-21, 0, 1.9), '#ffe08a'), fill(oval(-8, 0, 3), RED), fill('M-15 0q3 -4 5 0q-3 3 -5 0ZM-2 0q3 -4 6 0q-3 3 -6 0Z', '#3f9a5c'),
 ]
 const SPOON_SIZE = 0.76
+/** Porridge in the bowl of the spoon, whose middle is at 0,0 */
+const SPOONFUL: Shape[] = [fill('M-12 -2Q-11 -13 0 -14Q11 -13 12 -2Q0 3 -12 -2Z', PORRIDGE), fill(oval(-3, -9, 5, 2.4), PORRIDGE_LIGHT)]
 export interface Held { x: number, y: number, r: number }
-/** The spoon in the picture; what is in it always lies on top, however it is turned; `k` — how much of it is left */
-export function spoonItems(p: Held, loot: Loot = 'nothing', k = 1, s = SPOON_SIZE): Item[] {
+/** The spoon in the picture with `k` (0–1) of porridge, which always lies on top, however the spoon is turned */
+export function spoonItems(p: Held, k = 0, s = SPOON_SIZE): Item[] {
   const a = (p.r * Math.PI) / 180
   return [
     { x: p.x, y: G + p.y, r: p.r, s, art: SPOON },
-    ...(loot !== 'nothing' && k > 0.02 ? [{ x: p.x + Math.cos(a) * 20 * s, y: G + p.y + Math.sin(a) * 20 * s, s: s * k, art: LOOT[loot] }] : []),
+    ...(k > 0.02 ? [{ x: p.x + Math.cos(a) * 20 * s, y: G + p.y + Math.sin(a) * 20 * s, s: s * k, art: SPOONFUL }] : []),
   ]
 }
 /** Where a paw holds it */
@@ -117,26 +104,9 @@ const MAGPIE_FLYING = (t: number, mood: 'calm' | 'afraid' | 'happy'): Shape[] =>
     both(`M16 -8Q4 ${up * 0.8} -26 ${up}Q-34 ${up * 0.5 + 2} -12 0Q4 5 16 -8Z`, '#363a68', '#fff', 1.6), fill(`M12 -7Q4 ${up * 0.4} -8 ${up * 0.5}Q-12 ${up * 0.2} -4 -2Z`, '#fff', 0.95), line(`M-9 ${up * 0.5}L-26 ${up * 0.86}`, '#4f8fe0', 3.4),
   ]
 }
-export interface MagpieLook { t: number, mood?: 'calm' | 'afraid' | 'happy', loot?: Loot, s?: number, face?: 1 | -1 }
-/** Flies at x, y (from the ground) with the spoon in her beak, if there is `loot` */
-export function magpie(x: number, y: number, { t, mood = 'calm', loot, s = 1, face = 1 }: MagpieLook): Item[] {
-  const bird: Item = { x, y: G + y, s, flip: face < 0, r: face * -6, art: MAGPIE_FLYING(t, mood) }
-  if (!loot) return [bird]
-  const hand = { x: x + face * 62 * s, y: y - 13 * s }
-  return [
-    bird,
-    { x: hand.x, y: G + hand.y, s: s * 0.8, flip: face < 0, r: face * 4, art: SPOON },
-    { x: hand.x + face * 16 * s, y: G + hand.y + s, s: s * 0.8, flip: face < 0, art: LOOT[loot] },
-    // the beak is closed over the handle
-    { x, y: G + y, s, flip: face < 0, r: face * -6, art: [both('M34 -14L53 -8L36 -7Z', '#6a6684', '#fff', 1)] },
-    ...(loot === 'water'
-      ? [0, 1, 2].map((i): Item => {
-          const k = (t * 1.1 + i / 3) % 1
-          return { x: hand.x + face * (14 - k * 10) * s, y: G + hand.y + (8 + k * k * 74) * s, s, o: 1 - k * 0.8, art: [fill('M0 -6Q5 0 0 4Q-5 0 0 -6Z', '#7cc9f0')] }
-        })
-      : []),
-  ]
-}
+export interface MagpieLook { t: number, mood?: 'calm' | 'afraid' | 'happy', s?: number, face?: 1 | -1 }
+/** Flies at x, y (from the ground) */
+export const magpie = (x: number, y: number, { t, mood = 'calm', s = 1, face = 1 }: MagpieLook): Item => ({ x, y: G + y, s, flip: face < 0, r: face * -6, art: MAGPIE_FLYING(t, mood) })
 /** Sits, looks to the right, the feet at 0,0, the tip of the beak at 36,-45; `cover` 0–1: a wing is stretched over the children */
 /** The wing over her children, drawn in front of them at the same place as the magpie */
 export const MAGPIE_WING = (cover: number): Shape[] => cover > 0.05
@@ -151,16 +121,6 @@ export const MAGPIE_SITTING = (mood: 'calm' | 'afraid' | 'happy' = 'calm', cover
     ? []
     : [both('M-9 -37Q-25 -22 -23 0Q-6 -4 1 -18Q4 -34 -9 -37Z', '#363a68', '#fff', 1.6), fill('M-9 -35Q0 -34 0 -24Q-8 -20 -13 -26Z', '#fff'), line('M-14 -20Q-19 -11 -19 -4', '#4f8fe0', 3.2)]),
 ]
-/** She flies by at the end of a finale with something new in the spoon, and stays in the picture when it stops */
-export function flyBy(t: number, from: number, to: number, way: { x: [number, number], y: [number, number] }, loot: Loot, s = 0.86): Item[] {
-  if (t < from) return []
-  const k = Math.min(1, (t - from) / (to - from))
-  const soft = 1 - (1 - k) ** 1.6
-  return magpie(way.x[0] + (way.x[1] - way.x[0]) * soft, way.y[0] + (way.y[1] - way.y[0]) * soft + Math.sin(t * 3) * 5, { t, loot, s, face: way.x[1] < way.x[0] ? -1 : 1 })
-}
-/** One feather, black and white: the quill at 0,0, the tip up */
-export const MAGPIE_FEATHER: Shape[] = [both('M0 -4Q-8 -16 -3 -34Q0 -38 3 -34Q8 -16 0 -4Z', BLACK, '#fff', 1.4), fill('M-3.500 -12Q-5 -18 -3.500 -24L3.500 -24Q5 -18 3.500 -12Z', '#fff'), line('M0 0V-33', '#8f9ccf', 1.6)]
-
 /* ---------- Grandma ---------- */
 
 const LEGS = [{ x: -20, shift: 2.1 }, { x: 4, shift: 4.2 }, { x: 22, shift: 0 }, { x: -24, shift: 5.2 }, { x: 8, shift: 1 }]
@@ -192,21 +152,16 @@ export function grandma({ x, y = 0, face = -1, r = 0, o = 1, step, mood = 'calm'
 /* ---------- The kitchen under the pine ---------- */
 
 /** Where everything stands on the glade, in both halves of the tale */
-export const GLADE = { pine: 66, table: 155, pot: 280, moss: 366, house: 420, bowls: [100, 122, 144, 166, 188, 210] } as const
+export const GLADE = { pine: 66, table: 155, bowls: [100, 122, 144, 166, 188, 210] } as const
 /** The top of the table, in front of everybody */
 export const TABLE_Y = 10
 
-const FIRE = (t: number): Shape[] => [
-  fill(oval(0, -12, 46 + Math.sin(t * 9) * 3, 30), 'glow'), line('M-22 1L15 -6M22 1L-15 -6', DARK, 6.5),
-  ...[-12, 0, 12].map((x, i) => fill(`M${x - 6.5} -2Q${x - 8} -10 ${x + Math.sin(t * 7 + i) * 2} ${-18 - Math.sin(t * 11 + i * 2) * 4}Q${x + 8} -10 ${x + 6.5} -2Z`, i === 1 ? '#ffc94d' : '#ff9440')), fill(`M-4 -2Q-5 -7 0 ${-11 - Math.sin(t * 13) * 2}Q5 -7 4 -2Z`, '#fff0a8'),
-]
 /** `level` 0–1 of porridge; the bottom of the pot at -10, its edge at -38 */
 export const POT = (level: number): Shape[] => [
   both('M-31 -38Q-38 -9 0 -9Q38 -9 31 -38Z', '#55507a', '#3b3659', 2.5), line('M-24 -30Q-26 -19 -17 -15', '#8b86b5', 3.5), both(oval(0, -38, 32, 6.5), '#6d6896', '#3b3659', 2.5),
   fill(oval(0, -37.5, 27, 4.4), '#3b3659'), ...(level > 0.02 ? [fill(oval(0, -38, 27 * Math.min(1, level + 0.1), 4.4), PORRIDGE), fill(`${oval(-10, -39, 7, 1.8)}${oval(9, -37.5, 5, 1.4)}`, PORRIDGE_LIGHT)] : []),
   line('M-32 -35q-9 3 -5 10M32 -35q9 3 5 10', '#3b3659', 3),
 ]
-export const fire = (t: number): Item => ({ x: GLADE.pot, y: G, art: FIRE(t) })
 /** The good smell of the porridge */
 export const steam = (t: number, x: number, y: number, k = 1): Item[] => [0, 1, 2].map((i) => {
   const a = (t * 0.32 + i / 3) % 1
@@ -214,8 +169,14 @@ export const steam = (t: number, x: number, y: number, k = 1): Item[] => [0, 1, 
 })
 /** A clay bowl, its bottom at 0,0; `full` 0–1, and more than 1 makes a mountain */
 export const BOWL = (full: number): Shape[] => [
-  ...(full > 1 ? [both(`M${-8 - full * 3} -7Q${-6 - full * 2} ${-8 - full * 12} 0 ${-9 - full * 13}Q${6 + full * 2} ${-8 - full * 12} ${8 + full * 3} -7Z`, PORRIDGE, '#f0bd62', 1.4), fill(`${oval(-4, -8 - full * 7, 5, 2.6)}${oval(5, -7 - full * 4, 4, 2)}`, PORRIDGE_LIGHT)] : []),
   both('M-9.500 -9Q-9 0 -3.500 0H3.500Q9 0 9.500 -9Z', '#d98a5c', '#8f5a3c', 1.6), line('M-7.500 -5q2.500 3 5 0t5 0t5 0', '#fff3d9', 1.5), both(oval(0, -9, 9.5, 2.7), '#8f5a3c', '#8f5a3c', 1.4),
+  // the mountain lies in the bowl and hangs a little over its edge
+  ...(full > 1
+    ? [
+        both(`M-9.500 -9.500Q${-6 - full * 2} ${-8 - full * 12} 0 ${-9 - full * 13}Q${6 + full * 2} ${-8 - full * 12} 9.500 -9.500Q9 -5.500 6 -7.500Q3 -8.500 1 -6.500Q-2 -4.500 -4.500 -7Q-9 -5.500 -9.500 -9.500Z`, PORRIDGE, '#f0bd62', 1.4),
+        fill(`${oval(-4, -8 - full * 7, 5, 2.6)}${oval(5, -7 - full * 4, 4, 2)}`, PORRIDGE_LIGHT),
+      ]
+    : []),
   ...(full > 0.05 && full <= 1 ? [fill(`M-8 -8.500Q-6 ${-10 - full * 7} 0 ${-10 - full * 7}Q6 ${-10 - full * 7} 8 -8.500Q0 -6 -8 -8.500Z`, PORRIDGE), fill(oval(-2, -10 - full * 3, 3, 1.4), PORRIDGE_LIGHT)] : []),
 ]
 /** Long and low, with an embroidered cloth; stands nearer than the heroes */
@@ -224,13 +185,6 @@ export const TABLE: Shape[] = [
   line(Array.from({ length: 11 }, (_, i) => `M${-54 + i * 10.4} 3l2 2l2 -2l-2 -2Z`).join(''), RED, 1.6), line('M-58 8H58', RED, 1.2, 0.7),
 ]
 export const table = (): Item => ({ x: GLADE.table, y: G + TABLE_Y, art: TABLE })
-/** What is always here, behind the heroes */
-export const gladeBack = (night: boolean): Item[] => [
-  { house: 'ant', x: GLADE.house, y: G, s: 0.72 },
-  { x: GLADE.moss, y: G + 2, art: MOSS },
-  { x: GLADE.pine, y: G, art: TALL_PINE(night) },
-]
-
 /** A thought in pictures, for a child who cannot read yet; the tail goes down to the head it belongs to */
 export function thought(x: number, y: number, k: number, inside: (x: number, y: number) => Item[]): Item[] {
   if (k < 0.02) return []
@@ -241,3 +195,19 @@ export function thought(x: number, y: number, k: number, inside: (x: number, y: 
 }
 /** 0 → 1, stays, → 0 */
 export const during = (t: number, from: number, to: number, soft = 0.3) => (t <= from || t >= to ? 0 : Math.min(1, (t - from) / soft, (to - t) / soft))
+
+/* ---------- Six bowls on the way ---------- */
+
+/** One in another on the backpack; from the hero's feet, for the size of the stage */
+const PILE = { x: -5, y: -30, step: 5.5, s: 0.92 }
+/** The pile on his back, drawn together with the hero (trip/Run.vue), so it goes with him wherever he turns; he is drawn at half size */
+export const pile = (n: number, w: number): Item[] => Array.from({ length: n }, (_, i) => ({ x: PILE.x * 2 + Math.sin(w * 2.2) * i * 0.9, y: (PILE.y - i * PILE.step) * 2, s: PILE.s * 2, art: BOWL(0) }))
+/** The upper bowl flies from the pile to its friend at second `at`, and the number of those who are left comes up over the hero */
+export function gift(t: number, at: number, left: number, hero: { x: number, y: number }, to: { x: number, y: number }): Item[] {
+  if (t < at) return []
+  const k = ramp(t, at, at + 0.6)
+  return [
+    { x: mix(hero.x + PILE.x, to.x, k), y: G + mix(hero.y + PILE.y - left * PILE.step, to.y, k) - Math.sin(k * Math.PI) * 34, r: Math.sin(k * Math.PI) * 20, s: PILE.s, art: BOWL(0) },
+    ...word(String(left), hero.x, G + hero.y - 62 - left * PILE.step, ramp(t, at + 0.5, at + 0.75), '#ffe08a', 34),
+  ]
+}
