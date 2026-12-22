@@ -7,8 +7,9 @@ import type { TripFriend } from './trip'
  * Nothing to read before the lesson. While it goes on, the stage is a pencil sketch with something missing; every
  * right answer adds one real piece of it. When all is there, the sketch comes alive as a cartoon with four lines of text.
  *
- * Maths tells a whole book, «Мандрик і Свято ліхтариків», in lesson order. Each friend has a worry small
- * children know (I am too slow / I am afraid / I am shy), and friends help without making it go away by magic.
+ * Maths is told in lesson order, a tale for every level (docs/game/rules.md, «Казка рівня»): the forest has «Бабусина ложка»,
+ * the desert and the clouds still have the old story about lanterns. Each friend has a worry small children know
+ * (I am too slow / I am afraid / I am shy), and friends help without making it go away by magic.
  * Own characters and plot on purpose: nobody is lost, nobody rides other insects home, nobody fights.
  * In the other categories Мандрик travels alone: the same scenes without the friends, with their own words.
  */
@@ -37,6 +38,9 @@ export interface RunEpisode extends EpisodeBase {
   run: RunName
   lines: [string] | [string, string]
   next?: number
+  /** The world's tale begins before this lesson or ends after it: the run has it, this is its name on the screen; the map plays it again */
+  opening?: string
+  ending?: string
 }
 export type Episode = SceneEpisode | RunEpisode
 
@@ -45,14 +49,14 @@ export const OBJECT_HINT = new Set(['math-1', 'math-2', 'math-3', 'math-4'])
 
 const MATHS_BOOK: Record<string, Episode> = {
   // 1. The forest, one long day (docs/worlds/forest.md); from 7 on Тихон travels along
-  'count-1': { title: 'Узлісся', run: 'dawn', crew: [], lines: ['Ура! Разом ми пройшли все узлісся!', 'Ой! Вітер розніс великі ліхтарі!'], next: 4 },
+  'count-1': { title: 'Узлісся', run: 'dawn', opening: 'Бабусина ложка', crew: [], lines: ['Ура! Разом ми пройшли все узлісся!', 'Сорока збирає зернятка. Але навіщо?'], next: 6 },
   'count-2': { title: 'Галявина з нірками', run: 'burrows', crew: [], lines: ['Дякую! Разом ми пройшли галявину з нірками!', 'Тепер вуха були в кожного куща!'], next: 5 },
   'count-3': { title: 'Старі дуби', run: 'oaks', crew: [], lines: ['Ура! Ми пройшли під старими дубами!', 'Загублені жолуді стали деревцями!'], next: 5 },
   'count-4': { title: 'Лісова річка', run: 'river', crew: [], lines: ['Дякую! Разом ми перебралися через річку!', 'Бобер забув зробити двері!'], next: 5 },
   'count-5': { title: 'Листяний яр', run: 'gully', crew: [], lines: ['Ура! Ми пройшли весь листяний яр!', 'Їжачок став ялинкою!'], next: 5 },
   'count-6': { title: 'Галявина пеньків', run: 'stumps', crew: [], guest: 'snail', lines: ['Дякую! Разом ми обійшли всі пеньки!', 'Тихона забули знайти ще вранці!'], next: 5 },
   'count-7': { title: 'Хаща', run: 'thicket', crew: ['snail'], lines: ['Ура! Удвох ми пройшли темну хащу!', 'Ведмедик не міг заснути без зайчика!'], next: 5 },
-  'count-8': { title: 'Озеро й найвища сосна', run: 'lake', crew: ['snail'], lines: ['Дякую! Разом ми дійшли до найвищої сосни!', 'Світлячки намалювали в небі дракона!'], next: 5 },
+  'count-8': { title: 'Озеро й найвища сосна', run: 'lake', ending: 'Каша для всіх', crew: ['snail'], lines: ['Дякую! Разом ми дійшли до найвищої сосни!', 'У гнізді п\'ятеро голодних сороченят!'], next: 7.8 },
 
   // 2. The ladybug: «I am afraid to fly»
   // The new desert (docs/worlds/desert.md), made lesson by lesson; at its end the ladybug flies for the first time

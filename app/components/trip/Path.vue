@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TaskSummary } from '~~/shared/types/content'
+import type { Item } from '~/utils/stage'
 import type { TripFriend } from '~/utils/trip'
 
 /**
@@ -62,7 +63,19 @@ const goal = computed(() => {
   return [{ ...lantern, art: [line('M-9 -18Q-9 -32 0 -32Q9 -32 9 -18', '#b8863c', 4), ...lantern.art!.filter(shape => shape.f)] }]
 })
 const height = computed(() => mapHeight(props.tasks.length))
-const road = computed(() => mapRoad(props.tasks.length))
+/** The lessons around which the tale of this world is told; its two halves are played again from the ends of the road */
+const tale = computed(() => {
+  const slug = (part: 'opening' | 'ending') => props.tasks.find((t) => {
+    const episode = episodeOf(t.slug)
+    return part in episode
+  })?.slug
+  const [opening, ending] = [slug('opening'), slug('ending')]
+  return opening && ending ? { opening: `/${props.category}/${opening}?opening`, ending: `/${props.category}/${ending}?ending` } : undefined
+})
+const TALE_START: Item[] = [{ x: -2, y: 0, r: -38, s: 1.05, art: SPOON }]
+/** Full of porridge when the whole road is walked; until then only the dark shape of a bowl */
+const taleEnd = computed<Item[]>(() => [{ x: 0, y: 24, s: 3, art: BOWL(complete.value ? 1 : 0) }])
+const road = computed(() => mapRoad(props.tasks.length, !!tale.value))
 const house = computed(() => mapSpot(props.tasks.length))
 const friend = computed(() => friendOfLevel(props.category, props.level))
 /** The picture of the level's world; it is bigger than the map, the panel cuts it (TaskList.vue) */
@@ -182,7 +195,7 @@ function place(i: number) {
       </template>
       <!-- a world ends with a big lantern the wind has carried away; it lights up after the last lesson -->
       <g
-        v-if="world"
+        v-if="world && !tale"
         :transform="`translate(${house.x} ${house.y - 8})`"
       >
         <TripArt
@@ -197,7 +210,7 @@ function place(i: number) {
         >?</text>
       </g>
       <g
-        v-else-if="friend"
+        v-else-if="friend && !world"
         :transform="`translate(${house.x} ${house.y + 34}) scale(0.82)`"
       >
         <TripHouse
@@ -240,6 +253,32 @@ function place(i: number) {
         :done="isDone(task.slug)"
       />
     </div>
+
+    <!-- the tale of the world: its beginning before the first lesson, its end after the last one -->
+    <template v-if="tale">
+      <div
+        class="absolute aspect-square w-[14%] -translate-1/2"
+        :style="{ left: `${(MAP_START.x / MAP_WIDTH) * 100}%`, top: `${(MAP_START.y / height) * 100}%` }"
+      >
+        <TripStop
+          :to="tale.opening"
+          name="Початок казки"
+          color="#5cb978"
+          :art="TALE_START"
+        />
+      </div>
+      <div
+        class="absolute aspect-square w-[22.5%] -translate-1/2"
+        :style="place(tasks.length)"
+      >
+        <TripStop
+          :to="complete ? tale.ending : undefined"
+          :name="complete ? 'Кінець казки' : 'Кінець казки: відкриється, коли пройдеш увесь рівень'"
+          color="#5cb978"
+          :art="taleEnd"
+        />
+      </div>
+    </template>
 
     <!-- above the buttons, but taps go through to them -->
     <svg

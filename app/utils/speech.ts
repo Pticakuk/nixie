@@ -78,41 +78,4 @@ export function stopSpeaking() {
   if ('speechSynthesis' in window) speechSynthesis.cancel()
 }
 
-/* ---------- Знайка speaks Ukrainian (docs/game/rules.md, «Голос») ---------- */
-
-/** Clear Ukrainian voices first: Apple's Lesya, then Google's and Microsoft's */
-const UKRAINIAN_VOICES = ['Lesya', 'Google українська', 'Microsoft Polina', 'Microsoft Ostap']
-
-export function pickUkrainianVoice<V extends VoiceLike>(voices: readonly V[]): V | undefined {
-  const ukrainian = voices.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith('uk'))
-  for (const name of UKRAINIAN_VOICES) {
-    const found = ukrainian.find(v => v.name === name || v.name.startsWith(`${name} `))
-    if (found) return found
-  }
-  return ukrainian[0]
-}
-
-/** What is read aloud: no emoji, arrows or quotes, which a voice would spell out */
-export function spokenLine(line: string): string {
-  return line.replace(/\p{Extended_Pictographic}|\u{FE0F}|\u{200D}|[➜↻«»]/gu, '').replace(/\s+/g, ' ').trim()
-}
-
-/**
- * Знайка says a line: calm and a little slow. Without a Ukrainian voice on the device it stays silent rather than
- * reading Ukrainian with an English voice; the text is still on the screen.
- */
-export async function sayLine(line: string): Promise<void> {
-  if (import.meta.server || !('speechSynthesis' in window)) return
-  const text = spokenLine(line)
-  if (!text) return
-  const voice = pickUkrainianVoice(await voicesReady())
-  if (!voice) return
-  currentAudio?.pause()
-  speechSynthesis.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = voice.lang
-  utterance.voice = voice
-  utterance.rate = 0.9
-  utterance.pitch = 1.1
-  speechSynthesis.speak(utterance)
-}
+/* Знайка does not speak: his lines are only written (docs/game/rules.md, «Без озвучки») */

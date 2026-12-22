@@ -16,19 +16,7 @@ const props = defineProps<{
    * and the bubble floats to its right instead of taking a place in the layout
    */
   overlay?: boolean
-  /** Say every new line aloud, and again on a tap (pages; a lesson decides itself when Знайка speaks) */
-  voice?: boolean
 }>()
-/** A tap on the owl: say the last line again (docs/game/rules.md, «Голос») */
-const emit = defineEmits<{ repeat: [] }>()
-const { muted } = useSounds()
-const say = () => props.voice && props.message && !muted.value && sayLine(props.message)
-watch(() => props.message, say)
-onBeforeUnmount(() => props.voice && stopSpeaking())
-function tap() {
-  emit('repeat')
-  say()
-}
 
 /** A new number on every reaction so the hop / shake animation replays */
 const beat = ref(0)
@@ -44,19 +32,17 @@ const bodyClass = computed(() => {
 <template>
   <!-- overlay: the parent positions this (absolute), which also anchors the floating bubble; no own position here -->
   <div :class="overlay ? '' : 'flex items-end gap-3'">
-    <button
+    <div
       :key="beat"
-      type="button"
-      class="block shrink-0 origin-bottom cursor-pointer drop-shadow-lg"
+      class="block shrink-0 origin-bottom drop-shadow-lg"
       :class="[bodyClass, overlay ? 'w-20 sm:w-32 short:w-16' : small ? 'w-24 sm:w-32 short:w-20' : 'w-40 short:w-20']"
-      aria-label="Знайка, скажи ще раз"
-      @click="tap"
+      aria-hidden="true"
     >
       <ZnaykaOwl
         :mood="mood"
         :flying="mood === 'idle'"
       />
-    </button>
+    </div>
 
     <Transition
       mode="out-in"

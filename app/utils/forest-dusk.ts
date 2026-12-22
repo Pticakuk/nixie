@@ -3,7 +3,7 @@ import type { Item, Pose, Shape, Track } from './stage'
 import { ACORN, BUNNY, BUSH, FOREST_OBSTACLES, MOLE, STUMP, WATER, WOODPECKER, cheeks, eyes, smile } from './forest'
 import { ANT_HEAD, BEETLE, BUD_COLOURS, JUMPER, tulip } from './forest-day'
 import { FROM, TUFT, along, bird, drop, mix, pine, pulse, ridge, round, shut, splash, zzz } from './forest-kit/draw'
-import { lamp } from './meadow'
+import { flyBy } from './forest-glade'
 import { SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
 
@@ -268,10 +268,11 @@ export const NEEDLES = (k: number) => `${Array.from({ length: 30 }, (_, i) => {
   const p = tree(Math.cos(a) * 50 * r, Math.sin(a) * 50 * r, k)
   return `${i ? 'L' : 'M'}${p.x} ${p.y}`
 }).join('')}Z`
-const lampWay: Track = [[4.95, 246, -44], [5.6, HOG, -124, { hop: 34 }], [9.3, HOG, -150], [9.9, 262, -30, { hop: 24 }]]
+/** A yellow maple leaf from the ground: the star on top of the tree */
+const STAR: Shape[] = [line('M0 6L1 17', '#b9803a', 2.6), both('M0 -17L4 -7L11 -12L10 -3L18 -2L11 4L14 11L4 8L0 12L-4 8L-14 11L-11 4L-18 -2L-10 -3L-11 -12L-4 -7Z', '#ffd24d', '#e0a02a', 1.8), line('M0 10V-9M0 3L10 -2M0 3L-10 -2', '#e0a02a', 1.4)]
+const starWay: Track = [[4.6, 250, 4, { r: 70 }], [4.95, 246, -44, { r: 0 }], [5.6, HOG, -122, { hop: 34, r: 360 }], [7.1, HOG, -126, { r: 360 }]]
 const hogFinale: Finale = {
   hero: [[0, WAIT], [1.3, 150], [2, 150, 0, { hop: 16 }], [3.2, 226], [4.4, 226, 0, { face: 1 }], [4.6, 226, 0, { r: -10 }], [4.8, 226, 0, { r: 8 }], [4.95, 226, 0, { hop: 18, face: 1 }], [5.6, 226, 0, { hop: 26, face: 1 }], [8.2, 216, 0, { face: 1 }], [9.2, 216, 0, { hop: 14, hops: 3, face: 1 }], [9.95, 250, 0, { face: 1 }], [11, 250, 0, { hop: 12, hops: 3, face: 1 }]],
-  lantern: t => t < 4.95 || t > 9.9,
   night: t => 0.08 * ramp(t, 6, 7.2),
   back: (t) => {
     const p = poseAt(hogRoll, t)
@@ -285,7 +286,7 @@ const hogFinale: Finale = {
     const sway = t > 7.4 ? Math.sin(t * 4.5) * 3 : 0
     const y = G - 48 - k * 6
     return [
-      { x: 560 - ramp(t, 8, 11) * 190, y: 42 + Math.sin(t * 2) * 5, s: 1.1, r: Math.sin(t * 2) * 8, art: t > 8 ? [fill(oval(0, 14, 40), 'glow'), ...lamp('#7ed07f')] : [] },
+      ...flyBy(t, 8.4, 10.6, { x: [-70, 176], y: [-140, -160] }, 'apple'),
       ...mice(t, false),
       ...(k ? [{ x: HOG, y, o: k, art: [fill(oval(0, -10, 104), 'glow')] }] : []),
       { x: p.x, y: y + p.y, r: turn + sway, art: [both(NEEDLES(k), '#8a5f48', '#6b4636', 3), ...(k ? [{ ...both(NEEDLES(k), '#4fae6e', '#2f7f50', 3), o: k }] : [])] },
@@ -306,11 +307,11 @@ const hogFinale: Finale = {
     ]
   },
   front: (t) => {
-    const l = poseAt(lampWay, t)
+    const star = poseAt(starWay, t)
     const k = ramp(t, 6, 7.1)
     return [
       { x: 284, y: G + 14, art: [fill(oval(0, 0, 40, 9), '#7cc9ef'), { ...fill(oval(16, 1, 13, 5), k ? '#4fae6e' : '#8a5f48'), o: t > 2.4 ? 0.5 : 0 }, line('M-26 -2h16', '#e4f7ff', 2.4)] },
-      ...(t > 4.95 && t < 9.95 ? [{ x: l.x, y: G + l.y - 8, s: 0.82, r: Math.sin(t * 5) * 6, art: [fill(oval(0, 14, 56 + k * 18), 'glow'), ...lamp(GOLD)] }] : []),
+      { x: star.x, y: G + star.y, s: 0.9 + k * 0.25, r: star.r + (t > 5.6 ? Math.sin(t * 5) * 5 : 0), art: [...(k ? [fill(oval(0, 0, 40 * k), 'glow')] : []), ...STAR] },
       ...(k > 0.6 ? ON_NEEDLES.map((thing, i) => ({ x: HOG + tree(thing.x, thing.y, 1).x, y: G - 54 + tree(thing.x, thing.y, 1).y, o: 0.35 + 0.35 * Math.sin(t * 5 + i * 2), art: [fill(oval(0, 0, 19), 'glow')] })) : []),
       ...mice(t, true),
       ...shout('Ой-ой, кочуся-а!', 360, 84, t, 0.5, '#ffe08a', 28), ...shout('Який я смішний…', 320, 92, t, 3.1, '#cfe0ff', 26), ...shout('Хм-м…', 226, 120, t, 4.1, '#fff', 24), ...shout('Ідея!', 222, 112, t, 4.85, '#ffe08a', 30), ...shout('Ялинка!', 320, 34, t, 6.8, '#d9f5b0', 40),
@@ -608,15 +609,15 @@ const foundFinale: Finale = {
     const lids = t > 2.25 && t < 5.7
     const one = t > 3.6
     const wreath = ramp(t, 7.6, 8)
-    const lantern = ramp(t, 8.6, 11)
     return [
-      { x: 560 - lantern * 330, y: 92 + Math.sin(t * 2) * 5, s: 1.3, r: Math.sin(t * 2) * 8, art: lantern ? [fill(oval(0, 14, 52), 'glow'), ...lamp('#7ed07f')] : [] },
+      // low, just over their heads: now he could catch her up
+      ...flyBy(t, 8.4, 10.7, { x: [-70, 330], y: [-120, -138] }, 'bowls', 1),
       // he shuts his eyes when he hides; then opens one of them
       ...(lids ? [{ y: G + p.y, art: [fill(`${oval(eye(22), -24, 5.2)}${one ? '' : oval(eye(13.5), -24, 5.2)}`, '#ffd77d'), line(`M${eye(22) - 4} -23.500q4 3 8 0${one ? '' : `M${eye(13.5) - 4} -23.500q4 3 8 0`}`, INK, 1.9)] }] : []),
       ...(wreath ? [{ x: p.x - 4 * face, y: G + p.y - 24 - (1 - wreath) * 40, o: wreath, art: Array.from({ length: 7 }, (_, i) => (i / 6) * Math.PI + Math.PI).flatMap((a, i) => [fill(oval(Math.cos(a) * 15 + 5, Math.sin(a) * 4 + 12 - Math.sin(-a) * 3, 4.5, 3), GREEN), fill(oval(Math.cos(a) * 15, Math.sin(a) * 4 + 11, 4), [GOLD, '#ff9fbd', '#fff'][i % 3]!)]) }] : []),
       ...(t > 8 && t < 8.9 ? [{ x: 332, y: G - 78, s: 0.8 + pulse(t, 8, 8.9) * 0.4, o: pulse(t, 8, 8.9), art: [fill('M0 12Q-22 -4 -12 -13Q-4 -18 0 -8Q4 -18 12 -13Q22 -4 0 12Z', '#ff8fb1')] }] : []),
       ...(t > 4.3 && t < 5.5 ? [{ x: 246, y: G - 64, o: pulse(t, 4.3, 5.5), art: [drop(0, 0, 3.4, '#a9c9f2')] }] : []),
-      ...(t < 1.9 ? shout('Хр-р… хр-р…', SNAIL, 124, t, 0.9, '#e2d6ff', 22) : []), ...shout('А-а-а…', SNAIL, 112, t, 1.65, '#bfe0ff', 26), ...shout('АПЧХИ!', 290, 72, t, 2.3, '#ffe08a', 42), ...shout('Я виграв?', 320, 122, t, 3.7, '#fff', 26), ...shout('Ти виграв!', 226, 92, t, 5.6, '#ffe08a', 38), ...shout('Ось де ти!', 370, 104, t, 7, '#fff', 30), ...shout('Пробач…', 384, 108, t, 8, '#ffc3d2', 26), ...shout('Я почекаю!', 416, 128, t, 9.85, '#ffe9c4', 28),
+      ...(t < 1.9 ? shout('Хр-р… хр-р…', SNAIL, 124, t, 0.9, '#e2d6ff', 22) : []), ...shout('А-а-а…', SNAIL, 112, t, 1.65, '#bfe0ff', 26), ...shout('АПЧХИ!', 290, 72, t, 2.3, '#ffe08a', 42), ...shout('Я виграв?', 320, 122, t, 3.7, '#fff', 26), ...shout('Ти виграв!', 226, 92, t, 5.6, '#ffe08a', 38), ...shout('Ось де ти!', 370, 104, t, 7, '#fff', 30), ...shout('Пробач…', 384, 108, t, 8, '#ffc3d2', 26), ...shout('Я почекаю!', 372, 128, t, 9.85, '#ffe9c4', 28),
     ]
   },
 }
@@ -667,6 +668,6 @@ const f = FOREST_OBSTACLES as Record<keyof typeof FOREST_OBSTACLES, Obstacle>
 const a: Record<keyof typeof GULLY_OBSTACLES, Obstacle> = GULLY_OBSTACLES
 const b: Record<keyof typeof STUMPS_OBSTACLES, Obstacle> = STUMPS_OBSTACLES
 export const FOREST_DUSK = {
-  gully: { room: ROOMS.gully, finale: hogFinale, lantern: true, obstacles: [a.leafPile, f.bees, a.apple, a.burrs, a.echo, a.metro, f.zip, a.walkingThings] },
-  stumps: { room: ROOMS.stumps, finale: foundFinale, lantern: true, obstacles: [b.stoneBridge, b.sleepyTulips, b.cricket, b.record, b.spiderLift, b.lastRay, b.allHere, b.hopscotch] },
+  gully: { room: ROOMS.gully, finale: hogFinale, obstacles: [a.leafPile, f.bees, a.apple, a.burrs, a.echo, a.metro, f.zip, a.walkingThings] },
+  stumps: { room: ROOMS.stumps, finale: foundFinale, obstacles: [b.stoneBridge, b.sleepyTulips, b.cricket, b.record, b.spiderLift, b.lastRay, b.allHere, b.hopscotch] },
 } satisfies Record<string, Run>

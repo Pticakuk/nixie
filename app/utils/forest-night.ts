@@ -1,11 +1,9 @@
 import type { Finale, FinaleFriend, Obstacle, Room, Run } from './run'
 import type { Item, Pose, Shape, Track } from './stage'
-import { ACORN, BEAVER, BUNNY, OWL, SQUIRREL, STUMP, THICKET, cheeks, eyes, mushroom, smile } from './forest'
+import { ACORN, BUNNY, OWL, STUMP, THICKET, cheeks, eyes, mushroom, smile } from './forest'
 import { JUMPER } from './forest-day'
-import { NEEDLES } from './forest-dusk'
+import { MAGPIE_SITTING, MAGPIE_WING, NEST, TALL_PINE, brood, flyBy, spoonItems, word } from './forest-glade'
 import { FROM, PEBBLES, TUFT, along, drop, mix, pine, pulse, ridge, round, shut, splash, zzz } from './forest-kit/draw'
-import { bigLantern, sparkle } from './house'
-import { lamp } from './meadow'
 import { FOLLOW, SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
 
@@ -149,12 +147,11 @@ const THICKET_OBSTACLES = {
       ]
     },
   },
-  /** One little lantern behind a blue shell lights up a whole cave */
+  /** So dark in the cave, and then the blue shell of Тихон begins to shine */
   shellLamp: {
     seconds: 2.95,
     hero: [[0, WAIT], [0.5, 118], [0.75, 134], [0.9, 128, 0, { face: -1 }], [1.15, 134, 0, { face: 1 }], [2.3, 292], [2.95, END]],
     friend: snail([[0, FOLLOW], [0.6, 88], [1.15, 94], [2.3, 248], [2.95, REST]]),
-    lantern: t => t < 0.85 || t > 2.4,
     back: (t, w) => {
       const on = ramp(t, 0.9, 1.3) * (1 - ramp(t, 2.25, 2.55))
       const at = poseAt([[0, 94], [1.15, 94], [2.3, 248]], t).x - 4
@@ -182,7 +179,7 @@ const THICKET_OBSTACLES = {
       const on = ramp(t, 0.85, 1) * (1 - ramp(t, 2.3, 2.42))
       const at = poseAt([[0, 94], [1.15, 94], [2.3, 248]], t).x
       return [
-        ...(on ? [{ x: at - 30, y: G - 32, s: 0.62, o: on, art: [fill(oval(0, 14, 34), 'glow'), ...lamp(GOLD)] }, { x: at - 4, y: G - 22, o: on * 0.5, art: [fill(oval(0, 0, 13), '#d9f5ff')] }] : []),
+        ...(on ? [{ x: at - 4, y: G - 22, o: on, art: [fill(oval(0, 0, 24 + Math.sin(t * 9) * 2), '#a9e4ff', 0.35), fill(oval(0, 0, 13), '#eafaff', 0.6)] }] : []),
         ...shout('Ого-о-о!', 196, 60, t, 1.25, '#bfeaff', 34),
       ]
     },
@@ -319,7 +316,19 @@ const climber = (t: number): Pose => {
   if (t < 8) return poseAt([[7, 144, -136], [8, BED + 8, -60, { hop: 40 }]], t)
   return { x: BED + 8, y: -snore(t) + 1 - Math.max(0, Math.sin((t - 8) * 2.7)) * 9, r: Math.sin(t * 2.7) * 4, s: 1, o: 1, face: 1, moving: false }
 }
+const FAR = { x: 436, s: 0.56 }
+const FAR_PINE = (t: number): Item[] => {
+  const nest = { x: FAR.x - NEST.x * FAR.s, y: G + NEST.y * FAR.s }
+  const home = t > 10.2
+  return [
+    { x: FAR.x, y: G, s: FAR.s, flip: true, art: TALL_PINE(true) },
+    ...(home ? [{ x: nest.x + 12, y: nest.y - 2, s: FAR.s, flip: true, art: MAGPIE_SITTING('happy') }] : flyBy(t, 8.4, 10.2, { x: [-70, nest.x], y: [-150, nest.y - G - 12] }, 'nothing', FAR.s)),
+    ...brood(0, 0, i => ramp(t, 9.7 + i * 0.08, 10 + i * 0.08), i => pulse((t * 2.2 + i * 0.3) % 1, 0, 1)).map(item => ({ ...item, x: nest.x + (item.x ?? 0) * FAR.s, y: nest.y + (item.y ?? 0) * FAR.s, s: (item.s ?? 1) * FAR.s })),
+  ]
+}
 const bearFinale: Finale = {
+  // everybody sleeps here, and somebody comes home over there
+  cam: [[8.7, 240], [10.2, 350, -22, { s: 1.6 }], [11, 350, -22, { s: 1.6 }]],
   night: t => 0.1 + 0.2 * ramp(t, 7, 9),
   hero: (t) => {
     if (t < 8) return poseAt([[0, WAIT], [1.6, 168], [2.1, 168, 0, { hop: 52, face: 1 }], [2.3, 168, 0, { face: 1 }], [2.8, 168, 0, { hop: 60, face: 1 }], [3.5, 196, 0, { face: -1 }], [5.9, 196, 0, { face: -1 }], [6.3, 196, 0, { hop: 22, face: 1 }], [7.2, 222], [8, BED - 40, -56, { hop: 34 }]], t)
@@ -331,9 +340,8 @@ const bearFinale: Finale = {
     const down = ramp(t, 7.2, 7.8)
     const toy = poseAt(toyWay, t)
     return [
-      // just behind the next pines
-      { x: 452, y: 96 + Math.sin(t * 1.6) * 3, s: 1.5, r: Math.sin(t * 1.6) * 5, art: [fill(oval(0, 14, 50), 'glow'), ...lamp('#7ed07f')] },
-      { x: 462, y: G, s: 1.1, art: pine('#4b5f7e', '#5f7594', '#4a3f66') },
+      // the tallest pine is just behind the bear, and there she comes home with an empty spoon
+      ...FAR_PINE(t),
       { x: 104, y: G, art: [both('M-20 6Q-13 -60 -16 -300H16Q13 -60 22 6Z', '#86617f', '#594062', 3.5), line('M-4 -60v-30M5 -190v-26', '#594062', 3), line('M12 -138Q52 -144 88 -132', '#86617f', 9), fill(`${oval(102, -131, 15, 9)}${oval(90, -142, 12, 8)}${oval(88, -122, 11, 7)}${oval(34, -147, 11, 7)}${oval(60, -131, 11, 7)}`, '#4b6d66')] },
       ...(t > 2.95 ? [{ y: G, art: [line(`M84 -2V${climber(Math.min(t, 5)).y}`, '#e6ecff', 4, 0.8)] }] : []),
       ...(down < 1 ? [{ x: 350, y: G, r: t < 1 ? Math.sin(t * 6) * 4 : t > 3 && t < 5.7 ? Math.sin(t * 9) * 1.2 : 0, o: 1 - down, art: BEAR_UP(t, t > 6.5) }] : []),
@@ -349,7 +357,7 @@ const bearFinale: Finale = {
       // a leaf for a blanket
       ...(cover ? [{ x: BED - 4, y: G - mix(120, snore(t) * 0.42, cover), o: cover, r: -4, art: [both('M-66 10Q-30 -24 12 -20Q50 -18 66 8Q30 22 -8 20Q-44 22 -66 10Z', '#5fa06c', '#3f7a52', 2.5), line('M-60 9Q0 2 60 7M-28 4l-8 -12M0 3l-4 -16M26 3l4 -13', '#3f7a52', 2)] }] : []),
       ...(t > 3.4 && t < 5.7 ? [{ x: 206, y: G - 58, o: 0.5 + 0.5 * Math.sin(t * 9), art: [line('M0 -5V-13M7 -2l6 -6M-7 -2l-6 -6', GOLD, 3)] }] : []),
-      ...shout('Хнюп…', 350, 60, t, 0.5, '#8fd1f2', 26), ...shout('Високо!', 190, 92, t, 2.5, '#ffc3d2', 26), ...shout('Чвяк… чвяк…', 78, 60, t, 3.6, '#d9f5b0', 24), ...shout('Дійшов!', 166, 34, t, 5.1, '#ffe08a', 34), ...shout('Мій зайчик!', 344, 50, t, 6.6, '#ffc3d2', 34), ...shout('На добраніч…', 240, 66, t, 9.9, '#e2d6ff', 28),
+      ...shout('Хнюп…', 350, 60, t, 0.5, '#8fd1f2', 26), ...shout('Високо!', 190, 92, t, 2.5, '#ffc3d2', 26), ...shout('Чвяк… чвяк…', 78, 60, t, 3.6, '#d9f5b0', 24), ...shout('Дійшов!', 166, 34, t, 5.1, '#ffe08a', 34), ...shout('Мій зайчик!', 344, 50, t, 6.6, '#ffc3d2', 34), ...shout('На добраніч…', 200, 66, t, 9.2, '#e2d6ff', 28), ...shout('Пі-пі-пі!', 392, 66, t, 10.1, '#fff6cf', 24),
       ...(t > 8 ? zzz(BED + 112, G - 62, t * 1.5).map(z => ({ ...z, s: z.s! * 1.7 })) : []),
     ]
   },
@@ -357,7 +365,7 @@ const bearFinale: Finale = {
 
 /* ---------- Lesson 8: the lake at night ---------- */
 
-const fly = (x: number, y: number, size = 3, o = 1): Item => ({ x, y, o, art: [fill(oval(0, 0, size * 4), 'glow'), fill(oval(0, 0, size), '#fff6cf')] })
+export const fly = (x: number, y: number, size = 3, o = 1): Item => ({ x, y, o, art: [fill(oval(0, 0, size * 4), 'glow'), fill(oval(0, 0, size), '#fff6cf')] })
 /** Night water with the light of the moon on it */
 const LAKE = (from: number, to: number, w: number): Item => ({ art: [
   fill(`M${from} ${G + 10}${Array.from({ length: 5 }, () => `q${(to - from) / 20} ${-4 + Math.sin(w * 2) * 2} ${(to - from) / 10} 0t${(to - from) / 10} 0`).join('')}V900H${from}Z`, '#2b4f93'),
@@ -409,6 +417,8 @@ const bar = (t: number, side: 1 | -1) => -20 + side * tilt(t) * 18
 const hopOn: Track = [[0, FOLLOW], [0.35, 40, -10, { hop: 10 }], [0.78, 92, -2, { hop: 92 }]]
 
 const brave: Track = [[0, WAIT], [0.4, 82], [0.75, 88], [1, 90, 0, { hop: 6 }], [1.5, 96], [2.4, 300], [2.95, END]]
+/** Hides behind the hero; then his shell shines, and it is not so terrible any more */
+const shy: Track = [[0, FOLLOW], [0.5, 26], [0.75, 18, 0, { face: 1 }], [1.4, 30], [1.9, 130], [2, 136, 0, { r: 10 }], [2.15, 140], [2.65, 282], [2.95, REST]]
 const ONLOOKERS = [{ x: 150, y: 0, s: 0.95 }, { x: 178, y: -4, s: 0.75 }, { x: 206, y: 2, s: 1 }, { x: 236, y: -3, s: 0.8 }, { x: 264, y: 1, s: 0.92 }, { x: 292, y: -2, s: 0.7 }]
 const ROPE = (x: number) => -176 + (x - 122) * 0.24
 const zipX = (t: number) => poseAt([[0, 128], [0.95, 128], [1.95, 300], [2.95, 304]], t).x
@@ -546,7 +556,7 @@ const LAKE_OBSTACLES = {
   eyesInTheDark: {
     seconds: 2.95,
     hero: brave,
-    friend: snail([[0, FOLLOW], [0.5, 26], [0.75, 18, 0, { face: 1 }], [1.4, 30], [1.9, 130], [2, 136, 0, { r: 10 }], [2.15, 140], [2.65, 282], [2.95, REST]]),
+    friend: snail(shy),
     back: (t, w) => {
       const light = ramp(t, 0.8, 1.2)
       return [
@@ -565,13 +575,12 @@ const LAKE_OBSTACLES = {
     },
     front: (t) => {
       const up = ramp(t, 0.72, 0.95) * (1 - ramp(t, 1.5, 1.75))
-      const x = poseAt(brave, t).x
+      const shell = poseAt(shy, t)
       return [
-        ...(up ? [{ x: x + 26, y: G - mix(34, 74, up), s: 0.75, o: up, art: [fill(oval(0, 14, 70 * up), 'glow'), line('M0 -10L-10 30', '#c9592f', 4), ...lamp(GOLD)] }] : []),
+        ...(up ? [{ x: shell.x - 4, y: G - 22, o: up, art: [fill(oval(0, 0, 60 * up), '#a9e4ff', 0.22), fill(oval(0, 0, 32 * up), '#c9f0ff', 0.35), fill(oval(0, 0, 13), '#eafaff', 0.6), line('M0 -26V-35M19 -19L25 -25M-19 -19L-25 -25', '#d9f5ff', 3.4)] }] : []),
         ...shout('Хто тут?', 92, 104, t, 0.25, '#cfe0ff', 24), ...shout('Це ми!', 218, 92, t, 1.1, '#ffe08a', 34), ...shout('Пі!', 178, 116, t, 1.65, '#ffc3d2', 22),
       ]
     },
-    lantern: t => t < 0.72 || t > 1.75,
   },
   /** The rope of the afternoon is a garland now */
   zipTwo: {
@@ -602,7 +611,7 @@ const LAKE_OBSTACLES = {
       const x = zipX(t)
       return [
         ...(t > 0.9 ? [{ x: x + 14, y: G + ROPE(x + 14) + 1, o: 1 - ramp(t, 2.1, 2.5), art: [both('M-24 4Q-15 -11 0 -9Q16 -11 24 4Q0 -2 -24 4Z', '#8fd16a', LEAF, 2)] }] : []),
-        // grass sparkles where the lantern brakes
+        // grass sparkles where the skateboard brakes
         ...(t > 1.95 && t < 2.5 ? Array.from({ length: 6 }, (_, i) => ({ x: 306 + i * 7 + (t - 1.95) * 30, y: G - 4 - ((t * 90 + i * 11) % 22), art: [fill(oval(0, 0, 2.2), GOLD)] })) : []),
         ...shout('Ві-і-і!', 236, 28, t, 1, '#fff', 30), ...shout('Ві-і-і!', 206, 172, t, 1.3, '#bfe8ff', 26),
       ]
@@ -629,96 +638,67 @@ const LAKE_OBSTACLES = {
   },
 } satisfies Record<string, Obstacle>
 
-/* ---------- Finale 8: the dragon of fireflies ---------- */
+/* ---------- Finale 8: Тихон looks into the nest ---------- */
 
-const TOP = { x: 404, y: 40 }
-/** It stands on the very top of the pine, so it needs no cord */
-const topLantern = (t: number, on: number): Item => {
-  const { art } = bigLantern(TOP.x, TOP.y, on, '#7ccf8a')
-  return { ...TOP, s: 0.85, r: Math.sin(t * 1.5) * 3, art: art?.filter((_, i) => i !== (on ? 1 : 0)) }
+const PINE = 330
+const CLIMB = PINE - 12
+const NEST_AT = { x: PINE + NEST.x, y: G + NEST.y }
+/** The beaks look out one by one, a child has the time to count them */
+const beakAt = (i: number) => 7.9 + i * 0.34
+/** He comes to the pine, sticks to the trunk and climbs it slowly, with stops, up to the bough with the nest */
+const tihon = (t: number): Pose => {
+  if (t < 3.6) return poseAt([[0, FOLLOW], [1.2, 270], [2, 270, 0, { face: 1 }], [3.2, 270, 0, { face: 1 }], [3.6, CLIMB, 0, { face: 1 }]], t)
+  if (t < 7.3) {
+    const up = ramp(t, 3.8, 7.2)
+    return { x: CLIMB, y: -146 * (up - Math.sin(up * Math.PI * 6) * 0.025), r: -90, s: 1, o: 1, face: 1, moving: true }
+  }
+  return poseAt([[7.3, CLIMB, -146, { r: -90 }], [7.7, PINE + 2, NEST.y + 2], [11, PINE + 2, NEST.y + 2]], t)
 }
-/** Where the dragon's head is: comes together, circles over the lake, stops beside the lantern */
-const dragonAt = (t: number) => {
-  const wait = { x: 246, y: 118 }
-  const a = (t - 4.6) * 2.1
-  const round1 = { x: 220 + 138 * Math.sin(a), y: 96 - 46 * Math.sin(a * 2) }
-  const near = { x: 344, y: 74 + Math.sin(t * 3) * 3 }
-  const k = ramp(t, 4.2, 5)
-  const j = ramp(t, 7.2, 8.1)
-  return { x: mix(mix(wait.x, round1.x, k), near.x, j), y: mix(mix(wait.y, round1.y, k), near.y, j) }
-}
-/** The place of a bead of the body `lag` beads behind the head; a still dragon lies in waves */
-const bead = (t: number, i: number) => {
-  const p = dragonAt(t - i * 0.075)
-  const head = dragonAt(t)
-  const moved = Math.min(1, Math.hypot(p.x - head.x, p.y - head.y) / (i * 5 + 1))
-  return { x: mix(head.x - i * 8.5, p.x, moved), y: mix(head.y + Math.sin(i * 0.7 + t * 3) * 7 + i * 0.6, p.y, moved) }
-}
-const rider = (t: number, i: number, home: number, leave: number): Pose => {
-  const up = ramp(t, 4, 4.6)
-  const down = ramp(t, leave, leave + 0.7)
-  const b = bead(t, i)
-  const k = up * (1 - down)
-  const to = down ? home + 40 : home
-  return { x: mix(to, b.x, k), y: mix(0, b.y - G - 8, k) - pulse(t, 4, 4.6) * 18, r: 0, s: 1, o: 1, face: t > 4.6 && t < 7.4 && bead(t, 0).x < bead(t, 2).x ? -1 : 1, moving: false }
-}
-const FRIENDS: { x: number, art: Shape[], s: number, at: number, flip?: boolean }[] = [
-  { x: 32, art: BUNNY, s: 1, at: 9.1 }, { x: 78, art: SQUIRREL, s: 1.05, at: 9.25, flip: true }, { x: 130, art: BEAVER, s: 0.95, at: 9.4 },
-]
-const dragonFinale: Finale = {
-  hero: t => t < 4 ? poseAt([[0, WAIT], [1.1, 204], [1.5, 204], [2, 204, 0, { hop: 64, face: 1 }], [2.3, 204, 0, { face: -1 }], [2.8, 204, 0, { face: -1 }], [3, 204, 0, { face: 1 }], [4, 204, 0, { face: 1 }]], t) : rider(t, 3, 204, 9.1),
-  still: [4, 11],
-  lantern: t => t < 8.1,
-  friend: snail(t => t < 4 ? poseAt([[0, FOLLOW], [1.2, 150], [1.6, 156], [2.2, 164], [2.6, 152, 0, { face: 1 }], [4, 152, 0, { face: 1 }]], t) : rider(t, 7, 152, 9.2)),
+const lakeFinale: Finale = {
+  // runs to the pine and climbs it twice, and twice slides down; then stands below and holds his fists
+  hero: [[0, WAIT], [1.1, 288], [1.5, 288, 0, { face: 1 }], [1.8, 310, 0, { face: 1 }], [2.3, 312, -58, { r: -80, face: 1 }], [2.6, 312, 0, { r: -16, face: 1 }], [2.8, 308, 0, { face: 1 }], [3.1, 312, -70, { r: -80, face: 1 }], [3.4, 312, 0, { r: -16, face: 1 }], [3.8, 270, 0, { face: 1 }], [8, 270, 0, { face: 1 }], [9.6, 270, 0, { hop: 12, hops: 5, face: 1 }], [11, 270, 0, { face: 1 }]],
+  friend: snail(tihon, t => t < 3.6 || t > 7.3),
+  // closer to the nest: a child counts the beaks
+  cam: [[6.3, 240], [7.7, 378, -104, { s: 1.9 }], [11, 378, -104, { s: 1.9 }]],
+  // the picture goes dark softly, and the ending of the tale begins (forest-ending.ts)
+  night: t => ramp(t, 10.6, 11),
   back: (t) => {
-    const on = ramp(t, 8.6, 9.1)
-    const burst = Math.max(0, t - 9.8)
+    const me = tihon(t)
+    // the mother is back at once: she is afraid for them
+    const near = ramp(t, 9.7, 10.1)
     return [
-      { x: TOP.x, y: G, art: [line('M0 4V-60', '#4d3d66', 18), ...[0, 1, 2, 3].map(i => both(`M${-62 + i * 12} ${-26 - i * 34}Q0 ${-12 - i * 34} ${62 - i * 12} ${-26 - i * 34}Q${24 - i * 4} ${-52 - i * 34} ${16 - i * 3} ${-72 - i * 34}H${-16 + i * 3}Q${-24 + i * 4} ${-52 - i * 34} ${-62 + i * 12} ${-26 - i * 34}Z`, ['#2f6a60', '#34746a', '#3a7e72', '#41897a'][i]!, '#5aa08e', 2))] },
-      topLantern(t, 0),
-      // fireflies come from everywhere
-      ...Array.from({ length: 26 }, (_, i): Item => {
-        const gather = ramp(t, 2.1 + (i % 5) * 0.16, 3.4 + (i % 5) * 0.12)
-        const own = { x: (i * 137) % 470 + Math.sin(t * 2 + i) * 14, y: 20 + (i * 67) % 150 + Math.cos(t * 1.7 + i) * 12 }
-        const b = bead(t, i)
-        const size = mix(3, Math.max(3, 11 - Math.abs(i - 5) * 0.45), gather)
-        const a = i * 2.4
-        return fly(mix(own.x, b.x, gather) + Math.cos(a) * burst * 190, mix(own.y, b.y, gather) + Math.sin(a) * burst * 130 - burst * 40, mix(size, 2.6, Math.min(1, burst * 2)), burst ? Math.max(0.5, 1 - burst * 0.5) : 1)
-      }).reverse(),
-      ...(on ? [{ x: 240, y: 130, o: on * 0.2, art: [fill('M-1200 -900H1200V900H-1200Z', '#7ed07f')] }, { x: TOP.x, y: TOP.y + 16, o: on, art: [{ ...fill(oval(0, 0, 60 + on * 130), '#9af0a0'), o: 0.14 }, { ...fill(oval(0, 0, 40 + on * 60), '#c6ffc0'), o: 0.22 }] }] : []),
-      ...FRIENDS.map(f => ({ x: f.x, y: G + 2 - Math.abs(Math.sin(t * 6 + f.x)) * 9, s: f.s * ramp(t, f.at, f.at + 0.35), flip: f.flip, art: t > f.at ? f.art : [] })),
-      // the hedgehog, and the bear who is more asleep than awake
-      ...(t > 9.5 ? [{ x: 318, y: G - 28, s: 0.62 * ramp(t, 9.5, 9.85), art: [both(NEEDLES(0), '#8a5f48', '#6b4636', 3), fill(oval(0, 10, 25, 28), '#f0d3ac'), shut(3, 9), fill(oval(0, 12, 5, 4), INK), cheeks(14, 17), smile(20)], r: Math.sin(t * 6) * 4 }] : []),
-      ...(t > 9.6 ? [{ x: 440, y: G + 4, s: 0.66 * ramp(t, 9.6, 10), art: [...BEAR_UP(t, true)] }, { x: 438, y: G - 12, s: 0.5 * ramp(t, 9.6, 10), art: BUNNY }] : []),
+      { x: PINE, y: G, art: TALL_PINE(true) },
+      // the silvery trace he leaves on the trunk
+      ...(t > 3.8 ? [{ y: G, art: [line(`M${CLIMB} -2V${Math.max(me.y, -146)}`, '#e6ecff', 4, 0.8)] }] : []),
+      ...(t > 9.4 ? [{ x: NEST_AT.x + mix(70, 22, near), y: NEST_AT.y - 6 - (1 - near) * 40, flip: true, art: MAGPIE_SITTING('afraid', near) }] : []),
+      ...brood(NEST_AT.x, NEST_AT.y, i => ramp(t, beakAt(i), beakAt(i) + 0.2), i => (t > 9.8 ? 0.2 : 0.55 + 0.45 * Math.sin(t * 9 + i * 1.7))),
+      ...(t > 9.4 ? [{ x: NEST_AT.x + mix(70, 22, near), y: NEST_AT.y - 6 - (1 - near) * 40, flip: true, art: MAGPIE_WING(near) }] : []),
+      ...(t > 9.4 ? spoonItems({ x: NEST_AT.x + 4, y: NEST.y - 12 - (1 - near) * 40, r: 5 }, 'grains') : []),
     ]
   },
   front: (t) => {
-    const head = dragonAt(t)
-    const left = t > 4.6 && t < 7.4 && dragonAt(t - 0.1).x > head.x
-    const o = ramp(t, 3.2, 3.8) * (1 - ramp(t, 9.8, 10.1))
-    const on = ramp(t, 8.6, 9.1)
-    const bow = pulse(t, 3.7, 4.2) * 14
-    const blink = pulse(t, 3.4, 3.6) > 0.3 || pulse(t, 8.2, 8.4) > 0.3
-    const give = ramp(t, 8.05, 8.6)
-    const from = bead(t, 3)
+    const me = tihon(t)
+    const come = ramp(t, 3.4, 4.4)
     return [
-      ...(o
-        ? [{ x: head.x, y: head.y, s: 1.25, flip: left, o, r: left ? -bow : bow, art: [
-            fill(oval(4, 0, 48), 'glow'), line('M-8 -12L-18 -28M4 -14L0 -32', GOLD, 4), line('M-14 10Q-24 14 -26 24', GOLD, 3),
-            both('M-18 -6Q-14 -18 4 -17Q14 -16 18 -8Q36 -8 36 2Q34 12 14 13Q-18 16 -18 -6Z', '#ffe08a', '#fff6cf', 2), ...(blink ? [line('M1 -7q4 -4 8 0', INK, 2.4)] : [fill(oval(5, -7, 4, 5), INK), fill(oval(6.4, -9, 1.5), '#fff')]), line('M16 6q8 3 16 -1', INK, 2.4), fill(oval(8, 4, 4, 2.6), '#ff8fb1'),
-          ] }]
+      // fireflies fly to him and light his way up
+      ...(t > 3.4
+        ? Array.from({ length: 14 }, (_, i): Item => {
+            const a = t * (1.6 + (i % 3) * 0.3) + i * 0.9
+            const far = { x: (i * 137) % 470, y: 30 + (i * 67) % 150 }
+            const wide = 1 + ramp(t, 7.2, 8.2) * 0.9
+            const near = { x: me.x + Math.cos(a) * (26 + (i % 4) * 8) * wide, y: G + me.y - 12 + Math.sin(a) * (22 + (i % 3) * 7) * wide }
+            return fly(mix(far.x, near.x, come), mix(far.y, near.y, come), 2.6 + (i % 3) * 0.6, 0.6 + 0.4 * Math.sin(t * 6 + i))
+          })
         : []),
-      // the little light goes into the big one
-      ...(t > 8.05 && t < 8.75 ? [{ x: mix(from.x, TOP.x, give), y: mix(from.y - 20, TOP.y + 14, give) - pulse(t, 8.05, 8.6) * 24, s: 0.7 * (1 - give * 0.5), o: 1 - ramp(t, 8.6, 8.75), art: [fill(oval(0, 14, 40), 'glow'), ...lamp(GOLD)] }] : []),
-      ...(on ? [topLantern(t, on), ...sparkle(t, TOP.x, TOP.y + 18, 8)] : []),
-      ...shout('Згас…', 340, 60, t, 0.9, '#cfe0ff', 26), ...shout('Високо…', 200, 92, t, 2, '#ffc3d2', 26), ...shout('Блим!', 240, 70, t, 3.1, '#ffe08a', 36), ...shout('Ура-а-а!', 220, 46, t, 5.2, '#ffe08a', 34), ...shout('Світи!', 330, 130, t, 8.5, '#d9f5b0', 36),
+      ...[0, 1, 2, 3, 4].flatMap(i => word(String(i + 1), NEST_AT.x - 26 + i * 13, NEST_AT.y - 46, ramp(t, beakAt(i), beakAt(i) + 0.15) * (1 - ramp(t, 9.5, 9.7)), '#fff', 17)),
+      ...shout('Пі-пі-пі!', 390, 6, t, 1.4, '#fff6cf', 24), ...shout('Високо…', 262, 100, t, 1.1, '#cfe0ff', 26), ...shout('Ой!', 306, 120, t, 2.55, '#ffc3d2', 30), ...shout('Ох…', 306, 120, t, 3.35, '#cfe0ff', 28), ...shout('Пі-пі!', 392, 6, t, 5.4, '#fff6cf', 24), ...shout('Ой!', 436, -10, t, 9.9, '#fff', 18),
     ]
   },
 }
 
 /* ---------- Places ---------- */
 
-const STARS = (c: number, w: number, n: number): Item[] => Array.from({ length: n }, (_, i) => ({
+export const NIGHT_STARS = (c: number, w: number, n: number): Item[] => Array.from({ length: n }, (_, i) => ({
   x: ((i * 89 - c * 0.02) % 1340 + 1340) % 1340 + FROM, y: -120 + (i * 53) % 210, s: 0.7 + (i % 3) * 0.25, o: 0.55 + 0.4 * Math.sin(w * (0.8 + (i % 4) * 0.2) + i), art: [i % 5 ? fill(oval(0, 0, 1.8), '#fff') : fill('M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z', '#fff6cf')],
 }))
 const trunk = (f: string, edge: string, w: number): Shape[] => [fill(`M${-w * 1.7} 4Q${-w * 0.9} -18 ${-w} -70V-420H${w}V-70Q${w * 0.9} -18 ${w * 1.7} 4Z`, f), line(`M${-w * 0.4} -60v-46M${w * 0.35} -110v-38M${-w * 0.2} -170v-30`, edge, 3)]
@@ -726,11 +706,11 @@ const FERN: Shape[] = [line('M0 2Q-4 -18 -20 -24M0 2Q0 -26 3 -34M0 2Q6 -18 23 -2
 const GLOWCAP: Shape[] = [{ ...fill(oval(0, -14, 24), '#6fd8c4'), o: 0.2 }, both(box(-4, -12, 8, 14, 3), '#d9f0ea', '#9fc9c0', 1.4), both('M-13 -9Q-11 -22 0 -22Q11 -22 13 -9Q0 -5 -13 -9Z', '#6fd8c4', '#c6fff2', 1.6), fill(`${oval(-4, -15, 2)}${oval(5, -13, 2)}`, '#eafffa')]
 
 const ROOMS = {
-  /** Between day and night: violet trunks and the first stars; only around the little lantern is it warm */
+  /** Between day and night: violet trunks and the first stars; only the blue shell of Тихон gives light */
   thicket: {
     wall: '#8d74b4', sky: ['#4a4a9a', '#9a7cc0', '#f0a8b4'], stripe: '', floor: '#6a8c7a', board: '#93b394', pit: '#332f5c', dusk: 0.12,
     far: (c, w) => [
-      ...STARS(c, w, 26),
+      ...NIGHT_STARS(c, w, 26),
       ridge(c * 0.05, 168, '#a584b8', 300, 60),
       ...along(c * 0.1, 88, 1, [trunk('#957bb0', '#8369a0', 9), trunk('#a087b8', '#8d74a8', 12)]),
       { x: Math.sin(w * 0.3) * 18 - (c * 0.14) % 300, y: 182, o: 0.35, art: [fill([0, 1, 2, 3, 4, 5].map(i => box(-420 + i * 300, (i % 2) * -18, 210, 13, 6.5)).join(''), '#f5d6e6')] },
@@ -743,7 +723,7 @@ const ROOMS = {
   lake: {
     wall: '#2c4585', sky: ['#1b2460', '#35559c', '#7fb0cf'], stripe: '', floor: '#48807a', board: '#7db59c', pit: '#1a2450', dusk: 0.06,
     far: (c, w) => [
-      ...STARS(c, w, 34),
+      ...NIGHT_STARS(c, w, 34),
       { x: 318 - Math.min(c, 2600) * 0.02, y: 56, art: [{ ...fill(oval(0, 0, 96), '#fff6cf'), o: 0.12 }, { ...fill(oval(0, 0, 62), '#fff6cf'), o: 0.2 }, fill(oval(0, 0, 40), '#fff3c4'), fill(`${oval(-13, -8, 7, 6)}${oval(12, 10, 9, 7)}${oval(10, -16, 4.5)}`, '#eddc9c')] },
       ridge(c * 0.05, 150, '#3d6296', 320, 60),
       ...along(c * 0.1, 70, 0.56, [pine('#2f5486', '#3f6798', '#2a3f6c'), round('#345c8c', '#4470a0', '#2a3f6c')], 162),
@@ -763,6 +743,6 @@ const ROOMS = {
 const a: Record<keyof typeof THICKET_OBSTACLES, Obstacle> = THICKET_OBSTACLES
 const b: Record<keyof typeof LAKE_OBSTACLES, Obstacle> = LAKE_OBSTACLES
 export const FOREST_NIGHT = {
-  thicket: { room: ROOMS.thicket, finale: bearFinale, lantern: true, light: 84, obstacles: [a.skateboard, a.cliff, a.coneRain, a.shellLamp, a.thornTunnel, a.twoInHollow, a.owlTrain, a.bigSteps] },
-  lake: { room: ROOMS.lake, finale: dragonFinale, lantern: true, light: 96, obstacles: [b.glowMushrooms, b.upsideDown, b.shellBoat, b.moth, b.seesawTwo, b.eyesInTheDark, b.zipTwo, b.fireflyPath] },
+  thicket: { room: ROOMS.thicket, finale: bearFinale, light: 84, obstacles: [a.skateboard, a.cliff, a.coneRain, a.shellLamp, a.thornTunnel, a.twoInHollow, a.owlTrain, a.bigSteps] },
+  lake: { room: ROOMS.lake, finale: lakeFinale, light: 96, obstacles: [b.glowMushrooms, b.upsideDown, b.shellBoat, b.moth, b.seesawTwo, b.eyesInTheDark, b.zipTwo, b.fireflyPath] },
 } satisfies Record<string, Run>

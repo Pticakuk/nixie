@@ -1,11 +1,10 @@
 import type { Finale, Obstacle, Room, Run } from './run'
 import type { Item, Shape } from './stage'
-import { BEE, BUNNY, BUSH, FLOWERS, FOREST_OBSTACLES, MOLE, cheeks, eyes, smile } from './forest'
+import { BEE, BUNNY, BUSH, FLOWERS, FOREST_OBSTACLES, MOLE, STUMP, cheeks, eyes, smile } from './forest'
+import { GRAIN, MAGPIE_FEATHER, MAGPIE_SITTING, flyBy, magpie, spoonItems, word } from './forest-glade'
 import { FROM, PEBBLES, TUFT, along, asleep, bird, blade, drop, mix, pine, pulse, ridge, round, shut, splash, zzz } from './forest-kit/draw'
 import { candyColor } from './look'
-import { gust, lamp } from './meadow'
 import { SLOT, WAIT, shout } from './run'
-import { windy } from './sky'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
 
 /**
@@ -408,49 +407,53 @@ const ROOMS = {
   },
 } satisfies Record<string, Room>
 
-/* ---------- Finale 1: the Wind takes the lanterns away ---------- */
+/* ---------- Finale 1: five grains, and a feather that tickles ---------- */
 
-const ROPE_LAMPS = [{ x: 108, s: 0.8, c: 0 }, { x: 156, s: 1, c: 3 }, { x: 292, s: 1, c: 1 }, { x: 340, s: 0.9, c: 4 }, { x: 384, s: 0.75, c: 2 }]
-const BIG_TREE: Shape[] = [both('M-17 6Q-9 -60 -13 -150H13Q9 -60 19 6Z', '#a8714b', DARK, 3), line('M-4 -40q-5 -24 0 -48M5 -20q4 -18 0 -34', DARK, 2, 0.5), fill(`${oval(-40, -160, 46, 34)}${oval(42, -164, 44, 34)}${oval(0, -196, 56, 44)}`, '#6db584'), fill(`${oval(-24, -206, 20, 12)}${oval(38, -178, 14, 9)}${oval(-50, -168, 12, 8)}`, '#93cf9c')]
-const MOSS: Shape[] = [fill(`${oval(-34, 0, 26, 14)}${oval(36, 0, 28, 13)}${oval(0, -2, 40, 19)}`, '#6fb35f'), fill(`${oval(-20, -8, 14, 6)}${oval(16, -11, 16, 6)}`, '#95cc78')]
-/** Where the green lantern hangs, pulls and flies */
-const greenAt = (t: number) => poseAt([[0, 224, -124], [4.2, 224, -124], [4.7, 244, -126], [5.8, 336, -196], [6.2, 340, -200], [7.6, 520, -330, { s: 0.35 }]], t)
-
-const windFinale: Finale = {
-  hero: [[0, WAIT], [1.1, 168], [1.9, 168, 0, { hop: 20, hops: 2 }], [3.3, 168], [3.9, 196, 0, { r: -5 }], [4.3, 224, -44, { hop: 8 }], [4.7, 244, -46, { r: 8 }], [5.8, 336, -116, { r: 18 }], [6.15, 340, -118, { r: -8 }], [6.7, 322, -10], [7, 322, -16], [7.2, 322, -10], [8, 322, -10], [8.7, 276, 0, { face: -1 }], [9.4, 276, 0, { face: 1 }], [9.9, 276, 0, { hop: 10, face: 1 }], [11, 372, 0, { hop: 18, hops: 3 }]],
-  still: [4.2, 7.9],
+/** The stump where the magpie gathers grains; five of them are left on it */
+const TABLE_STUMP = { x: 300, h: 34 }
+const LEFT = [262, 281, 300, 319, 338]
+const SNEEZE = 5.1
+const COUNTED = 7
+const grainFinale: Finale = {
+  // sees her, goes on tiptoe, holds the sneeze back as long as he can
+  hero: [[0, WAIT], [1.2, 112], [1.6, 112, 0, { hop: 12 }], [2, 112], [3.9, 194, 0, { hop: 5, hops: 5 }], [4.2, 194], [SNEEZE - 0.1, 192, 0, { r: -17, face: 1 }], [SNEEZE + 0.12, 200, 0, { r: 18 }], [SNEEZE + 0.6, 200, 0, { hop: 12 }], [6.2, 200], [6.8, 224], [COUNTED, 224], [COUNTED + 2.5, 224, 0, { hop: 8, hops: 5 }], [9.9, 224], [10.3, 224, 0, { hop: 16 }], [11, 224]],
+  // closer to the grains: a child counts them too
+  cam: [[5.9, 240], [7, 284, 0, { s: 1.45 }], [11, 284, 0, { s: 1.45 }]],
   back: (t) => {
-    const breeze = ramp(t, 2.2, 3.9)
-    // the Wind flies out from behind the right tree and hangs over the rope, all of it in the picture even on a phone
-    const peek = poseAt([[0, 600, -176], [2, 520, -176], [2.7, 384, -172], [3.5, 380, -170], [4, 368, -166], [5.6, 364, -168], [6.6, 640, -260]], t)
-    const blowing = t > 3.8 && t < 5.7
-    const green = greenAt(t)
-    const sway = t < 4.2 ? Math.sin(t * (2 + breeze * 4)) * (3 + breeze * 16) : Math.sin(t * 9) * 8
+    const scared = ramp(t, SNEEZE, SNEEZE + 0.25)
+    const away = poseAt([[SNEEZE + 0.35, 306, -74], [6.2, 372, -120], [7.6, 440, -150, { s: 0.7 }], [9.2, 320, -148, { s: 0.42 }], [11, 216, -158, { s: 0.3 }]], t)
+    const peck = scared ? 0 : Math.max(0, Math.sin(t * 4.4)) ** 2 * 26
     return [
-      { x: 58, y: G, art: BIG_TREE }, { x: 434, y: G, art: BIG_TREE },
-      // in front of the crown: the tree must not hide whose face it is
-      { x: peek.x, y: G + peek.y, s: 0.92 * (blowing ? 1.06 + Math.sin(t * 30) * 0.015 : 1), art: windy(t, blowing ? 'blow' : 'happy') },
-      { y: G, art: [line(t < 5.8 ? `M66 -138Q240 ${-104 - breeze * 12 * Math.abs(Math.sin(t * 5))} 426 -138` : `M66 -138Q${82 + Math.sin(t * 2) * 5} -80 76 -40M426 -138Q408 -90 416 -52`, '#fff6e0', 3)] },
-      ...ROPE_LAMPS.map((l, i) => {
-        const go = Math.max(0, t - 4 - (4 - i) * 0.22)
-        const sag = -138 + 17 * (1 - ((l.x - 240) / 180) ** 2)
-        return { x: l.x + go * 40 + go * go * 60, y: G + sag + 11 - go * 66 - go * go * 12 + Math.sin(go * 7) * 9, s: l.s * (1 - Math.min(0.6, go * 0.2)), r: Math.sin(t * (2 + breeze * 5) + i) * (3 + breeze * 18) - go * 16, art: lamp(candyColor(l.c)) }
-      }),
-      { x: green.x, y: G + green.y, s: green.s * 1.5, r: sway, art: [fill(oval(0, 14, 34), 'glow'), line(`M0 27Q${-sway * 0.4} 44 ${t < 6.15 ? 0 : 5} ${t < 6.15 ? 46 : 52}`, '#b8863c', 1.8), ...lamp('#7ed07f')] },
-      { x: 322, y: G + 2, art: MOSS },
+      { x: 40, y: G + 2, s: 1.3, art: round('#7dbb8c', '#a3d3a8', '#a08672') },
+      { x: 384, y: G + 2, s: 1.02, art: pine('#7cb88d', '#97cba3', '#a08672') }, { x: 432, y: G + 2, s: 1.2, art: pine('#6db584', '#93cf9c', '#a08672') },
+      { x: TABLE_STUMP.x, y: G, art: STUMP(TABLE_STUMP.h, 52) },
+      ...LEFT.map((x, i): Item => ({ x, y: G - TABLE_STUMP.h - 4 - pulse(t, COUNTED + i * 0.5, COUNTED + 0.45 + i * 0.5) * 16, s: 1 + pulse(t, COUNTED + i * 0.5, COUNTED + 0.45 + i * 0.5) * 0.5, r: i * 40 - 60, art: GRAIN })),
+      ...(t < SNEEZE + 0.35
+        ? [
+            ...spoonItems({ x: 330, y: -TABLE_STUMP.h - 8, r: 4 }, 'grains'),
+            { x: 296 + scared * 4, y: G - TABLE_STUMP.h - 2 - scared * 26, r: peck, art: MAGPIE_SITTING(scared ? 'afraid' : 'calm', 0, scared) },
+          ]
+        : magpie(away.x, away.y, { t, loot: 'grains', s: away.s, face: away.face, mood: t < 6.4 ? 'afraid' : 'calm' })),
     ]
   },
   front: (t) => {
-    const p = poseAt(windFinale.hero, t)
-    const worn = ramp(t, 8.8, 9.3)
-    const lying = { x: 288, y: G - 12 }
-    const ray = ramp(t, 9.2, 10.6)
+    const hero = poseAt(grainFinale.hero, t)
+    // it nods over his head, nearer and nearer to the nose
+    const near = ramp(t, 3.2, 4.4) * (1 - ramp(t, SNEEZE + 0.1, SNEEZE + 0.5))
+    const ray = ramp(t, 9, 10.6)
     return [
-      { y: G, o: 1, art: [line('M296 2q-4 -10 -9 -13M352 2q3 -11 9 -14M342 3q0 -9 3 -14', LEAF, 3)] },
-      ...(t > 3.8 && t < 6 ? gust(t, ramp(t, 3.8, 4.1) * (1 - ramp(t, 5.4, 6))).map(i => ({ ...i, x: 480 - i.x!, flip: true })) : []),
-      ...(t > 6.2 ? [{ x: mix(lying.x, p.x - 13 * p.face, worn), y: mix(lying.y, G + p.y - 29, worn) - pulse(t, 8.8, 9.3) * 26, s: 0.5, r: worn < 1 ? -62 * (1 - worn) : Math.sin(t * 7) * 8, art: [fill(oval(0, 14, 40), 'glow'), ...lamp('#ffd76b')] }] : []),
+      { x: hero.x - 5, y: G + hero.y - 27, r: hero.r + 8 + near * 62 + Math.sin(t * (4 + near * 14)) * (5 + near * 6), art: MAGPIE_FEATHER },
+      // grains jump up with the sneeze
+      ...(t > SNEEZE && t < SNEEZE + 0.9
+        ? [0, 1, 2, 3, 4, 5].map((i) => {
+            const k = (t - SNEEZE) / 0.9
+            return { x: 300 + (i - 2.5) * 30 * k, y: G - 46 - Math.sin(k * Math.PI) * (40 + (i % 3) * 14), r: k * 400 + i * 50, o: 1 - k ** 3, s: 0.8, art: GRAIN }
+          })
+        : []),
+      ...LEFT.flatMap((x, i) => word(String(i + 1), x, G - TABLE_STUMP.h - 28, ramp(t, COUNTED + i * 0.5, COUNTED + 0.2 + i * 0.5), '#fff', 26)),
       ...(ray ? [{ x: 480, y: -20, o: ray * 0.32, art: [fill('M0 0L-420 250H-250ZM0 0L-200 250H-70Z', '#fff3b8')] }] : []),
-      ...shout('Ого!', 190, 96, t, 1.1, '#ffe08a', 28), ...shout('ФУ-У-У!', 250, 130, t, 4, '#bfe8ff', 42), ...shout('Бух!', 322, 150, t, 6.65, '#fff', 28), ...shout('У дорогу!', 250, 110, t, 9.5, '#ffe08a', 36),
+      ...shout('О!', 122, 124, t, 1.2, '#ffe08a', 32), ...shout('Тук-тук!', 300, 82, t, 1.9, '#fff', 22), ...shout('А-а…', 176, 120, t, 3.6, '#bfe0ff', 24), ...shout('А-а-а…', 186, 112, t, 4.3, '#bfe0ff', 30), ...shout('АПЧХИ!', 214, 92, t, SNEEZE, '#ffe08a', 42),
+      ...shout('Че-че-че!', 356, 40, t, SNEEZE + 0.4, '#fff', 26), ...shout('5!', 300, 96, t, 9.6, '#ffe08a', 36), ...word('?', 240, 124, ramp(t, 10.3, 10.6), '#fff', 34),
     ]
   },
 }
@@ -468,8 +471,7 @@ const seekFinale: Finale = {
     const out = ramp(t, 9.1, 9.5)
     const show = ramp(t, 2.5, 2.8) * (1 - ramp(t, 4.6, 5))
     return [
-      // far over the trees goes the green lantern
-      { x: 520 - t * 2 - ramp(t, 8.6, 11) * 170, y: 34 + Math.sin(t * 2) * 4, s: 0.7, r: Math.sin(t * 2) * 8, art: [fill(oval(0, 14, 34), 'glow'), ...lamp('#7ed07f')] },
+      ...flyBy(t, 8.2, 10.6, { x: [-70, 244], y: [-150, -166] }, 'carrot'),
       ...HIDING.flatMap((x, i): Item[] => {
         if (i === 3) {
           return out
@@ -510,6 +512,6 @@ const f = FOREST_OBSTACLES as Record<keyof typeof FOREST_OBSTACLES, Obstacle>
 const a: Record<keyof typeof DAWN_OBSTACLES, Obstacle> = DAWN_OBSTACLES
 const b: Record<keyof typeof MORNING_OBSTACLES, Obstacle> = MORNING_OBSTACLES
 export const FOREST_DAY = {
-  dawn: { room: ROOMS.dawn, finale: windFinale, obstacles: [a.dewdrop, a.tulips, a.mist, f.fern, a.web, f.log, a.dormouse, a.firstWind] },
-  burrows: { room: ROOMS.morning, finale: seekFinale, lantern: true, obstacles: [f.bush, f.mushrooms, b.rope, f.mole, b.bells, b.burrows, b.daisy, b.ears] },
+  dawn: { room: ROOMS.dawn, finale: grainFinale, obstacles: [a.dewdrop, a.tulips, a.mist, f.fern, a.web, f.log, a.dormouse, a.firstWind] },
+  burrows: { room: ROOMS.morning, finale: seekFinale, obstacles: [f.bush, f.mushrooms, b.rope, f.mole, b.bells, b.burrows, b.daisy, b.ears] },
 } satisfies Record<string, Run>

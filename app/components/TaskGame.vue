@@ -36,23 +36,38 @@ function replayStory() {
   stage.value?.replay()
 }
 
-/**
- * Знайка's lines and the finale's phrase are heard, not only read: a child of five hardly reads yet (rules.md, «Голос»).
- * Silent when the sound is off, and in the listening lessons, where the English word must not be talked over.
- */
-const { muted } = useSounds()
-const lastSaid = ref('')
-function speak(line: string) {
-  lastSaid.value = line
-  if (!muted.value && riddle.value?.kind !== 'listening') sayLine(line)
-}
-function sayAgain(line = lastSaid.value) {
-  if (line && !muted.value) sayLine(line)
-}
 onBeforeUnmount(stopSpeaking)
-watch([status, storyLine], ([now]) => {
-  if (now === 'won' && !CARTOON_PRIZE) setTimeout(() => status.value === 'won' && speak(episode.value.lines[storyLine.value] ?? ''), 500)
+
+/**
+ * The tale of the world around its lessons (docs/worlds/forest.md): how it began, before the first task of the first lesson,
+ * by itself once on this device, and again from the map (`?opening`); how it ended, right after the last finale,
+ * and again from the map (`?ending`). A tap goes on.
+ */
+const OPENING_KEY = 'nixie-tale-seen'
+const route = useRoute()
+const mode = ref<'lesson' | 'opening' | 'ending'>('lesson')
+const caption = ref('')
+const mapLink = computed(() => `/${props.task.category?.slug ?? ''}?from=${props.task.slug}`)
+const heading = computed(() => ('run' in episode.value && ((mode.value === 'opening' && episode.value.opening) || ((mode.value === 'ending' || (status.value === 'won' && caption.value)) && episode.value.ending))) || episode.value.title || props.task.name)
+onMounted(() => {
+  if (!('run' in episode.value)) return
+  if (episode.value.ending && route.query.ending !== undefined) mode.value = 'ending'
+  if (!episode.value.opening) return
+  const key = `${OPENING_KEY}-${props.task.slug}`
+  try {
+    if (route.query.opening !== undefined || !localStorage.getItem(key)) mode.value = 'opening'
+    localStorage.setItem(key, '1')
+  }
+  catch {
+    // storage blocked: only the map plays it
+    if (route.query.opening !== undefined) mode.value = 'opening'
+  }
 })
+function startLesson() {
+  if (mode.value !== 'opening') return
+  mode.value = 'lesson'
+  if (riddle.value) sayOnPhone(guideLine(hintFor(riddle.value)), 3500)
+}
 
 const isSyllableWord = computed(() => riddle.value?.kind === 'spelling' && !riddle.value.gap)
 
@@ -95,7 +110,6 @@ let phoneTimer: ReturnType<typeof setTimeout> | undefined
 function sayOnPhone(line: string, ms?: number) {
   clearTimeout(phoneTimer)
   phoneMessage.value = line
-  if (line) speak(line)
   if (ms) phoneTimer = setTimeout(() => (phoneMessage.value = ''), ms)
 }
 onBeforeUnmount(() => clearTimeout(phoneTimer))
@@ -131,7 +145,7 @@ watch([status, feedback, () => riddle.value?.id, calm], ([now, f, , calming], [,
   // keep the praise / "try again" on screen while the next riddle slides in
   else if (!prevFeedback && riddle.value) {
     const line = guideLine(hintFor(riddle.value))
-    if (!greeted) sayOnPhone(line, 3500)
+    if (!greeted && mode.value === 'lesson') sayOnPhone(line, 3500)
     guideMessage.value = greeted ? line : `${guideLine('hello')} ${line}`
     greeted = true
   }
@@ -207,7 +221,7 @@ watch(status, async (now) => {
         : 'sm:static sm:gap-3 lg:absolute lg:inset-x-0 lg:top-5 lg:flex-row lg:justify-center lg:gap-5 short:absolute short:inset-x-0 short:top-2.5 short:flex-row short:justify-center short:gap-3'"
     >
       <h1 class="title-pop text-center text-2xl text-white sm:text-5xl short:text-2xl">
-        {{ episode.title ?? task.name }}
+        {{ heading }}
       </h1>
       <LevelBadge
         v-if="task.category && !room"
@@ -245,6 +259,10 @@ watch(status, async (now) => {
         :live="status === 'won'"
         :label="episode.lines.join(' ')"
         :line-at="'next' in episode ? episode.next : undefined"
+        :opening="mode === 'opening'"
+        :ending="mode === 'ending'"
+        @caption="caption = $event"
+        @opened="startLesson"
         @line="storyLine = $event"
         @done="told = true"
       />
@@ -306,7 +324,7 @@ watch(status, async (now) => {
                     ↻ Ще раз
                   </button>
                   <NuxtLink
-                    :to="next ? `/${task.category?.slug}/${next.slug}` : `/${task.category?.slug ?? ''}?from=${task.slug}`"
+                    :to="next ? `/${task.category?.slug}/${next.slug}` : mapLink"
                     class="btn-3d grid h-11 animate-bob place-items-center rounded-full bg-candy-green px-4 text-base text-white text-shadow-md sm:h-16 sm:px-6 sm:text-2xl"
                     style="--tile: var(--color-candy-green)"
                   >
@@ -325,7 +343,6 @@ watch(status, async (now) => {
         class="mt-2 hidden self-start lg:flex short:mt-0 short:flex"
         :mood="guideMood"
         :message="guideMessage"
-        @repeat="sayAgain(guideMessage)"
       />
     </aside>
 
@@ -352,7 +369,7 @@ watch(status, async (now) => {
     <div
       v-if="status === 'playing'"
       class="grid w-full"
-      :class="room ? 'relative mt-auto px-2 py-3 sm:py-6 short:pt-14 short:pb-2' : 'mt-1 sm:mt-2 lg:col-start-2 lg:mt-0 short:col-start-2 short:mt-0'"
+      :class="[room ? 'relative mt-auto px-2 py-3 sm:py-6 short:pt-14 short:pb-2' : 'mt-1 sm:mt-2 lg:col-start-2 lg:mt-0 short:col-start-2 short:mt-0', { invisible: mode !== 'lesson' }]"
     >
       <Transition
         enter-from-class="opacity-0 scale-90"
@@ -422,14 +439,59 @@ watch(status, async (now) => {
       covered it); its words pop up beside it now and then. `relative` anchors the floating bubble.
     -->
     <ZnaykaGuide
-      v-if="!prizeLayout && status === 'playing'"
+      v-if="!prizeLayout && status === 'playing' && mode === 'lesson'"
       overlay
       class="relative self-start"
       :class="room ? 'z-10 mb-auto ml-3 sm:ml-8 landscape:absolute landscape:bottom-3 landscape:left-4 landscape:m-0 short:bottom-2 short:left-2' : 'mt-3 sm:hidden'"
       :mood="guideMood"
       :message="phoneMessage"
-      @repeat="sayAgain()"
     />
+
+    <!-- a tale takes the place of the tasks: its text under the picture, one sentence at a time, and the way on -->
+    <template v-if="mode !== 'lesson'">
+      <button
+        v-if="mode === 'opening'"
+        type="button"
+        class="absolute inset-0 z-10"
+        aria-label="Пропустити початок казки"
+        @click="startLesson"
+      />
+      <div class="pointer-events-none absolute inset-x-0 top-[max(calc(var(--stage)+4rem),46dvh)] bottom-0 z-10 flex flex-col items-center justify-center gap-6 px-3 pb-[8dvh] sm:gap-8 short:top-10 short:left-[46vw] short:gap-4 short:pb-0">
+        <p
+          class="grid min-h-28 w-full max-w-2xl place-items-center rounded-[2rem] bg-white px-6 py-3 text-center text-2xl leading-snug text-balance shadow-xl sm:min-h-32 sm:px-10 sm:text-4xl sm:leading-snug short:min-h-20 short:text-xl short:leading-snug"
+          aria-live="polite"
+        >
+          <span
+            :key="caption"
+            class="animate-pop-in"
+          >{{ caption }}</span>
+        </p>
+        <div class="flex items-center gap-4 text-xl text-nixie-ink sm:text-2xl">
+          <span
+            v-if="mode === 'opening'"
+            class="btn-3d rounded-full bg-white px-6 py-3"
+            style="--tile: #ffffff"
+            aria-hidden="true"
+          >Далі ➜</span>
+          <template v-else>
+            <button
+              v-if="told"
+              type="button"
+              class="btn-3d pointer-events-auto rounded-full bg-white px-6 py-3"
+              style="--tile: #ffffff"
+              @click="replayStory"
+            >
+              ↻ Ще раз
+            </button>
+            <NuxtLink
+              :to="mapLink"
+              class="btn-3d pointer-events-auto rounded-full bg-white px-6 py-3"
+              style="--tile: #ffffff"
+            >До мапи ➜</NuxtLink>
+          </template>
+        </div>
+      </div>
+    </template>
 
     <!-- the story under its cartoon: one line at a time, in a box of one size, so nothing jumps when the line changes -->
     <div
@@ -440,21 +502,11 @@ watch(status, async (now) => {
     >
       <div class="flex items-center gap-3">
         <p
-          :key="storyLine"
+          :key="caption || storyLine"
           class="animate-pop-in text-center text-2xl leading-snug text-balance sm:text-4xl sm:leading-snug short:text-xl short:leading-snug"
         >
-          {{ episode.lines[storyLine] }}
+          {{ caption || episode.lines[storyLine] }}
         </p>
-        <!-- the phrase once more, aloud -->
-        <button
-          type="button"
-          class="btn-3d grid size-12 shrink-0 place-items-center rounded-full bg-candy-yellow text-2xl sm:size-16 sm:text-3xl short:size-10 short:text-xl"
-          style="--tile: var(--color-candy-yellow)"
-          aria-label="Послухати ще раз"
-          @click="sayAgain(episode.lines[storyLine])"
-        >
-          🔊
-        </button>
       </div>
     </div>
 

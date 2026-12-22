@@ -101,7 +101,6 @@ const pretended = (step: number) => (pretend.value = Math.min(8, Math.max(0, (pr
       mood="idle"
       :message="hint"
       small
-      voice
     />
 
     <div

@@ -58,6 +58,24 @@ export interface Finale {
   night?: (t: number) => number
   /** One of the friends (or all of them) plays a part */
   friend?: FinaleFriend | FinaleFriend[]
+  /** Where the camera looks: [second, x, y, { s: how close }]; y < 0 — up from the ground. A finale begins it from the whole room, [second, 240] */
+  cam?: Key[]
+}
+
+/**
+ * One of the two halves of a world's tale: the opening before the first task, the ending after the last finale
+ * (docs/game/rules.md, «Казка рівня»). The hero of an opening ends at [seconds, 2 * SLOT + WAIT], before the first obstacle.
+ */
+export interface Tale extends Finale {
+  seconds: number
+  /** The text under the picture: from this second on */
+  captions: [number, string][]
+  cam: Key[]
+  /** An opening: between these seconds the camera sets off along the road */
+  leaves?: [number, number]
+  /** Another place than the run itself */
+  room?: Room
+  happy?: (t: number) => boolean
 }
 
 export interface Room {
@@ -79,11 +97,15 @@ export interface Room {
 
 export interface Run {
   room: Room
+  /** How it all began: played before the first task, two slots to the left of the road */
+  opening?: Tale
+  /** How it all ended: right after the finale */
+  ending?: Tale
   obstacles: Obstacle[]
   finale: Finale
   /** The little lantern from the first lesson is on the backpack */
   lantern?: boolean
-  /** It is dark, so the little lantern shines: how far around the hero */
+  /** It is dark: how far around the light reaches. The little lantern shines, or, without it, the shell of Тихон */
   light?: number
 }
 

@@ -28,8 +28,8 @@ const needles = Array.from({ length: 11 }, (_, i) => Math.PI * (1.02 - i / 10.4)
   .map(a => `L${Math.cos(a) * 33} ${12 - Math.sin(a) * 36}L${Math.cos(a - 0.14) * 25} ${12 - Math.sin(a - 0.14) * 27}`).join('')
 /** A draft until the owner has approved the eight stories of the forest */
 const FOREST_FINALES: Shape[][] = [
-  // the wind has left one little lantern
-  [line('M-30 -14H2Q14 -14 13 -22Q9 -28 4 -22M-30 20H-16', '#9fcdee', 4), line('M6 -24V-14', '#b8863c', 3), both(box(-12, -14, 36, 42, 12), '#ffd76b', '#fff', 3), fill(box(-2, -18, 16, 7, 3), '#e0b04a'), fill(oval(6, 8, 7, 10), '#fff6cf')],
+  // the magpie
+  [both('M-20 26Q-26 -4 -6 -10L18 -4Q26 22 10 30H-10Z', '#2e2c4a', '#55507a', 2), fill('M-6 8Q12 2 18 14Q16 30 2 30Q-10 28 -6 8Z', '#fff'), both(oval(2, -14, 19, 17), '#2e2c4a', '#55507a', 2), both('M16 -20L37 -13L17 -8Z', '#8b86b5', '#fff', 1.4), fill(oval(8, -18, 6), '#fff'), fill(oval(9.5, -18, 3.2), MAP_INK), both('M-20 4Q-32 12 -28 28Q-12 26 -7 12Q-8 4 -20 4Z', '#3f4378', '#fff', 1.6), line('M-20 14Q-23 20 -22 24', '#4f8fe0', 3.4)],
   // the bunny
   [both(`${oval(-8, -20, 6, 15)}${oval(8, -20, 6, 15)}`, '#f3ecf8', '#d9cfe6', 2), fill(`${oval(-8, -19, 2.8, 10)}${oval(8, -19, 2.8, 10)}`, '#ffc3d2'), both(oval(0, 10, 22, 20), '#f3ecf8', '#d9cfe6', 2), mapEyes(0, 6, 8), mapCheeks(0, 14, 14), fill(oval(0, 12, 3, 2.2), '#ff8fb1'), mapSmile(0, 16)],
   // the squirrel
@@ -42,8 +42,11 @@ const FOREST_FINALES: Shape[][] = [
   [both('M-30 30Q-34 12 -24 4Q-14 2 -14 14Q-12 20 30 22Q36 28 28 30Z', '#ffd9a0', '#e8b878', 2), line('M-26 6L-31 -8M-20 5L-18 -9', '#ffd9a0', 4), fill(`${oval(-31, -10, 4.4)}${oval(-18, -11, 4.4)}`, '#fff'), fill(`${oval(-31, -10, 2.2)}${oval(-18, -11, 2.2)}`, MAP_INK), both(oval(9, 0, 23), '#5dbbea', '#fff', 2.5), line('M9 0q7 -6 10 2q1 10 -9 10q-13 -1 -12 -13q2 -13 15 -13', '#fff', 4), line('M-29 16q4 4 7 0', MAP_INK, 2)],
   // the bear
   [both(`${oval(-19, -15, 9)}${oval(19, -15, 9)}`, '#a8714b', '#8a5a3a', 2), fill(`${oval(-19, -15, 4.5)}${oval(19, -15, 4.5)}`, '#e6b98c'), both(oval(0, 4, 27, 25), '#a8714b', '#8a5a3a', 2), fill(oval(0, 13, 13, 10), '#ecc9a0'), line('M-15 1q4 4 8 0M7 1q4 4 8 0', MAP_INK, 2.6), fill(oval(0, 9, 4.5, 3.2), MAP_INK), mapSmile(0, 15)],
-  // the dragon of fireflies
-  [fill('M-16 -14L-24 -30L-6 -22ZM16 -14L24 -30L6 -22Z', '#ffd76b'), fill('M-6 -20L0 -32L6 -20Z', '#ffb347'), both('M-25 -2Q-24 -23 0 -23Q24 -23 25 -2Q27 28 0 29Q-27 28 -25 -2Z', '#7ccf8a', '#4fa866', 2), fill(oval(0, 14, 16, 11), '#c9efb4'), mapEyes(0, -6, 10, 3.2), mapCheeks(0, 3, 18), fill(`${oval(-5, 10, 2)}${oval(5, 10, 2)}`, '#4fa866'), mapSmile(0, 17)],
+  // the five children of the magpie
+  [
+    ...[[-20, -8], [20, -8], [0, -12]].flatMap(([x, y], i) => [line(`M${x! - 3} ${y! - 13}l-2 -7M${x! + 3} ${y! - 13}l2 -7`, '#5d5a80', 2.6), fill(oval(x!, y!, 14, 14.5), ['#5d5a80', '#566a8e', '#70658f'][i]!), mapEyes(x!, y! - 5, 5.5, 2), both(`M${x! - 6.5} ${y! + 2}Q${x} ${y! - 8} ${x! + 6.5} ${y! + 2}Q${x} ${y! + 13} ${x! - 6.5} ${y! + 2}Z`, '#ffb43d', '#d98a2b', 1.4), fill(oval(x!, y! + 2.6, 3, 3), '#e8596b')]),
+    both('M-36 4Q-35 30 0 30Q35 30 36 4Q0 18 -36 4Z', '#a8764f', '#7a4f35', 2), line('M-28 14L-6 24M-14 13L14 26M4 15L28 18M-34 5L-41 0M35 5L42 1', '#d3a06c', 2.6),
+  ],
 ]
 
 const FOREST: World = {

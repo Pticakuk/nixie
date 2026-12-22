@@ -32,6 +32,8 @@ export interface Soundscape {
   /** For each of the eight obstacles, in their order */
   obstacles: Cue[][]
   finale: Cue[]
+  opening?: Cue[]
+  ending?: Cue[]
 }
 
 const tone = (freq: number, length: number, more: Partial<Voice> = {}): Voice => ({ freq, length, ...more })

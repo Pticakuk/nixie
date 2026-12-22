@@ -2,7 +2,7 @@ import type { Finale, Obstacle, Room, Run } from './run'
 import type { Item, Shape } from './stage'
 import { ACORN, BEAVER, FOREST_OBSTACLES, SQUIRREL, STUMP, WATER, cheeks, eyes, smile } from './forest'
 import { FROM, PEBBLES, TUFT, along, blade, drop, mix, pine, pulse, ridge, round, shut, splash } from './forest-kit/draw'
-import { lamp } from './meadow'
+import { flyBy } from './forest-glade'
 import { SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
 
@@ -495,9 +495,8 @@ const SAPLING = (h: number, k: number): Shape[] => {
 const acornFinale: Finale = {
   hero: [[0, WAIT], [1.4, 112], [2.6, 112], [3.5, 206], [4, 206, 0, { face: 1 }], [4.3, 212, 0, { face: 1 }], [4.7, 206, 0, { hop: 12, face: 1 }], [6.2, 206, 0, { face: 1 }], [7.4, 180, 0, { face: 1 }], [8.5, 180, 0, { hop: 14, hops: 2, face: 1 }], [9.8, 340, 0, { hop: 10, hops: 4 }], [11, 230, 0, { hop: 14, hops: 3 }]],
   back: (t) => {
-    const lantern = ramp(t, 8.3, 11)
     return [
-      { x: 520 - lantern * 190, y: 38 + Math.sin(t * 2) * 5, s: 0.95, r: Math.sin(t * 2) * 8, art: [fill(oval(0, 14, 38), 'glow'), ...lamp('#7ed07f')] },
+      ...flyBy(t, 8.2, 10.6, { x: [-70, 196], y: [-140, -164] }, 'nuts'),
       ...YOUNG.filter((_, i) => i).map(({ x, h, at }) => {
         const k = ramp(t, at + 0.15, at + 1.2)
         return t > at ? { x, y: G, s: ramp(t, at, at + 0.2), r: Math.sin(t * 6 + x) * 3 * (1 - k * 0.6), art: SAPLING(h, k) } : { x, y: G, o: 0, art: [] }
@@ -563,14 +562,9 @@ const beaverFinale: Finale = {
     const slide = poseAt([[8.9, DOOR.x, DOOR.y + 14], [9.2, 262, -32], [9.85, 384, 4], [10.1, 446, 14, { hop: 14 }], [11, 452, 14]], t)
     const out = t > 8.9
     return [
-      // the river in front of the house, with the lantern over it and in it
+      // the river in front of the house
       { art: [WATER(366, 1000, t, BLUE), line(`M${384 + (t * 12) % 30} ${G + 30}h26M${440 - (t * 9) % 24} ${G + 22}h18`, '#e4f7ff', 3)] },
-      ...(t > 8.8
-        ? [
-            { x: 530 - ramp(t, 8.8, 11) * 130, y: 36 + Math.sin(t * 2) * 5, s: 1.15, r: Math.sin(t * 2) * 8, art: [fill(oval(0, 14, 40), 'glow'), ...lamp('#7ed07f')] },
-            { x: 530 - ramp(t, 8.8, 11) * 130, y: G + 44, s: 1, o: 0.4 * ramp(t, 9.2, 10), art: [fill(oval(0, 0, 15 + Math.sin(t * 7) * 2, 5), '#b5f0a8'), fill(oval(0, 8, 9, 3), '#b5f0a8')] },
-          ]
-        : []),
+      ...flyBy(t, 8.5, 10.7, { x: [-70, 236], y: [-150, -168] }, 'water'),
       // inside up to the chest, proud of the last branch
       ...(closed < 1 ? [{ x: LODGE.x, y: G - 52 + (t > 0.3 && t < 1.8 ? Math.abs(Math.sin(t * 6)) * -5 : 0) + closed * 34, s: 1.12, art: [...BEAVER, line(`M-16 -22Q${-34} -50 -26 ${t < 2 ? -78 - Math.sin(t * 9) * 4 : -70}M16 -22Q34 -50 26 ${t < 2 ? -78 + Math.sin(t * 9) * 4 : -70}`, '#b97b4b', 8)] }] : []),
       ...(closed ? [{ x: LODGE.x + knock, y: G - (1 - closed) * 30, o: closed, art: lodge('top') }] : []),
@@ -616,6 +610,6 @@ const caterpillar: Obstacle = { ...f.caterpillar, back: (t, w) => [...f.caterpil
 const a: Record<keyof typeof OAKS_OBSTACLES, Obstacle> = OAKS_OBSTACLES
 const b: Record<keyof typeof RIVER_OBSTACLES, Obstacle> = RIVER_OBSTACLES
 export const FOREST_NOON = {
-  oaks: { room: ROOMS.oaks, finale: acornFinale, lantern: true, obstacles: [f.acorns, a.coneBall, f.hollow, a.catapult, a.raspberries, f.woodpecker, a.glider, a.basket] },
-  river: { room: ROOMS.river, finale: beaverFinale, lantern: true, obstacles: [caterpillar, b.waterski, b.stilts, b.waterfall, b.heron, b.rapids, b.otter, f.beaver] },
+  oaks: { room: ROOMS.oaks, finale: acornFinale, obstacles: [f.acorns, a.coneBall, f.hollow, a.catapult, a.raspberries, f.woodpecker, a.glider, a.basket] },
+  river: { room: ROOMS.river, finale: beaverFinale, obstacles: [caterpillar, b.waterski, b.stilts, b.waterfall, b.heron, b.rapids, b.otter, f.beaver] },
 } satisfies Record<string, Run>

@@ -46,12 +46,15 @@ export function mapHeight(lessons: number): number {
   return mapSpot(lessons).y + 62
 }
 
-/** The road through `lessons` places and on to the house */
-export function mapRoad(lessons: number): string {
+/** Where the tale of a world begins: a small stop at the edge of the wood, above the first lesson */
+export const MAP_START = { x: 24, y: 34 }
+
+/** The road through `lessons` places and on to the house; with a `tale` it comes from where the tale begins */
+export function mapRoad(lessons: number, tale = false): string {
   let d = ''
   for (let i = 0; i <= lessons; i++) {
     const { x, y } = mapSpot(i)
-    if (!i) d = `M${x} ${y}`
+    if (!i) d = tale ? `M${MAP_START.x} ${MAP_START.y}Q${MAP_START.x} ${y - 12} ${x} ${y}` : `M${x} ${y}`
     else if (i % 3) d += `L${x} ${y}`
     else {
       // turn at the edge of the panel down to the next row
