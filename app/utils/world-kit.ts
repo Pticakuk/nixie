@@ -10,7 +10,9 @@ import { MAP_WIDTH } from './trip'
 export interface World {
   name: string
   /** The end of every lesson: who or what is waiting there (feet at y = 30, about 60 high) */
-  finales: Shape[][]
+  finales: Item[]
+  /** What stands at the ends of the road when the world has a tale: how it began, and how it ended (seen when everything is done, until then only its dark shape) */
+  tale?: { start: Item, end: (done: boolean) => Item }
   /** Sky from top to bottom */
   sky: string[]
   road: string

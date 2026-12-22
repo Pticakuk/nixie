@@ -63,7 +63,7 @@ const window = (x: number, y: number): Item => ({ x, y, art: [fill(oval(0, 0, 10
 
 export const CLOUDS_MAP: World = {
   name: 'Хмарне місто',
-  finales: FINALES,
+  finales: FINALES.map(art => ({ art })),
   sky: ['#ffcfbd', '#a9d8f5', '#f6b4a6'],
   road: '#fff6ee',
   dash: '#c9a3d9',
@@ -102,6 +102,6 @@ export const CLOUDS_MAP: World = {
   lights: [
     window(150, 316), window(178, 300), window(178, 280), window(206, 310), window(124, 320), window(232, 318),
     star(-40, 360), star(60, 410, 0.8), star(250, 400), star(330, 360, 0.9), star(400, 390), star(-120, 400, 0.9), star(100, 460, 0.7), star(290, 470), star(30, 540, 0.8), star(330, 560), star(-60, 500), star(460, 470, 0.9),
-    { x: 120, y: 488, art: [{ text: 'z', size: 12, f: '#fff' } satisfies Shape] }, { x: 210, y: 486, art: [{ text: 'z', size: 10, f: '#fff' } satisfies Shape] },
+    { x: 120, y: 488, art: [{ text: 'хр-р', size: 9, f: '#fff' } satisfies Shape] }, { x: 210, y: 486, art: [{ text: 'хр-р', size: 8, f: '#fff' } satisfies Shape] },
   ],
 }

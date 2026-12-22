@@ -293,7 +293,7 @@ export const STARWAY = {
     ],
     front: (t, w) => [
       ...COUNT.flatMap((n, i) => shout(n, 140 + i * 40, 104 - (i % 2) * 14, t, COUNT_AT[i]!, '#fff', 20)),
-      ...(t === 0 || asleep(t) ? [0, 1].map(i => ({ x: 140 + i * 160 + Math.sin(w + i) * 3, y: G - 60 - ((w * 6 + i * 10) % 20), o: 0.8, art: [{ text: 'z', size: 14, f: '#fff' } satisfies Shape] })) : []),
+      ...(t === 0 || asleep(t) ? [0, 1].map(i => ({ x: 140 + i * 160 + Math.sin(w + i) * 3, y: G - 60 - ((w * 6 + i * 10) % 20), o: 0.8, art: [{ text: 'хр-р', size: 11, f: '#fff' } satisfies Shape] })) : []),
       ...shout('Хр-р…', 270, 130, t, 2.2, SKY, 18),
     ],
   },

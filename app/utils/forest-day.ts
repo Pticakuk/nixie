@@ -2,7 +2,7 @@ import type { Finale, Obstacle, Room, Run } from './run'
 import type { Item, Shape } from './stage'
 import { BEE, BUNNY, BUSH, FLOWERS, FOREST_OBSTACLES, MOLE, STUMP, cheeks, eyes, smile } from './forest'
 import { BOWL, gift, word } from './forest-glade'
-import { FROM, PEBBLES, TUFT, along, asleep, bird, blade, drop, mix, pine, pulse, ridge, round, shut, splash, zzz } from './forest-kit/draw'
+import { FROM, PEBBLES, TUFT, along, asleep, bird, blade, drop, mix, pine, pulse, ridge, round, shut, splash, snores } from './forest-kit/draw'
 import { candyColor } from './look'
 import { SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
@@ -91,7 +91,7 @@ const DAWN_OBSTACLES = {
       const wet = t > 0.86
       return [
         { x: 160, y: G, r: wet && t < 1.5 ? Math.sin(t * 40) * 5 : 0, art: BEETLE(wet && t < 2.1 ? 1 : 0) },
-        ...(wet ? [] : zzz(160, G - 16, w)),
+        ...(wet ? [] : snores(160, G - 16, w)),
         { y: G, art: [...blade([214, 2], [mix(176, 218, up), mix(-108, -76, up)], tip, 11), ...blade([216, 2], [240, -34], [270, -38 + Math.sin(w) * 2], 7, '#a9dc85'), ...blade([212, 2], [206, -24], [188, -30], 5, '#a9dc85')] },
         // the drop with the ant upside down in it
         ...(t < 0.86
@@ -113,7 +113,7 @@ const DAWN_OBSTACLES = {
       const breath = open ? 0 : Math.sin(w * 1.5 + i * 1.3) * 1.4
       return { x, y: G, art: tulip(h + open * 16 + breath, open, BUD_COLOURS[i]!, yawn) }
     }),
-    front: (t, w) => (t === 0 ? zzz(176, G - 78, w) : []),
+    front: (t, w) => (t === 0 ? snores(176, G - 78, w) : []),
   },
   /** Only the tips of the antennae swim over the mist; the ant comes out with a beard */
   mist: {
@@ -183,7 +183,7 @@ const DAWN_OBSTACLES = {
         { x: 206 + cold, y: G - 2, s: 1 + warm * Math.sin(w * 1.5 + t * 3) * 0.02, art: [...DORMOUSE, ...(warm ? [line('M-28 -18q4 4 8 0', INK, 1.8)] : [])] },
         // little lines of shivering
         ...(warm < 1 ? [{ x: 206, y: G, o: 1 - warm, art: [line(`M${-48 + cold} -44q-5 5 0 10t0 10M${44 + cold} -46q5 5 0 10t0 10`, '#8fb7e6', 3)] }] : []),
-        ...(t > 1.1 ? zzz(204, G - 48, t * 2) : []),
+        ...(t > 1.1 ? snores(204, G - 48, t * 2) : []),
       ]
     },
     front: (t) => {

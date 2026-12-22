@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { balloon, shouldered } from '~/utils/desert-tale/led'
 import { pulse } from '~/utils/forest-kit/draw'
 import type { Cue } from '~/utils/voices'
 import type { Run } from '~/utils/run'
@@ -164,6 +165,31 @@ const friends = computed(() => {
 
 /** The pile of bowls goes along through the lesson; a tale draws it itself */
 const bowls = computed(() => (tale.value ? 0 : (inFinale.value && level.value.finale.bowls ? level.value.finale.bowls(t.value) : level.value.bowls) ?? 0))
+/** The desert: the net over his shoulder and the cloud on its string. A tale draws them itself */
+const cloud = computed(() => (tale.value ? undefined : inFinale.value && level.value.finale.cloud ? level.value.finale.cloud(t.value) : level.value.cloud))
+const swing = computed(() => (inFinale.value ? level.value.finale.swing?.(t.value) ?? 0 : 0))
+/** She floats a little behind: over the place where he was a moment ago, even if that was in the obstacle before */
+const LAG = 0.26
+const led = computed(() => {
+  if (!cloud.value) return []
+  const early = t.value < LAG && passed.value > 0
+  const before = early ? runKeys(level.value, passed.value - 1) : undefined
+  const ago = before ? poseAt(before.hero, before.seconds - LAG + t.value) : poseAt(now.value.hero, Math.max(0, t.value - LAG))
+  const float = 'float' in now.value ? now.value.float : undefined
+  const k = float?.k(t.value) ?? 0
+  const own = k && float ? poseAt(float.track, t.value) : { x: 0, y: 0 }
+  const h = poseAt(now.value.hero, t.value)
+  const mix = (from: number, to: number) => base.value + from + (to - from) * k
+  const at = { x: mix(ago.x - (before ? SLOT : 0) - 14, own.x), y: G + ago.y - 92 + (own.y - ago.y + 92) * k + Math.sin(w.value * 1.6) * 3 }
+  return balloon({ x: base.value + h.x + 5 * h.face, y: G + h.y - 24 }, at, cloud.value, w.value, h.o ?? 1)
+})
+/** Things near to the one who looks go by one and a half times as fast as the road (`Room.near`); none in the finale */
+const NEAR = 1.5
+const nearby = computed(() => {
+  if (!room.value.near || tale.value) return []
+  const at = (i: number) => i * SLOT + WAIT - LEAD
+  return [-1, 0, 1].map(d => passed.value + d).filter(i => i >= 0 && i < n.value).map(i => ({ i, x: at(i) * NEAR - camera.value * (NEAR - 1), items: room.value.near!(i, w.value) }))
+})
 const worn = computed(() => now.value.wear?.(t.value, w.value) ?? [])
 
 /** A tale is told in its own shots: where the camera looks and how close. A finale may come closer too, when the room is in view */
@@ -396,6 +422,11 @@ const stripes = computed(() => {
         :fill="`url(#${glow}${shine.shell ? '-shell' : ''})`"
         opacity="0.6"
       />
+      <TripArt
+        v-if="led.length"
+        :items="led"
+        :glow="glow"
+      />
       <g
         v-for="friend in friends"
         :key="friend.who"
@@ -420,6 +451,11 @@ const stripes = computed(() => {
           :running="hero.running"
           :wind="hero.wind"
           :happy="hero.happy"
+        />
+        <TripArt
+          v-if="cloud !== undefined"
+          :items="shouldered(cloud, hero.running ? t : w, hero.running, swing)"
+          :glow="glow"
         />
         <TripArt
           v-if="bowls"
@@ -452,6 +488,16 @@ const stripes = computed(() => {
       >
         <TripArt
           :items="slot.front"
+          :glow="glow"
+        />
+      </g>
+      <g
+        v-for="thing in nearby"
+        :key="`n${thing.i}`"
+        :transform="tidy(`translate(${thing.x} 0)`)"
+      >
+        <TripArt
+          :items="thing.items"
           :glow="glow"
         />
       </g>

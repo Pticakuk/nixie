@@ -1,5 +1,6 @@
 import type { Item, Shape } from './stage'
 import type { World } from './world-kit'
+import { BOWL, POT } from './forest-glade'
 import { both, box, fill, line, oval } from './stage'
 import { MAP_INK, mapCheeks, mapEyes, mapHill, mapRow, mapSmile } from './world-kit'
 import { DESERT_MAP } from './world-desert'
@@ -51,7 +52,9 @@ const FOREST_FINALES: Shape[][] = [
 
 const FOREST: World = {
   name: 'Ліс',
-  finales: FOREST_FINALES,
+  finales: FOREST_FINALES.map(art => ({ art })),
+  // grandma's pot, and a bowl: full of porridge when the whole road is walked
+  tale: { start: { y: 25, art: POT(1) }, end: done => ({ y: 24, s: 3, art: BOWL(done ? 1 : 0) }) },
   sky: ['#a9c9ee', '#ffd9c7', '#ffe9b8'],
   road: '#f3d9a6',
   dash: '#b98a5f',

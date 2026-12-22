@@ -19,10 +19,10 @@ export const blade = (a: [number, number], c: [number, number], b: [number, numb
   both(`M${a[0]} ${a[1]}Q${c[0] - w} ${c[1] - w} ${b[0]} ${b[1]}Q${c[0] + w} ${c[1] + w} ${a[0]} ${a[1]}Z`, f, edge, 2.5),
   line(`M${a[0]} ${a[1]}Q${c[0]} ${c[1]} ${b[0]} ${b[1]}`, edge, 2, 0.6),
 ]
-/** Letters of sleep, slowly going up */
-export const zzz = (x: number, y: number, w: number): Item[] => [0, 1].map((i) => {
+/** «Хр-р» over somebody who sleeps, slowly going up */
+export const snores = (x: number, y: number, w: number): Item[] => [0, 1].map((i) => {
   const k = (w * 0.28 + i / 2) % 1
-  return { x: x + k * 14 + Math.sin(k * 6) * 3, y: y - k * 26, s: 0.5 + k * 0.6, o: Math.sin(k * Math.PI) * 0.9, art: [{ text: 'z', size: 17, f: '#8f84c4' }] }
+  return { x: x + k * 14 + Math.sin(k * 6) * 3, y: y - k * 26, s: 0.5 + k * 0.6, o: Math.sin(k * Math.PI) * 0.9, art: [{ text: 'хр-р', size: 12, f: '#8f84c4' }] }
 })
 export const splash = (x: number, y: number, t: number, from: number, n = 6, f = '#a9dcf7'): Item[] => {
   const k = (t - from) / 0.5

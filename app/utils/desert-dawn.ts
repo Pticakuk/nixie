@@ -1,12 +1,14 @@
-import type { Finale, Obstacle, Room } from './run'
-import type { Shape, Track } from './stage'
-import { ABOVE, BELL, GOLD, GRASS, INK, RIPPLES, ROSE, SAND, STONES, camel, ding, dunes, grains, heap, mirage, on, rolling } from './desert-kit'
+import type { Obstacle, Room } from './run'
+import type { Item, Key, Shape, Track } from './stage'
+import { BELL, GOLD, GRASS, INK, JERBOA, RIPPLES, SAND, STONES, camel, dunes, grains, heap, on, rolling } from './desert-kit'
+import { NEAR_GRASS, NEAR_STONES, near } from './desert-tale/near'
+import { BEETLE } from './desert-tale/friends'
 import { snail } from './forest-night'
-import { drop, mix, pine, pulse } from './forest-kit/draw'
+import { drop, mix, pulse } from './forest-kit/draw'
 import { FOLLOW, SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
 
-/** Desert, lesson 1 (docs/worlds/desert.md): dawn at the edge of the sand. The finale: a hill that is a sleepy little camel */
+/** Desert, lesson 1 (docs/worlds/desert-tale.md): dawn at the edge of the sand. All the finales of the desert are in desert-tale/gifts.ts */
 const G = STAGE.ground
 const END = WAIT + SLOT
 const REST = FOLLOW + SLOT
@@ -25,14 +27,6 @@ const acrobat: Track = [[0, WAIT], [0.45, 84], [0.85, 130, 0, { hop: 50 }], [1.3
 const clew: Track = [[0, FOLLOW], [0.4, 18], [0.8, 50], [1.2, 92, 0, { hop: 46 }], [1.32, 96], [1.75, 132, 0, { hop: 46 }], [2.45, 262], [2.6, 284]]
 
 /* ---------- 3. Jerboas ---------- */
-
-export const JERBOA: Shape[] = [
-  line('M-12 -12Q-34 -8 -40 -30', '#c48e5a', 3), line('M-40 -30l-5 -8M-40 -30l3 -9M-40 -30l-9 -3', INK, 2.6),
-  line('M-4 -8L-12 2H-2M6 -8L2 2H12', '#c48e5a', 4),
-  both(`${oval(-5, -42, 5, 13)}`, '#e6b57c', '#c48e5a', 2), both(`${oval(9, -42, 5, 13)}`, '#e6b57c', '#c48e5a', 2), fill(`${oval(-5, -41, 2.4, 9)}${oval(9, -41, 2.4, 9)}`, '#ffc3d2'),
-  both(oval(0, -17, 17, 15), '#e6b57c', '#c48e5a', 2), fill(oval(3, -11, 10, 8), '#fff3e4'),
-  fill(`${oval(0, -21, 3, 4.2)}${oval(11, -21, 3, 4.2)}`, INK), fill(oval(7, -15, 2.4, 1.8), ROSE), line('M5 -11q3 3 6 0', INK, 1.8),
-]
 const jump = [{ x: 122, at: 0.95, h: 92 }, { x: 192, at: 1.36, h: 104 }, { x: 262, at: 1.78, h: 118 }]
 
 /* ---------- 4. Turtles ---------- */
@@ -96,6 +90,19 @@ const bank = (x: number) => -34 * Math.max(0, Math.cos(((x - 200) / 190) * Math.
 // heads at x + 90: both camels whole in the picture while the child thinks (docs/worlds/desert.md, урок 1)
 const caravan = [{ x: 76, rug: true }, { x: 186, rug: true }]
 
+const MIST: Shape[] = [fill(`${oval(0, 0, 62, 13)}${oval(-30, 5, 40, 10)}${oval(34, 4, 44, 11)}`, '#fff6ee')]
+
+/* ---------- 5. The round pit ---------- */
+
+const PIT = 34
+/** Down one side and up the other, to and fro, and at last out through the air */
+const slides = (inside: Key[], out: Key[], t: number) => {
+  if (t > out[0]![0]) return poseAt(out, t)
+  const { x } = poseAt(inside, t)
+  const depth = (v: number) => (v < 88 || v > 292 ? 0 : PIT * Math.sin(((v - 88) / 204) * Math.PI))
+  return { x, y: depth(x), r: x > 88 ? (Math.atan2(depth(x + 4) - depth(x - 4), 8) * 180) / Math.PI : 0, moving: x < 88 }
+}
+
 export const DAWN = {
   slide: {
     seconds: 2.9,
@@ -118,7 +125,6 @@ export const DAWN = {
       const x = slideX(t)
       const at = t < 1.35 ? { ...on(hill, 158), r: Math.sin(w * 1.3) * 3 } : { ...on(hill, x, 1), y: hill(x) }
       return [
-        { x: -74, y: G, s: 1.1, art: pine('#4f9b6a', '#7dbb86', '#8a5a3a') }, { x: -140, y: G, s: 1.3, art: pine('#4f9b6a', '#7dbb86', '#8a5a3a') },
         { art: heap(hill, 56, 312) }, { art: [line(`M84 ${G - 6}q22 -8 44 0M176 ${G - 10}q26 -8 52 0M112 ${G - 28}q18 -7 34 0`, SAND.edge, 2.3, 0.6)] },
         ...(t > 1.5 ? [{ o: 0.9, art: [line(`M172 ${G + hill(172) + 5}${[190, 208, 226, 244, 262, 280].filter(v => v < x).map(v => `L${v} ${(G + hill(v) + 5).toFixed(1)}`).join('')}`, SAND.edge, 5)] }] : []),
         { x: at.x, y: G + at.y, r: at.r, o: 1 - ramp(t, 2.55, 2.85), art: LEAF },
@@ -169,31 +175,18 @@ export const DAWN = {
       ]
     },
   },
-  wave: {
-    seconds: 2.95,
-    hero: (t) => {
-      if (t < 0.65) return poseAt([[0, WAIT], [0.15, WAIT], [0.5, WAIT, ABOVE, { hop: 26 }]], t)
-      if (t < 2.4) {
-        const p = crest(t)
-        const a = (p.r * Math.PI) / 180
-        return { x: p.x - Math.sin(a) * ABOVE, y: p.y + Math.cos(a) * ABOVE, r: p.r, moving: false }
-      }
-      return poseAt([[2.4, waveX(2.4) + 8, crest(2.4).y + ABOVE], [2.7, 334, 0, { hop: 12 }], [2.95, END]], t)
-    },
-    still: [0.15, 2.45],
-    wind: [1, 2.3],
-    friend: snail((t) => {
-      if (t < 0.65) return poseAt([[0, FOLLOW], [0.5, 40]], t)
-      if (t < 2.5) return crest(t)
-      return poseAt([[2.5, waveX(2.5) + 8], [2.95, REST]], t)
-    }),
-    back: (t, w) => [{ x: waveX(t), y: G, art: wave((1 + Math.sin(w * 1.4) * 0.03 * (1 - ramp(t, 0, 0.5))) * (1 - ramp(t, 2.05, 2.5)) + 0.001) }],
-    front: t => [...(t > 1.1 && t < 2.3
-      ? Array.from({ length: 7 }, (_, i) => {
-          const k = (t * 2.2 + i / 7) % 1
-          return { x: waveX(t) + 66 - k * 30, y: G - 46 + k * 44, o: 1 - k, art: [fill(oval(0, 0, 3.5), SAND.dark)] }
-        })
-      : []), ...shout('Стрибай!', 70, 108, t, 0.1, '#a9d8ff', 24), ...shout('Ш-ш-шух!', 118, 112, t, 1.35, '#fff3c9', 28), ...grains(300, G, t, 2.1, 12)],
+  pit: {
+    seconds: 2.8,
+    hole: [88, 292],
+    hero: t => slides([[0, WAIT], [0.4, 92], [0.95, 262], [1.35, 122], [1.9, 290]], [[1.9, 290], [2.35, 336, 0, { hop: 46 }], [2.8, END]], t),
+    still: [0.4, 2.3],
+    wind: [1.3, 2.2],
+    friend: snail(t => slides([[0, FOLLOW], [0.5, 88], [1.05, 226], [1.42, 100], [1.98, 288]], [[1.98, 288], [2.4, 300, 0, { hop: 34 }], [2.8, REST]], t)),
+    back: () => [{ art: [
+      fill(box(86, G - 1, 208, 900), '#efc985'), fill(`M88 ${G - 2}Q${88 + 51} ${G + PIT * 0.98} 190 ${G + PIT}Q${292 - 51} ${G + PIT * 0.98} 292 ${G - 2}Z`, '#dcab66'), fill(`M88 ${G - 2}Q190 ${G + 18} 292 ${G - 2}Z`, '#c9934f', 0.6),
+      line(`M88 ${G - 2}Q${88 + 51} ${G + PIT * 0.98} 190 ${G + PIT}Q${292 - 51} ${G + PIT * 0.98} 292 ${G - 2}`, SAND.light, 4), line(`M132 ${G + 24}q22 9 44 9M214 ${G + 31}q18 -2 30 -8`, SAND.edge, 2.2, 0.6),
+    ] }],
+    front: t => [...grains(262, G + 10, t, 0.85, 8), ...grains(120, G + 10, t, 1.25, 8), ...grains(296, G, t, 1.85, 12), ...shout('Вжух!', 180, 118, t, 0.6, '#fff3c9', 26), ...shout('Ї-ха-а!', 250, 92, t, 1.5, GOLD, 30)],
   },
   scarab: {
     seconds: 2.9,
@@ -223,77 +216,24 @@ export const DAWN = {
     // over the hero, never by the left edge
     front: t => [...shout('Замри!', 150, 100, t, 0.62, '#fff', 28), ...shout('Замри!', 246, 66, t, 1.56, '#fff', 28)],
   },
-  caravan: {
+  // only the humps are seen in the mist; the friends go under them as under bridges. And whose legs are those?
+  fog: {
     seconds: 2.85,
-    hero: [[0, WAIT], [0.85, 144], [1.05, 160, 0, { hop: 20 }], [1.35, 164], [2.85, END]],
-    friend: snail([[0, FOLLOW], [0.9, 88], [1.35, 100], [2.85, REST]]),
-    back: (t, w) => [
-      ...caravan.map(({ x, rug }, i) => ({ x, y: G - 2, art: camel(62, 0, { rug, eyes: t > 1.2 && i ? 'happy' : 'open', ears: [pulse(t, 0.4, 0.8), pulse(t, 0.6, 1)] }).far })),
-      ...caravan.map(({ x }, i) => ({ x: x + 70, y: G - 98, r: Math.sin(w * 1.5 + i) * 5 + Math.sin(t * 16) * 16 * pulse(t, 0.4 + i * 0.7, 1.2 + i * 0.7), art: BELL })),
-      { x: caravan[1]!.x + 92, y: G - 128 + Math.abs(Math.sin(w * 2)) * 2, art: [line('M0 0q5 3 9 -1', INK, 2)] },
+    hero: [[0, WAIT], [2.85, END]],
+    friend: snail([[0, FOLLOW], [2.85, REST]]),
+    back: (t, w) => caravan.flatMap(({ x, rug }, i): Item[] => [
+      { x, y: G - 2, art: camel(62, 0, { rug, eyes: t > 1.2 && i ? 'happy' : 'open', ears: [pulse(t, 0.4, 0.8), pulse(t, 0.6, 1)] }).far },
+      { x: x + 70, y: G - 98, r: Math.sin(w * 1.5 + i) * 5 + Math.sin(t * 16) * 16 * pulse(t, 0.4 + i * 0.7, 1.2 + i * 0.7), art: BELL },
+    ]),
+    front: (t, w) => [
+      ...caravan.map(({ x }) => ({ x, y: G + 3, art: camel(62, 0).near })),
+      // Туманчик stands on his head there, as always
+      { x: 316, y: G - 50, r: 180 + Math.sin(w * 1.4) * 4, o: 1 - ramp(t, 2.1, 2.6), art: BEETLE('calm', Math.sin(w * 3)) },
+      ...[[20, 30, 0.42], [120, 22, 0.42], [230, 30, 0.42], [330, 34, 0.86], [70, 8, 0.5], [180, 6, 0.5], [290, 6, 0.8]].map(([x, up, o], i): Item => ({ x: x! + Math.sin(w * 0.5 + i) * 9, y: G - up!, o: o! * (1 - ramp(t, 2.2, 2.8) * (x! > 280 ? 0.8 : 0)), art: MIST })),
+      ...shout('Ой! Чиї це лапки?', 240, 62, t, 1.5, '#fff', 22),
     ],
-    front: (t) => {
-      const k = ramp(t, 1.1, 1.4)
-      const p = poseAt([[0, 174], [1.05, 174], [1.35, 152]], t)
-      return [
-        ...caravan.map(({ x }) => ({ x, y: G + 3, art: camel(62, 0).near })),
-        ...(t < 1.4 ? [{ x: p.x, y: G - 7 - k * 30 - pulse(t, 1.05, 1.4) * 26, s: 0.8 * (1 - k * 0.5), r: t < 1 ? 24 : 0, art: BELL }] : []),
-        ...shout('А де ж малий?', 250, 54, t, 1.5, '#ffe1c9', 22),
-      ]
-    },
   },
 } satisfies Record<string, Obstacle>
-
-/* ---------- The finale: the hill wakes up ---------- */
-
-const BABY = 306
-const legsAt = (t: number) => 46 * ramp(t, 7.2, 8.3)
-/** The top of the hump */
-const hump = (t: number) => -(legsAt(t) + 78)
-const covered = (t: number) => 1 - ramp(t, 7.1, 7.8)
-/** She walks in from the left and stops whole in the picture, her tail clear of the edge */
-const mother: Track = [[7.6, -150], [9.6, 116]]
-export const wakeFinale: Finale = {
-  hero: (t) => {
-    if (t < 2) return poseAt([[0, WAIT], [1.5, 222], [2, BABY, -82, { hop: 26 }]], t)
-    if (t < 7.2) return { x: BABY, y: -82, face: t > 3.4 ? -1 : 1, moving: false }
-    return { x: BABY, y: hump(t) - 2, face: t > 9 ? 1 : -1, moving: false }
-  },
-  still: [2, 11],
-  friend: snail((t) => {
-    if (t < 6.7) return poseAt([[0, FOLLOW], [1.8, 148], [6.7, 148]], t)
-    if (t < 7.2) return poseAt([[6.7, 148], [7.2, BABY + 44, -50, { hop: 70, face: -1 }]], t)
-    return { x: BABY + 44, y: hump(t) + 34, r: 12, face: t > 9 ? 1 : -1, moving: false }
-  }),
-  back: (t) => {
-    const eyes = t < 2.5 ? 'asleep' : t < 3.4 ? 'open' : t < 6.9 ? 'asleep' : t > 8.4 ? 'happy' : 'open'
-    const ears: [number, number] = [ramp(t, 4.8, 5), ramp(t, 5.6, 5.8)]
-    const body = camel(legsAt(t), 0, { small: true, eyes, ears })
-    const k = covered(t)
-    const m = poseAt(mother, t)
-    const grown = camel(62, t < 9.6 ? t * 7 : 0, { rug: true, eyes: t > 9.4 ? 'happy' : 'open' })
-    return [
-      ...mirage(428, 96, t, 8.8),
-      ...(t > 7.6 ? [{ x: m.x, y: G - 2, art: [...grown.far, ...grown.near] }, { x: m.x + 70, y: G - 98, r: Math.sin(t * 8) * 10, art: BELL }] : []),
-      { x: BABY, y: G - 2 + (1 - ramp(t, 7.1, 7.5)) * 4, flip: true, art: [...body.far, ...body.near] },
-      ...(k > 0.02 ? [{ art: [both(`M${BABY - 66} ${G + 5}Q${BABY - 52} ${G - 18 * k} ${BABY - 40} ${G - 46 * k}Q${BABY - 24} ${G - 84 * k} ${BABY} ${G - 85 * k}Q${BABY + 28} ${G - 84 * k} ${BABY + 48} ${G - 46 * k}Q${BABY + 66} ${G - 12 * k} ${BABY + 104} ${G + 5}Z`, SAND.light, SAND.edge, 2.5), line(`M${BABY - 24} ${G - 30 * k}q16 -8 32 0t32 0M${BABY - 10} ${G - 56 * k}q10 -6 20 0`, SAND.edge, 2.3, 0.6)] }] : []),
-    ]
-  },
-  front: (t) => {
-    const ring = pulse(t, 2.1, 2.9)
-    const y = t > 8.4 ? { x: BABY - 46, y: G - legsAt(t) - 22 } : { x: BABY - 22, y: G - 130 }
-    const nose = { x: BABY - 88, y: G - 56 }
-    return [
-      ...(t > 1.9 && t < 4 ? [{ ...y, r: Math.sin(t * 26) * 24 * ring, s: 0.9 * ramp(t, 1.9, 2.1) * (1 - ramp(t, 3.7, 4)), art: BELL }] : []),
-      ...(t > 8.4 ? [{ ...y, s: 0.9 * ramp(t, 8.4, 8.7), r: Math.sin(t * 8) * 9, art: BELL }] : []),
-      ...shout('Дзень!', BABY - 60, 62, t, 2.2, GOLD, 26), ...shout('Ще п\'ять хвилинок…', 210, 112, t, 2.75, '#fff', 20),
-      ...shout('А ми поволі', 146, 134, t, 3.9, '#a9d8ff', 24),
-      ...ding(nose.x + 30, nose.y - 22, t, 4.8), ...ding(nose.x + 18, nose.y - 24, t, 5.6), ...ding(nose.x - 12, nose.y + 10, t, 6.35),
-      ...[0, 0.12, 0.24].flatMap((d, i) => grains(BABY - 40 + i * 40, G - 30, t, 7.15 + d, 11, 10)),
-      ...shout('Доброго ранку!', 250, 46, t, 8.3, GOLD, 26),
-    ]
-  },
-}
 
 export const DAWN_ROOM: Room = {
   wall: '#f6c9c6', sky: ['#8aa6df', '#f2b9cb', '#ffe0a3'], stripe: '', floor: '#efc985', board: '#fbe6b8', pit: '#d9a862',
@@ -301,5 +241,6 @@ export const DAWN_ROOM: Room = {
     { x: 356 - c * 0.02, y: 118 - Math.sin(w * 0.1) * 2, art: [fill(oval(0, 0, 92), 'glow'), fill(oval(0, 0, 26), '#fff0bd')] },
     ...dunes(c, '#e3aeb4', '#eab795', '#efc38a'),
   ],
+  near: near([[392, NEAR_GRASS], [], [396, NEAR_STONES]]),
   decor: i => [{ x: 20, y: G + 26, art: RIPPLES }, { x: 120 + (i % 3) * 40, y: G + 44, art: RIPPLES }, { x: 250 - (i % 2) * 60, y: G + 24, art: i % 2 ? STONES : GRASS }, { x: 60 + (i % 2) * 180, y: G + 78, s: 1.2, art: i % 2 ? GRASS : STONES }],
 }

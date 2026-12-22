@@ -37,6 +37,8 @@ describe('worlds of the levels', () => {
     expect(world.name).toBe(name)
     expect(world.lessons).toHaveLength(8)
     expect(world.finales).toHaveLength(8)
+    // both ends of the road are drawn, before and after the last lesson
+    expect(JSON.stringify([world.tale!.start, world.tale!.end(false), world.tale!.end(true)])).not.toMatch(/NaN|null|undefined/)
     expect(JSON.stringify(world)).not.toMatch(/NaN|null|undefined/)
   })
 

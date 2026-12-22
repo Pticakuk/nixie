@@ -5,7 +5,7 @@ import { JUMPER } from './forest-day'
 import type { Guest } from './forest-guests'
 import { BOWL, NEST, TALL_PINE, brood, during, gift, word } from './forest-glade'
 import { bowlInPaws, guest } from './forest-guests'
-import { FROM, PEBBLES, TUFT, along, drop, mix, pine, pulse, ridge, round, shut, splash, zzz } from './forest-kit/draw'
+import { FROM, PEBBLES, TUFT, along, drop, mix, pine, pulse, ridge, round, shut, splash, snores } from './forest-kit/draw'
 import { FOLLOW, SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
 
@@ -349,7 +349,7 @@ const bearFinale: Finale = {
       ...shout('Хнюп…', 350, 60, t, 0.5, '#8fd1f2', 26), ...shout('Високо!', 190, 92, t, 2.5, '#ffc3d2', 26), ...shout('Чвяк… чвяк…', 78, 60, t, 3.6, '#d9f5b0', 24), ...shout('Дійшов!', 166, 34, t, 5.1, '#ffe08a', 34), ...shout('Мій зайчик!', 344, 50, t, 6.6, '#ffc3d2', 34), ...shout('На добраніч…', 200, 66, t, 9.2, '#e2d6ff', 28),
       // the last one waits for him to wake up
       ...gift(t, 9.9, 0, poseAt(bearFinale.hero, t), { x: 404, y: 34 }),
-      ...(t > 8 ? zzz(BED + 112, G - 62, t * 1.5).map(z => ({ ...z, s: z.s! * 1.7 })) : []),
+      ...(t > 8 ? snores(BED + 112, G - 62, t * 1.5).map(z => ({ ...z, s: z.s! * 1.7 })) : []),
     ]
   },
 }

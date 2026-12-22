@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { TaskSummary } from '~~/shared/types/content'
-import type { Item } from '~/utils/stage'
 import type { TripFriend } from '~/utils/trip'
 
 /**
@@ -70,12 +69,8 @@ const tale = computed(() => {
     return part in episode
   })?.slug
   const [opening, ending] = [slug('opening'), slug('ending')]
-  return opening && ending ? { opening: `/${props.category}/${opening}?opening`, ending: `/${props.category}/${ending}?ending` } : undefined
+  return opening && ending && world.value?.tale ? { art: world.value.tale, opening: `/${props.category}/${opening}?opening`, ending: `/${props.category}/${ending}?ending` } : undefined
 })
-/** Grandma's pot: the tale begins and ends at it */
-const TALE_START: Item[] = [{ x: 0, y: 25, art: POT(1) }]
-/** Full of porridge when the whole road is walked; until then only the dark shape of a bowl */
-const taleEnd = computed<Item[]>(() => [{ x: 0, y: 24, s: 3, art: BOWL(complete.value ? 1 : 0) }])
 const road = computed(() => mapRoad(props.tasks.length, !!tale.value))
 const house = computed(() => mapSpot(props.tasks.length))
 const friend = computed(() => friendOfLevel(props.category, props.level))
@@ -265,7 +260,7 @@ function place(i: number) {
           :to="tale.opening"
           name="Початок казки"
           color="#5cb978"
-          :art="TALE_START"
+          :art="[tale.art.start]"
         />
       </div>
       <div
@@ -276,7 +271,7 @@ function place(i: number) {
           :to="complete ? tale.ending : undefined"
           :name="complete ? 'Кінець казки' : 'Кінець казки: відкриється, коли пройдеш увесь рівень'"
           color="#5cb978"
-          :art="taleEnd"
+          :art="[tale.art.end(complete)]"
         />
       </div>
     </template>

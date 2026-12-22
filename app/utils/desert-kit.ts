@@ -33,17 +33,6 @@ export const ding = (x: number, y: number, t: number, from: number, f = GOLD): I
   const k = pulse(t, from, from + 0.7)
   return k ? [{ x, y, s: 0.6 + k * 0.6, o: k, art: [line('M0 -10V-20M9 -5L17 -11M-9 -5L-17 -11M9 6L16 11M-9 6L-16 11', f, 3.6)] }] : []
 }
-/** The big blue lantern, about 100 high; its middle is at 0,0 */
-export const BLUE_LANTERN = (on = 1): Shape[] => [
-  ...(on > 0 ? [fill(oval(0, 4, 74 * on), 'glow')] : []), line('M-13 -26Q0 -48 13 -26', '#b8863c', 4), both(box(-25, -26, 50, 60, 18), on > 0.5 ? '#5db4f0' : '#8f8dbb', '#fff', 4), fill(box(-14, -32, 28, 8, 3), '#e0b04a'), ...(on > 0 ? [fill(oval(0, 5, 10 * on, 15 * on), '#fff6cf')] : []),
-]
-/** The big blue lantern far away: it trembles and melts, so nobody knows if it is real */
-export const mirage = (x: number, y: number, t: number, from: number, length = 2.15): Item[] => {
-  const k = pulse(t, from, from + length) ** 0.6
-  return k
-    ? [{ x: x + Math.sin(t * 11) * 2.2, y: y - (t - from) * 5, s: 0.62, o: k * (0.82 + Math.sin(t * 23) * 0.16), art: BLUE_LANTERN() }]
-    : []
-}
 /** The shell rolls along a track: its middle is 14 above it */
 export const rolling = (track: Track, t: number): Item => {
   const { x, y } = poseAt(track, t)
@@ -104,6 +93,14 @@ export function camel(legs: number, step: number, o: { eyes?: 'open' | 'asleep' 
     near: legs > 6 ? [line(`M-24 ${y + 12}L${-24 - s} -3M24 ${y + 12}L${24 + s} -3`, coat, 10)] : [],
   }
 }
+
+export const JERBOA: Shape[] = [
+  line('M-12 -12Q-34 -8 -40 -30', '#c48e5a', 3), line('M-40 -30l-5 -8M-40 -30l3 -9M-40 -30l-9 -3', INK, 2.6),
+  line('M-4 -8L-12 2H-2M6 -8L2 2H12', '#c48e5a', 4),
+  both(`${oval(-5, -42, 5, 13)}`, '#e6b57c', '#c48e5a', 2), both(`${oval(9, -42, 5, 13)}`, '#e6b57c', '#c48e5a', 2), fill(`${oval(-5, -41, 2.4, 9)}${oval(9, -41, 2.4, 9)}`, '#ffc3d2'),
+  both(oval(0, -17, 17, 15), '#e6b57c', '#c48e5a', 2), fill(oval(3, -11, 10, 8), '#fff3e4'),
+  fill(`${oval(0, -21, 3, 4.2)}${oval(11, -21, 3, 4.2)}`, INK), fill(oval(7, -15, 2.4, 1.8), ROSE), line('M5 -11q3 3 6 0', INK, 1.8),
+]
 
 /** The fox with the big ears. `plaster` on the nose: he has hugged a cactus */
 export const FENNEC = (ears = 0, plaster = false): Shape[] => [

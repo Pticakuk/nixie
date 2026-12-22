@@ -368,7 +368,7 @@ const lullaby: Finale = {
     ...(t > 7
       ? [0, 1, 2].map((i) => {
           const k = (t * 0.4 + i / 3) % 1
-          return { x: 300 - k * 40, y: 86 - k * 60, s: 0.6 + k * 0.7, o: Math.sin(k * Math.PI), art: [{ text: 'Z', size: 24, f: '#fff' }] }
+          return { x: 300 - k * 40, y: 86 - k * 60, s: 0.6 + k * 0.7, o: Math.sin(k * Math.PI), art: [{ text: 'Хр-р', size: 17, f: '#fff' }] }
         })
       : []), ...shout('Тс-с-с!', 130, 110, t, 8, '#fff', 28),
   ],

@@ -1,18 +1,19 @@
-import type { Finale, Obstacle, Room } from './run'
-import type { Item, Shape, Track } from './stage'
-import { GOLD, GRASS, INK, ROSE, STONES, along, ding, grains, mirage, pair, placed } from './desert-kit'
+import type { Obstacle, Room } from './run'
+import type { Item, Key, Shape, Track } from './stage'
+import { GOLD, GRASS, INK, ROSE, STONES, along, grains, placed } from './desert-kit'
 import { ANT, SNAIL } from './desert-heat'
+import { DOMES, NEAR_STONES, near } from './desert-tale/near'
+import { snail } from './forest-night'
 import { SEED, SNAKE_FACE } from './desert-morning'
-import { drop, mix, pulse } from './forest-kit/draw'
+import { mix, pulse } from './forest-kit/draw'
 import { FOLLOW, SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
 
-/** Desert, lesson 5 (docs/worlds/desert.md): the red canyon, from here on Крапка rides on Тихон's shell. The finale: a whale under the sand */
+/** Desert, lesson 5 (docs/worlds/desert-tale.md): the red canyon with its echo */
 const G = STAGE.ground
 const END = WAIT + SLOT
 const REST = FOLLOW + SLOT
 const BLUE = '#a9d8ff'
-const PINK = '#ffd3d8'
 const ROCK = { light: '#f3b184', main: '#dd8560', dark: '#b55f4a', band: '#f7c79b' }
 
 /** A cliff with bands of stone, `h` high, its foot at 0,0 */
@@ -117,7 +118,7 @@ const tickle2: Track = [[0, FOLLOW], [0.75, 44], [1.15, 120, 0, { hop: 40 }], [2
 
 /* ---------- 5. The mountain goat ---------- */
 
-const GOAT = (step: number, joy: boolean): Shape[] => [
+export const GOAT = (step: number, joy: boolean): Shape[] => [
   line(`M-24 -26L${-26 - step * 8} 0M22 -26L${24 + step * 8} 0`, '#c9bfae', 7), line(`M-16 -26L${-16 + step * 7} 0M14 -26L${14 - step * 5} 0`, '#e9e1d2', 7.5), line(`M${-26 - step * 8} 0h3M${24 + step * 8} 0h3M${-16 + step * 7} 0h3M${14 - step * 5} 0h3`, '#6d4729', 6),
   fill(oval(0, -34, 34, 17), '#fbf6ea'), line('M-20 -24q6 6 12 0q6 6 12 0q6 6 12 0', '#e0d5c0', 2.6), fill('M-32 -40Q-44 -48 -40 -34Z', '#fbf6ea'), fill('M20 -42L34 -66L48 -54L32 -26Z', '#fbf6ea'),
   fill(oval(42, -64, 15, 12), '#fbf6ea'), fill(oval(53, -59, 9, 7.5), '#f0dcc6'), line('M36 -74Q26 -88 14 -82M43 -76Q36 -92 24 -90', '#a98a63', 5), fill(oval(29, -64, 8, 4), '#efd9c4'), fill('M44 -51Q50 -40 54 -51Z', '#e0d5c0'),
@@ -141,7 +142,6 @@ const OCHRE = '#8a3f33'
 const WALL = '#f6cfa0'
 /** The same drawing in one colour, as on a rock */
 const painted = (art: Shape[]): Shape[] => art.map(s => ({ ...s, f: s.f && (s.f === '#fff' ? WALL : s.f === INK ? OCHRE : OCHRE), stroke: s.stroke && (s.stroke === '#fff' ? WALL : OCHRE) }))
-const DOT: Shape[] = [line('M-6 -2v3M0 -2v3M6 -2v3M11 -14l4 -7M14 -12l7 -4', OCHRE, 2), fill('M-13 -2A12 13 0 0 1 11 -2Z', OCHRE), fill(oval(12, -8, 6), OCHRE), fill(`${oval(-5, -6, 2)}${oval(2, -9, 2)}`, WALL)]
 const DEER = (step: number, wink = false): Shape[] => [
   line(`M-18 -24L${-22 - Math.sin(step) * 9} 0M-13 -24L${-12 + Math.sin(step) * 9} 0M13 -24L${14 - Math.sin(step) * 9} 0M18 -24L${22 + Math.sin(step) * 9} 0`, OCHRE, 3.4), fill('M-24 -36Q0 -44 22 -38L34 -58L44 -52L24 -22Q0 -16 -22 -22Z', OCHRE), fill('M32 -62L52 -54L38 -46Z', OCHRE),
   line('M34 -60Q24 -74 30 -86M28 -72l-9 -5M38 -60Q40 -74 50 -80M41 -72l-2 -10', OCHRE, 3), wink ? line('M38 -55h5', WALL, 2) : fill(oval(40, -55, 2), WALL),
@@ -150,20 +150,24 @@ const MAN: Shape[] = [fill(oval(0, -34, 6), OCHRE), line('M0 -28V-13M0 -24L-11 -
 const runner: Track = [[0.75, 116, -28], [2.15, 270, -28]]
 const wallY = (x: number) => -30 - 22 * Math.sin(((x - 100) / 190) * Math.PI)
 
-/* ---------- 8. The earth sings ---------- */
+/* ---------- 8. An echo of somebody's quarrel ---------- */
 
-const beats = [96, 130, 164]
-const BUBBLE = (r: number): Shape[] => [{ ...both(oval(0, 0, r), '#e4f6ff', '#fff', 3), o: 0.2 }, line(`M${-r * 0.62} ${-r * 0.4}Q${-r * 0.4} ${-r * 0.75} ${-r * 0.05} ${-r * 0.78}`, '#fff', 5, 0.9), fill(oval(r * 0.45, r * 0.42, r * 0.12, r * 0.07), '#fff', 0.8)]
-const big = (t: number) => ({ x: mix(188, 282, ramp(t, 1.35, 2.4)), y: -46 - 22 * pulse(t, 1.3, 2.5) + Math.sin(t * 5) * 2 })
+const beats = [96, 148, 200, 252]
+/** Every «моє!» throws one stone up, and whoever stands on it */
+const BEAT = 0.42
+const tossY = (i: number, t: number) => -44 * pulse(t, 0.5 + i * BEAT, 0.5 + i * BEAT + 0.4) ** 0.8
+const thrown = (late: number, from: number, last: number): Track => [
+  [0, from], [0.22 + late, 50 + from * 0.3], [0.5 + late, beats[0]!, -13, { hop: 18 }], ...beats.slice(1).map((x, i): Key => [0.5 + late + (i + 1) * BEAT, x, -13, { hop: 46 }]), [2.3 + late * 0.6, 326 + (last - END) * 0.6, 0, { hop: 46 }], [2.95, last],
+]
 
 export const CANYON = {
   steps: {
     seconds: 2.95,
     hole: [98, 300],
     hero: hopper,
-    friend: pair(hopper2),
+    friend: snail(hopper2),
     back: (t, w) => STEPS.map((x, i) => ({ x, y: G + stepY(i, t, w), art: [both(box(-20, 3, 40, 460, 4), ROCK.main, ROCK.dark, 2.4), line('M-15 34H15M-15 92H15', ROCK.band, 6, 0.8), line('M-14 60H14', ROCK.dark, 2.4, 0.5), both(box(-24, 0, 48, 13, 5), ROCK.light, ROCK.dark, 2.4)] })),
-    front: t => [...shout('Один…', 20, 112, t, 0.05, PINK, 22), ...shout('два…', 76, 84, t, 0.35, PINK, 24), ...shout('Можна!', 150, 100, t, 0.65, GOLD, 30)],
+    front: t => [...shout('Один…', 20, 112, t, 0.05, BLUE, 22), ...shout('два…', 76, 84, t, 0.35, BLUE, 24), ...shout('Можна!', 150, 100, t, 0.65, GOLD, 30)],
   },
   cart: {
     seconds: 2.95,
@@ -175,7 +179,7 @@ export const CANYON = {
     },
     still: [0.2, 2.6],
     wind: [1, 2.3],
-    friend: pair((t) => {
+    friend: snail((t) => {
       const on = (v: number) => placed(cart(v), -17, -12)
       if (t < 0.6) return poseAt([[0, FOLLOW], [0.2, 8], [0.55, on(0).x, on(0).y, { hop: 22 }], [0.6, on(0).x, on(0).y]], t)
       if (t < 2.4) return on(t)
@@ -190,21 +194,22 @@ export const CANYON = {
       return [{ x: p.x, y: G + p.y, r: p.r, art: CART(p.x / 7 + t * 8) }, ...grains(256, G, t, 2.05, 11), ...shout('Ой-ой-ой…', TOPX, 76, t, 0.75, '#fff', 22), ...shout('А-а-а!', 206, 62, t, 1.25, GOLD, 30), ...shout('Ще!', 262, 96, t, 2.1, BLUE, 32)]
     },
   },
-  rocker: {
+  // a stone that rocks… no, an egg, and somebody knocks inside
+  egg: {
     seconds: 2.95,
     hero: balance,
-    friend: pair(balance2, { step: t => 13 * (ramp(t, 2.15, 2.3) - ramp(t, 2.6, 2.75)) }),
+    friend: snail(balance2),
     back: (t, w) => [
-      { x: PIVOT.x, y: G, art: [both('M-15 3Q-18 -15 0 -16Q18 -15 15 3Z', ROCK.dark, '#8a4560', 2.2)] },
-      { x: PIVOT.x, y: G + PIVOT.y, r: lean(t, w), art: [both('M-88 2Q-92 20 -54 23H50Q94 22 88 2Q0 -3 -88 2Z', ROCK.light, ROCK.dark, 2.6), line('M-78 11Q0 6 78 11', ROCK.band, 4.5), line('M-54 18H54', ROCK.dark, 2.2, 0.45)] },
+      { x: PIVOT.x, y: G + 3, art: [both('M-66 2Q-70 -14 -48 -14H48Q70 -14 66 2Z', '#b98a5a', '#8a5f3a', 2.4), line('M-58 -4L-30 -12M-40 0L-6 -11M-14 1L22 -11M12 1L48 -10M36 0L58 -8', '#dcb27c', 2.6)] },
+      { x: PIVOT.x, y: G + PIVOT.y, r: lean(t, w), art: [both('M-90 14Q-92 -3 -40 -3H36Q88 -4 90 12Q88 36 10 37Q-86 38 -90 14Z', '#eaf4ef', '#8fb3ad', 2.6), fill(`${oval(-58, 10, 7, 4.5)}${oval(-20, 5, 5, 3.4)}${oval(-34, 24, 8, 5)}${oval(14, 18, 9, 5.5)}${oval(44, 7, 6, 4)}${oval(62, 20, 7, 4.5)}${oval(4, 30, 5, 3)}`, '#7fc3b8', 0.8), line('M-70 6Q-40 0 -8 1', '#fff', 4, 0.8)] },
     ],
-    front: t => [...shout('Ой!', 128, 92, t, 0.72, '#fff', 26), ...shout('Ой!', 262, 92, t, 1.15, '#fff', 26), ...shout('Рівно!', 196, 80, t, 1.8, BLUE, 26), ...shout('Я теж!', 160, 66, t, 2.18, PINK, 24)],
+    front: t => [...shout('Ой!', 128, 92, t, 0.62, '#fff', 26), ...shout('Тук-тук!', 196, G + 6, t, 1.05, '#eafff5', 22), ...shout('Там хтось є!', 196, 70, t, 1.7, BLUE, 26), ...shout('Тс-с-с…', 292, 116, t, 2.25, '#fff', 22)],
   },
   bridge: {
     seconds: 2.9,
     hole: [100, 296],
     hero: t => walk(tickle, t),
-    friend: pair(t => walk(tickle2, t)),
+    friend: snail(t => walk(tickle2, t)),
     back: (t, w) => {
       const giggle = pulse(t, 0.8, 2.6)
       return [
@@ -224,7 +229,7 @@ export const CANYON = {
     },
     still: [0.4, 2.65],
     wind: [1.9, 2.5],
-    friend: pair((t) => {
+    friend: snail((t) => {
       if (t < 0.75) return poseAt([[0, FOLLOW], [0.35, 44], [0.72, 98, -48, { hop: 22 }], [0.75, 98, -48]], t)
       if (t < 2.45) return onGoat(-20, -48, t)
       return poseAt([[2.45, 230, -48], [2.85, REST, 0, { hop: 16 }], [2.95, REST]], t)
@@ -244,26 +249,27 @@ export const CANYON = {
     hole: [104, 284],
     hero: rising,
     still: [0.55, 2.35],
-    friend: pair(rising2, { wings: t => t > 1.62 && t < 1.95 }),
+    friend: snail(rising2),
+    float: { track: t => ({ x: poseAt(rising, t).x + 4, y: poseAt(rising, t).y - 60 }), k: t => ramp(t, 0.3, 0.7) * (1 - ramp(t, 2.3, 2.8)) },
     back: (t, w) => [
       ...[0, 1, 2, 3, 4, 5].map((i) => {
         const k = (w * 0.55 + i / 6) % 1
         return { x: 122 + ((i * 53) % 144), y: G + 30 - k * 170, o: Math.sin(k * Math.PI) * 0.8, art: [line('M0 0q-7 -9 0 -18t0 -18', '#fff3d6', 3.4)] }
       }),
-      ...[{ track: rising, from: 0.6, x: 138, y: 76, to: 2.32 }, { track: rising2, from: 0.9, x: 100, y: 118, to: 2.55 }].map(({ track, from, x, y, to }, i) => {
+      ...[{ track: rising2, from: 0.9, x: 100, y: 118, to: 2.55 }].map(({ track, from, x, y, to }, i) => {
         const p = poseAt(track, Math.min(t, to))
         const k = ramp(t, from - 0.4, from)
         const away = ramp(t, to, 2.95)
-        return { x: mix(x + Math.sin(w * 1.4 + i * 2) * 7, p.x + (i ? 12 : 6), k) + away * 20, y: mix(y + Math.sin(w * 1.9 + i) * 8, G + p.y - 38, k) - away * 120, r: Math.sin(t * 4 + i) * 6, o: 1 - ramp(t, 2.65, 2.95), art: SEED }
+        return { x: mix(x + Math.sin(w * 1.4 + i * 2) * 7, p.x + 12, k) + away * 20, y: mix(y + Math.sin(w * 1.9 + i) * 8, G + p.y - 38, k) - away * 120, r: Math.sin(t * 4 + i) * 6, o: 1 - ramp(t, 2.65, 2.95), art: SEED }
       }),
       ...[[214, 70], [262, 104]].map(([x, y], i) => ({ x: x! + Math.sin(w * 1.2 + i * 3) * 8, y: y! + Math.sin(w * 1.7 + i) * 10, s: 0.66, r: Math.sin(w + i) * 10, art: SEED })),
     ],
-    front: t => [...shout('Угору!', 168, 62, t, 0.8, '#fff', 28), ...shout('Фр-р!', 124, 88, t, 1.6, PINK, 22), ...shout('Ой…', 190, 92, t, 1.98, PINK, 20)],
+    front: t => [...shout('Угору!', 168, 62, t, 0.8, '#fff', 28), ...shout('Летимо!', 206, 24, t, 1.35, GOLD, 26)],
   },
   pictures: {
     seconds: 2.95,
     hero: [[0, WAIT], [0.5, 96], [0.72, 112, -20, { hop: 12 }], [0.74, 112, -20, { o: 0 }], [2.2, 276, -20, { o: 0 }], [2.22, 276, -20], [2.45, 322, 0, { hop: 22 }], [2.95, END]],
-    friend: pair([[0, FOLLOW], [0.65, 68], [0.92, 104, -14, { hop: 10 }], [0.94, 104, -14, { o: 0 }], [2.4, 262, -14, { o: 0 }], [2.42, 262, -14], [2.65, 300, 0, { hop: 16 }], [2.95, REST]]),
+    friend: snail([[0, FOLLOW], [0.65, 68], [0.92, 104, -14, { hop: 10 }], [0.94, 104, -14, { o: 0 }], [2.4, 262, -14, { o: 0 }], [2.42, 262, -14], [2.65, 300, 0, { hop: 16 }], [2.95, REST]]),
     back: (t, w) => {
       const a = poseAt(runner, t).x
       const b = poseAt(runner, t - 0.2).x - 40
@@ -275,106 +281,25 @@ export const CANYON = {
         { x: 190, y: G, art: [both('M-112 3L-104 -96L-84 -132L-20 -142L60 -138L98 -116L110 3Z', WALL, ROCK.dark, 2.6), line('M-98 -18Q0 -10 102 -18', ROCK.light, 4, 0.8)] },
         ...[{ x: 150, s: 0.62 }, { x: 222, s: 0.78 }].map(({ x, s }, i) => ({ x: x + c, y: G + wallY(x + c) - 42 - i * 4, s, art: DEER(c > 0.5 ? t * 17 + i : 0, i === 1 && t === 0 && Math.sin(w * 1.3) > 0.8) })),
         ...[112, 268].map((x, i) => ({ x, y: G - 74 - Math.abs(Math.sin(t * 8 + i)) * (inside ? 8 : 0), s: 0.75, flip: i === 1, art: MAN })),
-        ...(inside2 ? [{ x: b, y: G + wallY(b) + 8, s: 0.9, art: painted(SNAIL(b)) }, { x: b - 4, y: G + wallY(b) - 23, s: 0.95, art: DOT }] : []),
+        // once a cloud stood over the oasis, and they were all together
+        { x: 192, y: G - 106, art: [fill(`${oval(-20, 0, 18, 11)}${oval(0, -8, 20, 14)}${oval(20, 0, 19, 11)}`, OCHRE), line('M-22 18v8M-8 16v8M6 18v8M20 16v8', OCHRE, 2.6)] },
+        ...(inside2 ? [{ x: b, y: G + wallY(b) + 8, s: 0.9, art: painted(SNAIL(b)) }] : []),
         ...(inside ? [{ x: a, y: G + wallY(a) + 10, s: 0.95, art: painted(ANT(t * 17)) }] : []),
         // what stays on the rock
-        ...(rest > 0 ? [{ x: 200, y: G - 20, s: 0.6, o: rest, art: painted(ANT(1)) }, { x: 166, y: G - 20, s: 0.6, o: rest, art: painted(SNAIL(0)) }, { x: 164, y: G - 41, s: 0.6, o: rest, art: DOT }] : []),
+        ...(rest > 0 ? [{ x: 200, y: G - 20, s: 0.6, o: rest, art: painted(ANT(1)) }, { x: 166, y: G - 20, s: 0.6, o: rest, art: painted(SNAIL(0)) }] : []),
       ]
     },
     front: t => [...shout('Ходіть до нас!', 190, 50, t, 0.1, '#ffe1c9', 22), ...shout('Гоп!', 290, 92, t, 2.2, GOLD, 28)],
   },
-  singing: {
+  mine: {
     seconds: 2.95,
-    hero: (t) => {
-      if (t < 1.3) return poseAt([[0, WAIT], [0.2, 64], [0.5, beats[0]!, -12, { hop: 18 }], [0.8, beats[1]!, -12, { hop: 18 }], [1.1, beats[2]!, -12, { hop: 18 }], [1.3, big(1.3).x + 16, big(1.3).y + 30, { hop: 10 }]], t)
-      if (t < 2.45) return { x: big(t).x + 16, y: big(t).y + 30, moving: false }
-      return poseAt([[2.45, big(2.45).x + 16, big(2.45).y + 30], [2.65, 324, 0], [2.95, END]], t)
-    },
-    still: [1.25, 2.5],
-    friend: pair((t) => {
-      if (t < 1.35) return poseAt([[0, FOLLOW], [0.35, 50], [0.65, beats[0]!, -12, { hop: 14 }], [0.95, beats[1]!, -12, { hop: 14 }], [1.35, big(1.35).x - 22, big(1.35).y + 32, { hop: 16 }]], t)
-      if (t < 2.45) return { x: big(t).x - 22, y: big(t).y + 32 }
-      return poseAt([[2.45, big(2.45).x - 22, big(2.45).y + 32], [2.65, 274, 0], [2.95, REST]], t)
-    }),
-    back: (t, w) => [
-      ...beats.map((x, i) => ({ x, y: G - (t === 0 ? Math.abs(Math.sin(w * 2.4 + i * 0.7)) * 8 : 0) + 3 * pulse(t, 0.48 + i * 0.3, 0.7 + i * 0.3), art: [both('M-16 2Q-18 -13 0 -13Q18 -13 16 2Z', ROCK.light, ROCK.dark, 2.2), line('M-9 -5Q0 -8 9 -5', ROCK.band, 3)] })),
-      ...[0, 1, 2, 3].map((i) => {
-        const k = (w * 0.26 + i * 0.27) % 1
-        return { x: 208 + ((i * 47) % 110), y: G - 4 - k * 130, s: Math.min(1, k * 6) * (0.7 + (i % 3) * 0.3), o: k > 0.9 ? (1 - k) * 10 : 1, art: BUBBLE(13) }
-      }),
-    ],
-    front: (t) => {
-      const s = ramp(t, 0.85, 1.3)
-      const p = big(Math.max(1.35, t))
-      return [
-        ...(t > 0.85 && t < 2.45 ? [{ x: p.x, y: G + mix(0, p.y, s) - 6, s, art: BUBBLE(57) }] : []), ...shout('У-у-у-у…', 230, 60, t, 0.2, BLUE, 28), ...shout('У-у!', 250, 58, t, 1.65, PINK, 22), ...shout('Лусь!', 282, 100, t, 2.42, '#fff', 28), ...ding(282, G - 46, t, 2.42, '#fff'),
-      ]
-    },
+    hero: thrown(0, WAIT, END),
+    friend: snail(thrown(0.3, FOLLOW, REST)),
+    back: (t, w) => beats.map((x, i): Item => ({ x, y: G + tossY(i, t) + tossY(i, t - 0.3) * 0.4 - (t === 0 ? Math.max(0, Math.sin(w * 2.4 + i * 0.9)) * 9 : 0), art: [both('M-19 2Q-21 -13 0 -13Q21 -13 19 2Z', ROCK.light, ROCK.dark, 2.2), line('M-11 -5Q0 -8 11 -5', ROCK.band, 3)] })),
+    // the canyon says everything twice
+    front: t => beats.flatMap((x, i) => [...shout(i % 2 ? 'Ні, моє!' : 'Моє!', x + 8, 72 - (i % 2) * 14, t, 0.4 + i * BEAT, i % 2 ? '#ffb35c' : '#ff9f8a', 28), ...shout('моє…', x + 60, 40 - (i % 2) * 10, t, 0.62 + i * BEAT, '#fff', 17)]).concat(shout('Хто там?', 290, 112, t, 2.05, BLUE, 22)),
   },
 } satisfies Record<string, Obstacle>
-
-/* ---------- The finale: the whale ---------- */
-
-const WX = 310
-/** The back goes up by this much */
-const up = (t: number) => 52 * ramp(t, 2.1, 3.3) + (t > 8.4 ? Math.sin((t - 8.4) * 2.4) * 5 : 0)
-/** Looks to the left; 0,0 is the middle of the body */
-export const WHALE = (eye: 'shut' | 'open' | 'happy', puff: number): Shape[] => [
-  fill('M92 -6Q128 -14 136 -42Q112 -58 106 -70Q132 -74 146 -54Q156 -76 182 -76Q178 -58 158 -44Q150 6 92 34Z', '#5f9fe0'),
-  fill(`M-128 12Q-126 ${-46 - puff * 8} -50 ${-58 - puff * 10}Q60 ${-64 - puff * 8} 112 0Q96 54 0 60H-60Q-122 58 -128 12Z`, '#6fb0ee'), fill('M-127 18Q-60 44 60 34Q34 60 0 60H-60Q-118 58 -127 18Z', '#e6f3ff'), line('M-96 40Q-60 52 -20 50M-104 32Q-60 46 0 43', '#b9d8f2', 2.6),
-  fill('M-14 30Q10 34 26 58Q-4 62 -18 44Z', '#5f9fe0'), line('M-124 14Q-96 28 -70 18', INK, 3.2),
-  eye === 'open' ? fill(oval(-66, 0, 6.5, 8), INK) : line(eye === 'shut' ? 'M-74 0q8 7 16 0' : 'M-74 2q8 -10 16 0', INK, 3.4), ...(eye === 'open' ? [fill(oval(-68, -3, 2.4), '#fff')] : []), fill(oval(-54, 12, 9, 6), ROSE, 0.75),
-  line(`M-70 ${-55 - puff * 9}q8 -5 16 0`, '#4a86c8', 4), fill(`${oval(20, -38, 5, 3)}${oval(40, -30, 4, 2.6)}${oval(4, -44, 3, 2)}`, '#a9d4fa'),
-]
-/** Feet on the back: the middle of the body is 60 under the top */
-const back = (t: number) => -8 - up(t)
-const rideA: Track = t => (t < 2 ? poseAt([[0, WAIT], [1.3, 206], [1.75, 350, -36, { hop: 36 }], [2, 350, -36]], t) : { x: 350, y: back(t) - 28, moving: false, face: t > 2.6 && t < 8.6 ? -1 : 1 })
-const rideB: Track = t => (t < 2.1 ? poseAt([[0, FOLLOW], [1.5, 190], [2, 308, -45, { hop: 32 }], [2.1, 308, -45]], t) : { x: 308, y: back(t) - 37, moving: false, face: t > 2.6 && t < 8.6 ? -1 : 1 })
-const MEMORY: Shape[][] = [
-  [line('M-15 2q5 -8 10 0t10 0t10 0M-11 10q5 -7 10 0t10 0', '#4a9bd8', 3), fill(oval(6, -11, 5), GOLD)],
-  [fill('M-12 0Q0 -12 12 0Q0 12 -12 0ZM10 0L19 -7V7Z', '#ff9f6b'), fill(oval(-5, -2, 1.8), INK)],
-  [fill('M0 -13L4 -4L14 -4L6 3L9 13L0 7L-9 13L-6 3L-14 -4L-4 -4Z', ROSE), fill(`${oval(-3, 0, 1.4)}${oval(3, 0, 1.4)}`, INK)],
-]
-const BLOOM = (f: string): Shape[] => [line('M0 0V-12', '#3f9960', 3), fill([0, 1, 2, 3, 4].map(i => oval(Math.cos(i * 1.257) * 6, -17 + Math.sin(i * 1.257) * 6, 4.4)).join(''), f), fill(oval(0, -17, 3.4), GOLD)]
-export const whaleFinale: Finale = {
-  hero: rideA,
-  still: [1.8, 11],
-  friend: pair(rideB),
-  back: (t) => {
-    const breath = ramp(t, 6.4, 6.95) * (1 - ramp(t, 7, 7.3))
-    const eye = t < 2.7 ? 'shut' : t > 7.4 ? 'happy' : 'open'
-    return [
-      ...mirage(104, 66, t, 8.8),
-      { x: 30, y: G, art: cliff(96, 92) }, { x: 478, y: G, art: cliff(100, 120) },
-      ...[[8, -92], [50, -92], [446, -120], [470, -120]].map(([x, y], i) => ({ x, y: G + y!, s: 1.15 * ramp(t, 8.3 + i * 0.15, 8.9 + i * 0.15), art: BLOOM(['#ff9fbd', '#ffd76b', '#b59cf2', '#ff9fbd'][i]!) })),
-      { x: WX, y: G + 4 - up(t) + 8, r: t > 8.4 ? Math.sin((t - 8.4) * 2.4 + 1) * 2 : Math.sin(t * 30) * 0.8 * pulse(t, 1.9, 2.9), art: WHALE(eye, breath) },
-      // he lies in the sand until the rain comes
-      { art: [both(`M150 ${G + 6}Q186 ${G - 10} 222 ${G + 1}Q300 ${G + 12} 380 ${G + 1}Q420 ${G - 12} 462 ${G + 6}V${G + 120}H150Z`, '#e7a271', ROCK.dark, 0), line(`M150 ${G + 6}Q186 ${G - 10} 222 ${G + 1}Q300 ${G + 12} 380 ${G + 1}Q420 ${G - 12} 462 ${G + 6}`, '#f6c08d', 4)] },
-    ]
-  },
-  front: (t) => {
-    const jet = ramp(t, 7, 7.25) * (1 - ramp(t, 8.5, 8.9))
-    const hole = { x: WX - 62, y: G + 12 - up(t) - 58 }
-    const water = ramp(t, 7.9, 9.1)
-    const rain = ramp(t, 7.3, 7.7) * (1 - ramp(t, 9.2, 9.8))
-    return [
-      ...MEMORY.map((art, i) => {
-        const k = ramp(t, 4 + i * 0.35, 4.4 + i * 0.35) * (1 - ramp(t, 5.9 + i * 0.1, 6.1 + i * 0.1))
-        return { x: 196 - i * 52, y: 118 - i * 14 - (t - 4) * 5, s: k, art: [...BUBBLE(24), ...art] }
-      }),
-      // an umbrella of water, wide and low
-      ...(jet > 0.02
-        ? [{ ...hole, s: jet * 0.78, art: [line('M-3 0Q-8 -42 -44 -44Q-72 -42 -82 -16M3 0Q8 -42 44 -44Q72 -42 82 -16M-2 0Q-6 -52 -24 -58Q-44 -60 -54 -40M2 0Q6 -52 24 -58Q44 -60 54 -40', '#8fd3f5', 7), line('M-1 -6Q-4 -46 -34 -50M1 -6Q4 -46 34 -50', '#fff', 3.4)] }]
-        : []),
-      ...(rain > 0 ? Array.from({ length: 26 }, (_, i) => ({ x: (i * 83) % 500 - 10, y: ((t * 190 + i * 61) % 240) - 20, o: rain * 0.9, art: [drop(0, 0, 3, '#8fd3f5')] })) : []),
-      ...(water > 0
-        ? [{ y: (1 - water) * 80, art: [fill(`M-400 ${G + 4}${Array.from({ length: 32 }, () => 'q20 -8 40 0').join('')}V${G + 900}H-400Z`, '#5fbbe6', 0.86), line(`M-400 ${G + 4}${Array.from({ length: 32 }, (_, i) => `q20 ${(-8 + Math.sin(t * 4 + i) * 3).toFixed(1)} 40 0`).join('')}`, '#e6f8ff', 3.4), line(`M60 ${G + 24}h34M250 ${G + 30}h44M400 ${G + 22}h30`, '#e6f8ff', 3, 0.8)] }]
-        : []),
-      ...shout('Камінь теплий!', 300, 92, t, 1.75, '#fff', 22), ...shout('Ой, я завеликий…', 172, 92, t, 2.95, BLUE, 24), ...shout('Тут було море', 150, 62, t, 4.5, BLUE, 22),
-      ...shout('А можеш фонтаном?', 206, 52, t, 5.75, PINK, 22), ...shout('Ф-ф-ф…', 172, 106, t, 6.4, BLUE, 24), ...shout('ФУХ!', 170, 60, t, 7.05, '#fff', 36), ...shout('Я пливу!', 196, 96, t, 9.3, GOLD, 30),
-    ]
-  },
-}
 
 const FAR = { light: '#f6c9a4', main: '#f0b58e', dark: '#dfa07c', band: '#f9d8b4' }
 const NEAR = { light: '#eeaa80', main: '#e5976f', dark: '#c97a5a', band: '#f3b98d' }
@@ -383,9 +308,11 @@ export const CANYON_ROOM: Room = {
   wall: '#f0b58e', sky: ['#7fc3e6', '#cfe6e4', '#ffe3b5'], stripe: '', floor: '#e7a271', board: '#f6c08d', pit: '#a8566a',
   far: (c, w): Item[] => [
     { x: 214 - c * 0.02, y: 44, art: [fill(oval(0, 0, 60), 'glow'), fill(oval(0, 0, 21), '#fff0b8')] },
+    { x: 300 - c * 0.05, y: G - 60, s: 0.8, o: 0.7, art: DOMES },
     ...along(c * 0.12, 150, 1, [cliff(128, 128, FAR), cliff(104, 94, FAR), cliff(138, 158, FAR)]),
     ...along(c * 0.32 + 60, 260, 1, [cliff(120, 62, NEAR), cliff(90, 92, NEAR), cliff(150, 44, NEAR)]),
     { x: ((420 - c * 0.2 + w * 5) % 800 + 800) % 800 - 160, y: 60 + Math.sin(w) * 6, art: [line(`M-10 ${-4 - Math.sin(w * 4) * 3}Q-4 -6 0 0Q4 -6 10 ${-4 - Math.sin(w * 4) * 3}`, '#a8566a', 2.6)] },
   ],
+  near: near([[], [394, NEAR_STONES], [], [], [396, NEAR_STONES, 0.85]]),
   decor: i => [{ x: 18, y: G + 30, art: CRACK }, { x: 116 + (i % 3) * 40, y: G + 44, art: i % 2 ? CRACK : STONES }, { x: 268 - (i % 2) * 50, y: G + 28, art: i % 2 ? GRASS : CRACK }, { x: 66 + (i % 2) * 170, y: G + 82, s: 1.3, art: i % 2 ? STONES : GRASS }],
 }

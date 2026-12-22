@@ -1,29 +1,33 @@
 import type { Run } from './run'
-import { CANYON, CANYON_ROOM, whaleFinale } from './desert-canyon'
-import { DAWN, DAWN_ROOM, wakeFinale } from './desert-dawn'
-import { HEAT, HEAT_ROOM, hideFinale } from './desert-heat'
-import { MORNING, MORNING_ROOM, sweaterFinale } from './desert-morning'
-import { OASIS, OASIS_ROOM, palmFinale } from './desert-oasis'
-import { PYRAMID, PYRAMID_ROOM, kittenFinale } from './desert-pyramid'
-import { STARS, STARS_ROOM, stormFinale } from './desert-stars'
-import { TOWN, TOWN_ROOM, sphinxFinale } from './desert-town'
+import { CANYON, CANYON_ROOM } from './desert-canyon'
+import { CAVE, CAVE_ROOM } from './desert-cave'
+import { DAWN, DAWN_ROOM } from './desert-dawn'
+import { HEAT, HEAT_ROOM } from './desert-heat'
+import { MELONS, MELONS_ROOM } from './desert-melons'
+import { MORNING, MORNING_ROOM } from './desert-morning'
+import { STARS, STARS_ROOM } from './desert-stars'
+import { GIFTS } from './desert-tale/gifts'
+import { TOWN, TOWN_ROOM } from './desert-town'
 
-/** The desert day (docs/worlds/desert.md) */
+/**
+ * The desert day (docs/worlds/desert-tale.md). `cloud` — how many pieces of the cloud Мандрик has on the red string when the lesson starts:
+ * he gets the next one in the finale. In the dark the shell of Тихон shines.
+ */
 const a = DAWN
 const b = MORNING
 const c = HEAT
-const d = OASIS
+const d = MELONS
 const e = CANYON
 const f = TOWN
-const g = PYRAMID
+const g = CAVE
 const h = STARS
 export const DESERT_DAY = {
-  edge: { room: DAWN_ROOM, finale: wakeFinale, lantern: true, obstacles: [a.slide, a.weeds, a.jerboas, a.turtles, a.wave, a.scarab, a.freeze, a.caravan] },
-  cactuses: { room: MORNING_ROOM, finale: sweaterFinale, lantern: true, obstacles: [b.guards, b.bowling, b.snake, b.armadillo, b.shower, b.llama, b.seeds, b.cactlings] },
-  salt: { room: HEAT_ROOM, finale: hideFinale, lantern: true, obstacles: [c.palace, c.hot, c.doubles, c.boat, c.shade, c.fan, c.melon, c.plume] },
-  oasis: { room: OASIS_ROOM, finale: palmFinale, lantern: true, obstacles: [d.hammock, d.flamingos, d.hippo, d.wheel, d.juggler, d.crocodile, d.turtles, d.above] },
-  gorge: { room: CANYON_ROOM, finale: whaleFinale, lantern: true, obstacles: [e.steps, e.cart, e.rocker, e.bridge, e.goat, e.updraft, e.pictures, e.singing] },
-  town: { room: TOWN_ROOM, finale: sphinxFinale, lantern: true, obstacles: [f.awnings, f.carpet, f.scarabs, f.jar, f.lock, f.caravan, f.stairs, f.riddles] },
-  mummy: { room: PYRAMID_ROOM, finale: kittenFinale, lantern: true, light: 92, obstacles: [g.wall, g.hourglass, g.stairs, g.profiles, g.mirrors, g.tiles, g.fennec, g.ribbon] },
-  dunesky: { room: STARS_ROOM, finale: stormFinale, lantern: true, light: 96, obstacles: [h.slide, h.stars, h.postman, h.blanket, h.wave, h.llama, h.rope, h.wall] },
+  edge: { room: DAWN_ROOM, finale: GIFTS.mist, cloud: 0, obstacles: [a.slide, a.weeds, a.jerboas, a.turtles, a.pit, a.scarab, a.freeze, a.fog] },
+  cactuses: { room: MORNING_ROOM, finale: GIFTS.slippers, cloud: 1, obstacles: [b.guards, b.bowling, b.snake, b.armadillo, b.pads, b.llama, b.seeds, b.dancefloor] },
+  salt: { room: HEAT_ROOM, finale: GIFTS.breakfast, cloud: 2, obstacles: [c.lake, c.hot, c.doubles, c.parasol, c.shade, c.fan, c.shadow, c.sneeze] },
+  melons: { room: MELONS_ROOM, finale: GIFTS.sheep, cloud: 3, obstacles: [d.hats, d.melon, d.seesaw, d.curl, d.seeds, d.sleepy, d.heap, d.bleat] },
+  gorge: { room: CANYON_ROOM, finale: GIFTS.blanket, cloud: 4, obstacles: [e.steps, e.cart, e.egg, e.bridge, e.goat, e.updraft, e.pictures, e.mine] },
+  bazaar: { room: TOWN_ROOM, finale: GIFTS.candy, cloud: 5, obstacles: [f.awnings, f.carpet, f.scarabs, f.jar, f.lock, f.backwards, f.stairs, f.candy] },
+  cave: { room: CAVE_ROOM, finale: GIFTS.sparks, cloud: 6, light: 92, obstacles: [g.please, g.hourglass, g.stairs, g.profiles, g.mirrors, g.tiles, g.fennec, g.sparks] },
+  dunesky: { room: STARS_ROOM, finale: GIFTS.moon, cloud: 7, light: 96, obstacles: [h.slide, h.stars, h.postman, h.blanket, h.drum, h.carpet, h.string, h.thread] },
 } satisfies Record<string, Run>

@@ -1,18 +1,20 @@
-import type { Finale, Obstacle, Room } from './run'
-import type { Item, Shape, Track } from './stage'
-import { ABOVE, FENNEC, GOLD, GRASS, INK, RIPPLES, ROSE, SAND, STONES, along, deck, ding, dunes, grains, mirage, rolling, tilt } from './desert-kit'
+import type { Obstacle, Room } from './run'
+import type { Item, Key, Shape, Track } from './stage'
+import { ABOVE, GOLD, GRASS, INK, RIPPLES, ROSE, SAND, STONES, along, deck, ding, dunes, grains, rolling, tilt } from './desert-kit'
+import { NEAR_CACTUS, NEAR_GRASS, near } from './desert-tale/near'
 import { HEAD, SHELL, snail } from './forest-night'
-import { drop, mix, pulse } from './forest-kit/draw'
+import { mix, pulse } from './forest-kit/draw'
 import { FOLLOW, SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
 
-/** Desert, lesson 2 (docs/worlds/desert.md): morning in the field of cacti. The finale: a sweater for the one who wants a hug */
+/** Desert, lesson 2 (docs/worlds/desert-tale.md): morning in the field of cacti */
 const G = STAGE.ground
 const END = WAIT + SLOT
 const REST = FOLLOW + SLOT
 const GREEN = '#63bd78'
 const LEAF = '#3f9960'
 const PINK = '#ff9fbd'
+const BLUE = '#a9d8ff'
 
 type Mood = 'calm' | 'happy' | 'sad'
 const face = (y: number, mood: Mood, dx = 8, x = 0, k = 1): Shape[] => [
@@ -73,12 +75,6 @@ export const ARMADILLO = (mood: Mood): Shape[] => [
 const shy = (t: number, w: number) => (t === 0 ? (Math.sin(w * 1.1) > 0.35 ? 1 : 0) : (t > 0.4 && t < 1) || (t > 1.45 && t < 2.5) ? 1 : 0)
 const race: Track = [[0, FOLLOW], [0.4, 104], [1.5, 106], [2.45, 278]]
 
-/* ---------- 5. The little cloud ---------- */
-
-const CLOUD = (f: string, o = 1): Shape[] => [fill(oval(-30, 4, 25, 17), f, o), fill(oval(30, 4, 26, 17), f, o), fill(oval(0, -6, 31, 24), f, o), fill(box(-48, 4, 98, 17, 8.5), f, o)]
-const garden = [118, 138, 160, 182, 204, 226, 242]
-const PARASOL: Shape[] = [both('M-30 4Q-24 -14 0 -15Q26 -14 34 2Q14 -4 0 -2Q-16 -2 -30 4Z', '#7ccb6b', LEAF, 2.2), line('M-26 1Q0 -12 30 0', LEAF, 1.8, 0.7)]
-
 /* ---------- 6. The llama ---------- */
 
 const WOOL: Shape[] = [fill(oval(0, 0, 10), PINK), line('M-8 -4Q0 -10 8 -3M-9 3Q0 -4 9 4M-4 9Q2 2 1 -9', '#e26f95', 1.8)]
@@ -105,14 +101,20 @@ const under: Track = [[0, FOLLOW], [0.55, 70], [0.8, 92, -16, { hop: 10 }], [1.3
 export const CACTLING = (mood: Mood, arms: number): Shape[] => [
   line(`M-11 -11L${-19} ${-12 - arms * 9}M11 -11L${19} ${-12 - arms * 9}`, GREEN, 6), both(oval(0, -12, 14, 13), '#8bd58f', LEAF, 2), prickles([[-8, -3], [8, -3], [0, -1]]), ...bloom(0, -26, 5.5), ...face(-14, mood, 5, 0, 0.6),
 ]
-const brood = [78, 116, 154, 192, 230]
-const hops: Track = [[0, WAIT], [0.35, 59], ...brood.map((x, i): [number, number, number, { hop: number }] => [0.69 + i * 0.34, x + 19, 0, { hop: 40 }]), [2.85, END]]
-const hops2: Track = [[0, FOLLOW], [0.7, 59], ...brood.map((x, i): [number, number, number, { hop: number }] => [1.04 + i * 0.34, x + 19, 0, { hop: 40 }]), [2.9, REST]]
 
 /* The ant's own ways, used by the drawings too */
 const bowler: Track = [[0, WAIT], [0.42, 44], [0.55, 46], [0.75, 64], [1.2, 70], [1.4, 92, -10, { hop: 14 }], [2.3, 262, -10], [2.5, 310, 0, { hop: 18 }], [2.95, END]]
-const walker: Track = [[0, WAIT], [0.35, 52], [1.1, 208], [2.1, 208], [2.95, END]]
 const helper: Track = [[0, WAIT], [0.35, 92], [0.4, 92], [0.72, 128, -66, { hop: 12 }], [0.95, 130, -66], [1.25, 100, 0, { hop: 14, face: 1 }], [1.85, 100], [2.95, END]]
+
+/* ---------- 5. The hands of the prickly pear ---------- */
+
+const PADS: [number, number][] = [[116, -26], [158, -62], [218, -62], [266, -26]]
+
+/* ---------- 8. The dance floor ---------- */
+
+/** When and where he sets his feet: two on, one back */
+const STEPS_ON: [number, number][] = [[0, WAIT], [0.45, 118], [0.8, 168], [1.2, 126], [1.6, 178], [1.95, 228], [2.3, 270]]
+const PRINTS: [number, number][] = [[112, 10], [128, 6], [164, 11], [180, 6], [222, 11], [238, 6], [272, 10]]
 
 export const MORNING = {
   guards: {
@@ -204,33 +206,24 @@ export const MORNING = {
       ]
     },
   },
-  shower: {
-    seconds: 2.95,
-    hero: walker,
-    still: [1.25, 2.15],
-    friend: snail([[0, FOLLOW], [0.95, 150], [2.15, 150], [2.95, REST]]),
+  // the prickly pear holds out her flat hands as steps, and every one rings its own note
+  pads: {
+    seconds: 2.9,
+    hero: [[0, WAIT], [0.25, 74], [0.6, PADS[0]![0], PADS[0]![1] - 5, { hop: 30 }], [0.75, PADS[0]![0], PADS[0]![1] - 5], ...PADS.slice(1).flatMap(([x, y], i): Key[] => [[1.05 + i * 0.45, x, y - 5, { hop: 26 }], [1.2 + i * 0.45, x, y - 5]]), [2.5, 322, 0, { hop: 22 }], [2.9, END]],
+    friend: snail([[0, FOLLOW], [0.5, 60], [2.3, 270], [2.9, REST]]),
     back: (t, w) => [
-      ...['#ff8fa3', '#ffb86b', '#ffe27a', '#8fd98a', '#7cc4f2'].map((f, i) => ({ x: 180, y: G + 2, o: 0.75, art: [line(`M${-84 + i * 5} 0A${84 - i * 5} ${92 - i * 5} 0 0 1 ${84 - i * 5} 0`, f, 5.4)] })),
-      { art: [fill(oval(180, G + 3, 84, 9), '#b98a55')] },
-      ...garden.map((x, i) => {
-        const k = ramp(t, 1.15 + i * 0.1, 1.6 + i * 0.1)
-        return { x, y: G + 2 + (i % 2) * 4, s: 0.55 + k * 0.6, r: Math.sin(w * 1.5 + i) * 4, art: [line('M0 0Q-2 -12 0 -24', '#4fa35a', 3), fill(`${oval(-5, -9, 5, 2.6)}${oval(5, -13, 5, 2.6)}`, '#7ccb6b'), ...(k > 0.05 ? bloom(0, -26, 4 + k * 5, [PINK, GOLD, '#fff', '#b59cf2'][i % 4]!) : [fill(oval(0, -25, 3, 4), '#7ccb6b')])] }
+      { art: [fill(oval(188, G + 3, 58, 8), '#b98a55')] },
+      { x: 188, y: G + 2, r: Math.sin(w * 1.1) * 1, art: [
+        line(`M-14 -30Q-50 -14 -72 ${PADS[0]![1] + 4}M-16 -56Q-26 -62 -30 ${PADS[1]![1] + 4}M16 -56Q28 -60 30 ${PADS[2]![1] + 4}M14 -30Q56 -8 78 ${PADS[3]![1] + 4}`, LEAF, 12), line(`M-14 -30Q-50 -14 -72 ${PADS[0]![1] + 4}M-16 -56Q-26 -62 -30 ${PADS[1]![1] + 4}M16 -56Q28 -60 30 ${PADS[2]![1] + 4}M14 -30Q56 -8 78 ${PADS[3]![1] + 4}`, GREEN, 8),
+        both(oval(0, -34, 25, 36), GREEN, LEAF, 2.4), ...face(-40, t > 0.6 ? 'happy' : 'calm', 8),
+      ] },
+      ...PADS.map(([x, y], i): Item => {
+        const at = 0.6 + i * 0.45
+        const k = ramp(t, at - 0.05, at + 0.1)
+        return { x, y: G + y + pulse(t, at - 0.05, at + 0.25) * 6, art: [both(oval(0, 3, 25, 9), k > 0.5 ? '#8fdc9b' : GREEN, LEAF, 2.4), ...(k > 0 ? [...bloom(-19, -1, 5 * k), ...bloom(19, -1, 5 * k, '#fff')] : []), { text: `${i + 1}`, size: 15, f: '#fff', stroke: LEAF, w: 4, y: 24 }] }
       }),
     ],
-    front: (t, w) => {
-      const leaf = ramp(t, 1.15, 1.8)
-      const p = poseAt(walker, t)
-      const pink = ramp(t, 1.4, 2)
-      return [
-        ...Array.from({ length: 16 }, (_, i) => {
-          const k = (w * 0.9 + i * 0.37) % 1
-          return { x: 134 + ((i * 41) % 96), y: 88 + k * 112, o: 0.85, art: [drop(0, 0, 2.8, '#6fb9ee')] }
-        }),
-        { x: 180 + Math.sin(w * 0.7) * 3, y: 72, art: [...CLOUD('#f3f8ff'), ...(pink > 0 ? CLOUD('#ffd3e0', pink) : []), ...(pink > 0.5 ? [line('M-15 2q5 -6 10 0M7 2q5 -6 10 0', INK, 2.4)] : [fill(`${oval(-10, 1, 2.8, 3.8)}${oval(12, 1, 2.8, 3.8)}`, INK)]), line('M-4 9q5 4 10 0', INK, 2.2), fill(`${oval(-18, 8, 4, 2.8)}${oval(20, 8, 4, 2.8)}`, ROSE, 0.7)] },
-        ...(t > 0.1 && leaf < 1 ? [{ x: p.x + 6 + leaf * 60, y: G - 60 * ramp(t, 0.1, 0.35) - 26 * pulse(t, 1.15, 1.8) + leaf * 78, r: leaf * 200, o: 1 - ramp(t, 1.65, 1.8), art: PARASOL }] : []),
-        ...shout('Як гарно!', 180, 122, t, 1.45, '#fff', 24),
-      ]
-    },
+    front: t => PADS.flatMap(([x, y], i) => shout(['Раз!', 'Два!', 'Три!', 'Чотири!'][i]!, x, G + y - 66, t, 0.6 + i * 0.45, i === 3 ? GOLD : '#fff', 24)),
   },
   llama: {
     seconds: 2.95,
@@ -280,112 +273,35 @@ export const MORNING = {
       return [{ art: [line(`M${a.x - 6} ${G + a.y - 16}Q${(a.x + x) / 2 - 6} ${(G + a.y + y) / 2 + 14 * (1 - ramp(t, 1.35, 1.6))} ${x} ${y}`, '#f0709a', 3)] }, ...shout('Тримай!', 190, 66, t, 1.1, PINK, 26)]
     },
   },
-  cactlings: {
+  // somebody has danced here: two steps on, one back
+  dancefloor: {
     seconds: 2.9,
-    hero: hops,
-    friend: snail(hops2),
+    hero: STEPS_ON.map(([t, x], i): Key => (i ? [t, x, 0, { hop: 15, face: 1, r: i % 2 && i < STEPS_ON.length - 1 ? 8 : 0 }] : [t, x])).concat([[2.9, END]]),
+    friend: snail(t => ({ ...poseAt(STEPS_ON.map(([at, x], i): Key => (i ? [at + 0.08, x - 56, 0, { face: 1 }] : [at, x - 56])).concat([[2.9, REST]]), t), r: Math.sin(t * 13.4) * 9 * pulse(t, 0.3, 2.6) })),
     back: (t, w) => [
-      { x: 280, y: G - 10, s: 0.78, r: Math.sin(w) * 1.5, art: [...FENNEC(pulse(t, 0.2, 0.7), true), line(`M14 -14L${30 + ramp(t, 1.7, 1.9) * 6} ${-12 - ramp(t, 1.7, 1.9) * 10}`, '#f0b36a', 6)] },
-      ...brood.map((x, i) => {
-        const at = 0.35 + i * 0.34
-        const up = ramp(t, at - 0.3, at - 0.05)
-        return { x, y: G + 2 + (1 - up) * (13 + Math.sin(w * 1.4 + i * 1.3) * 3), r: t > at + 0.8 ? Math.sin(t * 9 + i) * 8 : 0, art: CACTLING(up > 0.5 ? 'happy' : 'calm', up) }
+      { art: [fill(oval(196, G + 9, 124, 12), '#e6bb74', 0.75), line(oval(196, G + 9, 124, 12), '#fdeabc', 3)] },
+      ...PRINTS.flatMap(([x, y], i): Item[] => {
+        const now = pulse(t, STEPS_ON[Math.min(i + 1, 6)]![0] - 0.15, STEPS_ON[Math.min(i + 1, 6)]![0] + 0.3)
+        return [{ x, y: G + y, s: 1 + now * 0.35 + Math.max(0, Math.sin(w * 2.2 - i * 0.7)) * 0.08, r: i % 2 ? 12 : -12, art: [fill(`${oval(-5, 0, 5.5, 3.2)}${oval(1, -4.5, 2)}${oval(4, -2.2, 2)}${oval(5, 1.6, 2)}`, now > 0.1 ? '#ff9a62' : '#b98a4c')] }]
       }),
-      // hides the lower half while they sit in the sand
-      ...brood.map((x, i) => ({ x, y: G + 4, o: 1 - ramp(t, 0.1 + i * 0.34, 0.28 + i * 0.34), art: [fill('M-24 -2Q0 -8 24 -2V32H-24Z', '#f2cd87'), line('M-18 -3Q0 -8 18 -3', SAND.edge, 2, 0.6)] })),
     ],
-    front: t => [...brood.flatMap((x, i) => shout('Прив!', x, 134 - (i % 2) * 18, t, 0.2 + i * 0.34, '#d8ffd0', 18)), ...shout('Тато там!', 262, 92, t, 1.95, GOLD, 22)],
+    front: t => [...shout('Раз-два!', 158, 104, t, 0.45, '#fff', 26), ...shout('І назад!', 128, 104, t, 1.05, BLUE, 24), ...shout('Раз-два!', 226, 104, t, 1.55, '#fff', 26), ...shout('Хто ж тут танцював?', 226, 66, t, 2.15, GOLD, 22)],
   },
 } satisfies Record<string, Obstacle>
 
-/* ---------- The finale: a sweater ---------- */
-
-const X = 304
-/** Тихон rides around it with the thread */
-const ORBIT = 326
-export const ROWS = 7
-const half = (y: number) => 56 * Math.sqrt(Math.max(0, 1 - ((y + 52) / 54) ** 2))
-/** One knitted row: a slice of the round cactus */
-const row = (i: number): Shape => {
-  const a = -4 - i * 7
-  const b = a - 7.4
-  const q = (a + b) / 2
-  return fill(`M${-half(a) - 2} ${a}Q${-half(q) - 5} ${q} ${-half(b) - 2} ${b}H${half(b) + 2}Q${half(q) + 5} ${q} ${half(a) + 2} ${a}Q0 ${a + 5} ${-half(a) - 2} ${a}Z`, i % 2 ? '#fff6ea' : PINK)
-}
-/** `open` — arms: −1 hanging, 1 spread wide; `rows` of the sweater are ready */
-export const FATHER = (mood: Mood, open: number, rows: number, flower: number): Shape[] => {
-  const done = rows >= ROWS
-  const hand = -44 - open * 26
-  return [
-    line(`M-46 -46Q-66 -42 -74 ${hand}M46 -46Q66 -42 74 ${hand}`, LEAF, 21), line(`M-46 -46Q-66 -42 -74 ${hand}M46 -46Q66 -42 74 ${hand}`, GREEN, 17),
-    ...(done ? [line(`M-46 -46Q-62 -43 -69 ${mix(-46, hand, 0.45)}M46 -46Q62 -43 69 ${mix(-46, hand, 0.45)}`, PINK, 21)] : []),
-    both(oval(0, -52, 56, 54), '#74c986', LEAF, 2.6), line('M-34 -92Q-46 -52 -34 -12M34 -92Q46 -52 34 -12M-14 -103Q-18 -90 -17 -84M14 -103Q18 -90 17 -84', LEAF, 2.2, 0.55),
-    prickles([[-44, -70], [44, -70], [-24, -94], [24, -94], ...(rows > 5 ? [] : [[-42, -34], [42, -34]] as [number, number][]), ...(rows > 2 ? [] : [[-20, -16], [20, -16], [0, -10]] as [number, number][])]),
-    ...Array.from({ length: Math.floor(rows) }, (_, i) => row(i)), ...(done ? [line('M-53 -53Q0 -46 53 -53', '#f0709a', 5), line('M-24 -22l5 5l5 -5M-5 -22l5 5l5 -5M14 -22l5 5l5 -5', '#f0709a', 2.6)] : []),
-    ...face(-74, mood, 13, 0, 1.15), ...(flower > 0.02 ? bloom(0, -110, 20 * flower, '#ff8fb1') : []),
-  ]
-}
-const rowsAt = (t: number) => (t < 4.6 ? 0 : Math.min(ROWS, 1 + Math.floor((t - 4.6) / 0.42)))
-const lap = (t: number) => Math.max(0, (t - 4.5) / 1.55) * Math.PI * 2
-export const sweaterFinale: Finale = {
-  hero: [[0, WAIT], [1.6, 196], [1.9, 196], [2.25, 222], [2.55, 168, 0, { hop: 34, face: 1 }], [4.3, 168, 0, { face: 1 }], [4.6, 196], [7.8, 196], [8.2, 196], [8.5, 204, 0, { hop: 46 }], [11, 204]],
-  still: [4.6, 7.8],
-  friend: snail((t) => {
-    if (t < 4.5) return poseAt([[0, FOLLOW], [1.8, 118], [3.6, 118], [4.5, ORBIT - 88]], t)
-    if (t < 7.6) {
-      const a = lap(t)
-      const back = Math.sin(a) < 0
-      const x = ORBIT - Math.cos(a) * 88
-      return { x, y: Math.sin(a) * 18, face: back ? -1 : 1, o: back ? ramp(Math.abs(x - X), 50, 62) : 1 }
-    }
-    return poseAt([[7.6, ORBIT - 88, 0, { face: -1 }], [8.3, 128, 0, { face: -1 }], [8.35, 128, 0, { face: 1 }], [11, 128, 0, { face: 1 }]], t)
-  }),
-  back: (t) => {
-    const mood: Mood = t < 0.9 ? 'sad' : t < 2.3 ? 'calm' : t < 4.2 ? 'sad' : t > 7.5 ? 'happy' : 'calm'
-    const open = -1 + 2 * ramp(t, 0.9, 1.3) * (1 - ramp(t, 2.4, 2.8)) + 1.3 * ramp(t, 4.3, 4.6) * (1 - ramp(t, 7.2, 7.5)) + 2 * ramp(t, 7.8, 8.2)
-    const fly = ramp(t, 0, 1.8)
-    const flap = Math.abs(Math.cos(t * 13)) * 0.8 + 0.2
-    return [
-      ...mirage(430, 92, t, 8.8),
-      ...(t > 7.6 ? [{ x: mix(560, 432, ramp(t, 7.6, 8.5)), y: G - 2 - Math.abs(Math.sin(t * 8)) * 8 * (1 - ramp(t, 8.6, 9)), s: 0.85, flip: true, art: FENNEC(pulse(t, 8.6, 9.2), true) }] : []),
-      { x: X, y: G + 2, r: t > 7.8 ? Math.sin(t * 6) * 3 * (1 - ramp(t, 9.6, 10.4)) : 0, art: FATHER(mood, open, rowsAt(t), ramp(t, 9.1, 9.8)) },
-      ...(fly < 1 ? [{ x: X + 30 - fly * 10 + Math.sin(t * 5) * 8, y: 88 - fly * 90, o: 1 - ramp(t, 1.4, 1.8), art: [fill(`${oval(-7 * flap, -4, 8 * flap, 7)}`, '#ffb43d'), fill(`${oval(7 * flap, -4, 8 * flap, 7)}`, '#ffb43d'), fill(`${oval(-5 * flap, 5, 5 * flap, 5)}${oval(5 * flap, 5, 5 * flap, 5)}`, '#ffd76b'), line('M0 -8V7', INK, 2.6)] }] : []),
-    ]
-  },
-  front: (t) => {
-    const needles = t > 4.4 && t < 7.7
-    const k = Math.sin(t * 15) * 14
-    const a = lap(t)
-    const wool = { x: 182, y: G + 12 }
-    return [
-      ...(t > 3.5 && t < 7.7 ? [{ x: mix(162, wool.x, ramp(t, 3.5, 4.1)), y: mix(G - 34, wool.y, ramp(t, 3.5, 4.1)) - 40 * pulse(t, 3.5, 4.1), s: 1.1 * (1 - ramp(t, 5, 7.6) * 0.55), r: t * 240, art: WOOL }] : []),
-      ...(needles && Math.sin(a) >= 0 ? [{ art: [line(`M${ORBIT - Math.cos(a) * 88 - 8} ${G - 18 + Math.sin(a) * 18}Q${X - Math.cos(a) * 60} ${G - 6} ${X - Math.cos(a) * 44} ${G - 8 - rowsAt(t) * 6}`, '#f0709a', 3)] }] : []),
-      ...(needles ? [{ x: 226, y: G - 34, r: 18 + k, art: [line('M-16 10L18 -12', '#a4763f', 4)] }, { x: 226, y: G - 34, r: -18 - k, art: [line('M-16 -10L18 12', '#a4763f', 4)] }] : []),
-      ...(t > 7.7
-        ? [0, 1, 2].map((i) => {
-            const on = ramp(t, 7.7 + i * 0.15, 8.6 + i * 0.15)
-            return { x: mix(-60, [44, 78, 160][i]!, on), y: G + 24 + (i % 2) * 8 - Math.abs(Math.sin(t * 8 + i)) * 12, s: 1.05, art: CACTLING('happy', 1) }
-          })
-        : []),
-      ...ding(230, 118, t, 8.45), ...shout('Обійми?', X, 66, t, 1.2, '#d8ffd0', 28), ...shout('Ой, колюче!', 150, 112, t, 2.35, '#fff', 24), ...shout('Ідея!', 168, 112, t, 3.75, GOLD, 30),
-      ...shout('М\'якенько!', X, 62, t, 7.7, PINK, 28),
-    ]
-  },
-}
-
+const SPROUT: Shape[] = [both(oval(0, -8, 13, 11), '#8bd58f', LEAF, 2), prickles([[-5, -6], [5, -6]]), ...bloom(0, -20, 6)]
 const ROUNDS: Shape[][] = [
   [fill(oval(0, -20, 26, 23), '#a9d9a0'), line('M-10 -40Q-16 -20 -10 0M10 -40Q16 -20 10 0', '#8cc68c', 2.4)],
   [fill(oval(0, -15, 19, 17), '#a9d9a0'), fill(oval(26, -10, 14, 12), '#b7e0ab')],
   [fill(oval(0, -26, 33, 29), '#b7e0ab'), line('M-14 -51Q-22 -26 -14 0M14 -51Q22 -26 14 0', '#9bd095', 2.4)],
 ]
-const SPROUT: Shape[] = [both(oval(0, -8, 13, 11), '#8bd58f', LEAF, 2), prickles([[-5, -6], [5, -6]]), ...bloom(0, -20, 6)]
 export const MORNING_ROOM: Room = {
   wall: '#bfe9ef', sky: ['#66c3ec', '#b5e8ef', '#fff1cb'], stripe: '', floor: '#f2cd87', board: '#fdeabc', pit: '#e0b06a',
-  far: (c, w) => [
+  far: c => [
     { x: 70 - c * 0.02, y: 62, art: [fill(oval(0, 0, 60), 'glow'), fill(oval(0, 0, 24), '#fff3b8')] },
-    { x: 330 - ((c * 0.06 + w * 1.2) % 900), y: 74, s: 0.7, o: 0.8, art: CLOUD('#fff') },
     ...dunes(c, '#f2d9b4', '#f4d59c', '#f3cc83'),
     ...along(c * 0.45, 170, 0.8, ROUNDS, G - 10).map(item => ({ ...item, o: 0.85 })),
   ],
-  decor: i => [{ x: 10, y: G + 30, art: i % 2 ? SPROUT : STONES }, { x: 110 + (i % 3) * 40, y: G + 48, art: RIPPLES }, { x: 262 - (i % 2) * 60, y: G + 30, art: i % 2 ? GRASS : SPROUT }, { x: 70 + (i % 2) * 170, y: G + 82, s: 1.3, art: i % 2 ? STONES : SPROUT }],
+  near: near([[], [394, NEAR_CACTUS], [], [390, NEAR_GRASS]]),
+  decor: i => [{ x: 10, y: G + 30, art: i % 2 ? STONES : SPROUT }, { x: 110 + (i % 3) * 40, y: G + 48, art: RIPPLES }, { x: 262 - (i % 2) * 60, y: G + 30, art: i % 2 ? GRASS : SPROUT }, { x: 70 + (i % 2) * 170, y: G + 82, s: 1.3, art: i % 2 ? STONES : SPROUT }],
 }

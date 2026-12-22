@@ -8,7 +8,7 @@ import type { TripFriend } from './trip'
  * right answer adds one real piece of it. When all is there, the sketch comes alive as a cartoon with four lines of text.
  *
  * Maths is told in lesson order, a tale for every level (docs/game/rules.md, «Казка рівня»): the forest has «Мисочка для кожного»,
- * the desert and the clouds still have the old story about lanterns. Each friend has a worry small children know
+ * the desert «Хмаринка з клаптиків», the clouds still have the old story about lanterns. Each friend has a worry small children know
  * (I am too slow / I am afraid / I am shy), and friends help without making it go away by magic.
  * Own characters and plot on purpose: nobody is lost, nobody rides other insects home, nobody fights.
  * In the other categories Мандрик travels alone: the same scenes without the friends, with their own words.
@@ -44,7 +44,7 @@ export interface RunEpisode extends EpisodeBase {
 }
 export type Episode = SceneEpisode | RunEpisode
 
-/** «Плюс-мінус один»: the first desert lessons show dates under the example; from lesson 5 on the child does without (docs/worlds/desert.md) */
+/** «Плюс-мінус один»: the first desert lessons show dates under the example; from lesson 5 on the child does without (docs/worlds/desert-tale.md) */
 export const OBJECT_HINT = new Set(['math-1', 'math-2', 'math-3', 'math-4'])
 
 const MATHS_BOOK: Record<string, Episode> = {
@@ -58,19 +58,18 @@ const MATHS_BOOK: Record<string, Episode> = {
   'count-7': { title: 'Хаща', run: 'thicket', crew: ['snail'], lines: ['Ура! Удвох ми пройшли темну хащу!', 'Остання мисочка — Ведмедикові! Лишилося 0.'], next: 8.5 },
   'count-8': { title: 'Озеро й найвища сосна', run: 'lake', ending: 'Каша для всіх', crew: ['snail'], lines: ['Дякую! Разом ми дійшли до найвищої сосни!', 'Ой! А кого ми не порахували?'], next: 8.2 },
 
-  // 2. The ladybug: «I am afraid to fly»
-  // The new desert (docs/worlds/desert.md), made lesson by lesson; at its end the ladybug flies for the first time
-  'math-1': { title: 'Край пустелі', run: 'edge', crew: ['snail'], lines: ['Ура! Ми пройшли край пустелі!', 'Пагорб виявився сонним верблюденям!'], next: 5 },
-  'math-2': { title: 'Поле кактусів', run: 'cactuses', crew: ['snail'], lines: ['Дякую! Разом ми пройшли поле кактусів!', 'Кактусові зв\'язали м\'який светр!'], next: 5 },
-  'math-3': { title: 'Солоне дзеркало', run: 'salt', crew: ['snail'], lines: ['Ура! Ми перейшли солоне дзеркало!', 'Страус думав, що його не видно!'], next: 5 },
-  'math-4': { title: 'Оаза', run: 'oasis', crew: ['snail'], guest: 'ladybug', lines: ['Дякую! Разом ми дійшли до оази!', 'Крапка боялася злізти з пальми!'], next: 5 },
-  'math-5': { title: 'Каньйон', run: 'gorge', crew: ['snail', 'ladybug'], lines: ['Ура! Ми пройшли весь каньйон!', 'Під піском спав справжній кит!'], next: 5 },
-  'math-6': { title: 'Старе місто', run: 'town', crew: ['snail', 'ladybug'], lines: ['Дякую! Разом ми пройшли старе місто!', 'Сфінкс забув відповідь на загадку!'], next: 5 },
-  'math-7': { title: 'Усередині піраміди', run: 'mummy', crew: ['snail', 'ladybug'], lines: ['Ура! Ми вийшли з піраміди!', 'У мумії сховалося кошеня!'], next: 5 },
-  'math-8': { title: 'Зоряні дюни', run: 'dunesky', crew: ['snail', 'ladybug'], lines: ['Дякую! Разом ми перейшли зоряні дюни!', 'Крапка злетіла вище за бурю!'], next: 5 },
+  // 2. The desert (docs/worlds/desert-tale.md): a cloud blown to pieces, one piece with a new friend in every lesson
+  'math-1': { title: 'Край пустелі', run: 'edge', opening: 'Хмаринка з клаптиків', crew: ['snail'], lines: ['Ура! Ми пройшли край пустелі!', 'Перший клаптик! А далі?'], next: 8.2 },
+  'math-2': { title: 'Поле кактусів', run: 'cactuses', crew: ['snail'], lines: ['Дякую! Разом ми пройшли поле кактусів!', 'Затінок кращий за капці! Уже 2.'], next: 8.5 },
+  'math-3': { title: 'Солоне дзеркало', run: 'salt', crew: ['snail'], lines: ['Ура! Ми перейшли солоне дзеркало!', 'То був не сніданок, а хмаринка!'], next: 8 },
+  'math-4': { title: 'Баштан', run: 'melons', crew: ['snail'], lines: ['Дякую! Разом ми пройшли весь баштан!', 'Колючого теж можна обійняти! Уже 4.'], next: 9 },
+  'math-5': { title: 'Каньйон', run: 'gorge', crew: ['snail'], lines: ['Ура! Ми пройшли весь каньйон!', 'Половинка до половинки — цілий!'], next: 8.8 },
+  'math-6': { title: 'Базар', run: 'bazaar', crew: ['snail'], lines: ['Дякую! Разом ми пройшли весь базар!', 'Вата виявилась хмаринкою! Уже 6.'], next: 8.2 },
+  'math-7': { title: 'Печера скарбів', run: 'cave', crew: ['snail'], lines: ['Ура! Ми пройшли всю печеру!', 'Темрява була повна світлячків!'], next: 8.8 },
+  'math-8': { title: 'Зоряні дюни', run: 'dunesky', ending: 'Дощ', crew: ['snail'], lines: ['Дякую! Разом ми перейшли зоряні дюни!', 'Вісім клаптиків! А вона спить…'], next: 8.6 },
 
   // 3. The cloud city (docs/worlds/clouds.md), lesson by lesson.
-  'math-9': { title: 'Хмарна пристань', run: 'pier', crew: ['snail', 'ladybug'], lines: ['Ура! Ми пройшли хмарну пристань!', 'Лелеченя навчилося приземлятися!'], next: 5 },
+  'math-9': { title: 'Хмарна пристань', run: 'pier', crew: ['snail'], guest: 'ladybug', lines: ['Ура! Ми пройшли хмарну пристань!', 'Лелеченя навчилося приземлятися!'], next: 5 },
   'math-10': { title: 'Пухнасте пасовисько', run: 'pasture', crew: ['snail', 'ladybug'], lines: ['Дякую! Разом ми пройшли пухнасте пасовисько!', 'Стригтися не страшно, а лоскотно!'], next: 5 },
   'math-11': { title: 'Небесна кухня', run: 'cookery', crew: ['snail', 'ladybug'], lines: ['Ура! Ми пройшли небесну кухню!', 'Грім — це бурчав голодний животик!'], next: 5 },
   'math-12': { title: 'Майстерня веселки', run: 'paints', crew: ['snail', 'ladybug'], guest: 'frog', lines: ['Дякую! Разом ми пройшли майстерню веселки!', 'Зелена смужка виявилася жабкою Кумкою!'], next: 5 },

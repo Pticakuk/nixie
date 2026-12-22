@@ -3,7 +3,7 @@ import type { Item, Shape, Track } from './stage'
 import { SHEEP, banks, cumulus, face, flier, mix, passing, puff, pulse, softFloor, under } from './cloud-kit'
 import { GOLD, INK, ding, heap, on, pair, perch } from './desert-kit'
 import { scarf } from './desert-stars'
-import { asleep, drop, zzz } from './forest-kit/draw'
+import { asleep, drop, snores } from './forest-kit/draw'
 import { FOLLOW, SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
 
@@ -134,7 +134,7 @@ export const PASTURE = {
         return { x: p.x, y: G + p.y + (sleeps ? Math.sin(w * 1.6) * 2 : t === 0 ? -Math.abs(Math.sin(w * 2 + i)) * 2 : 0), r: p.y < -2 && i < 2 ? -8 : 0, art: SHEEP(0.25, sleeps ? 'asleep' : i ? 'calm' : 'happy', sleeps ? 0 : p.x * 0.2) }
       }),
     ],
-    front: (t, w) => [...shout('Раз!', 192, 108, t, 0.25, '#fff', 24), ...shout('Два!', 200, 100, t, 0.65, SKY, 25), ...shout('Три!', 208, 90, t, 1.05, GOLD, 27), ...shout('Чотири!', 214, 80, t, 1.45, PINK, 26), ...(t > 1.9 ? zzz(206, G - 84, w) : [])],
+    front: (t, w) => [...shout('Раз!', 192, 108, t, 0.25, '#fff', 24), ...shout('Два!', 200, 100, t, 0.65, SKY, 25), ...shout('Три!', 208, 90, t, 1.05, GOLD, 27), ...shout('Чотири!', 214, 80, t, 1.45, PINK, 26), ...(t > 1.9 ? snores(206, G - 84, w) : [])],
   },
   sheepdog: {
     seconds: 2.95,
@@ -239,7 +239,7 @@ export const PASTURE = {
       return [
         ...(t > 0.95 && t < 2.45 ? [{ art: [line(`M${p.x + 40} ${y - 22}Q${p.x + 46} ${y - 30} ${dot.x} ${dot.y}`, '#ff8fb1', 3)] }] : []),
         { x: p.x, y, r: p.r, art: [both('M-46 -27H46L38 3Q0 8 -38 3Z', '#f0bd82', '#c98a4e', 2.2), line('M-43 -17H43M-41 -7H41M-24 -26L-20 4M0 -26V5M24 -26L20 4', '#d79c5c', 2), both(box(-49, -31, 98, 7, 3), '#e0a66a', '#c98a4e', 1.8)] },
-        ...(t === 0 ? zzz(p.x + 10, y - 44, w) : []), ...shout('Я за кермо!', 198, 66, t, 0.72, PINK, 23), ...shout('Вже приїхали?', 194, 96, t, 1.3, '#fff', 21), ...puff(284, G, t, 2.12), ...shout('Хррр…', 290, 94, t, 2.1, SKY, 21),
+        ...(t === 0 ? snores(p.x + 10, y - 44, w) : []), ...shout('Я за кермо!', 198, 66, t, 0.72, PINK, 23), ...shout('Вже приїхали?', 194, 96, t, 1.3, '#fff', 21), ...puff(284, G, t, 2.12), ...shout('Хррр…', 290, 94, t, 2.1, SKY, 21),
       ]
     },
   },

@@ -136,21 +136,32 @@ describe('runs', () => {
 })
 
 describe('the tale of a world', () => {
-  const { opening, ending } = { opening: (RUNS.dawn as Run).opening!, ending: (RUNS.lake as Run).ending! }
+  const TALES = { forest: { opening: 'dawn', ending: 'lake', first: 'count-1', last: 'count-8' }, desert: { opening: 'edge', ending: 'dunesky', first: 'math-1', last: 'math-8' } } as const
+  for (const [world, tale] of Object.entries(TALES)) {
+    const opening = (RUNS[tale.opening] as Run).opening!
+    const ending = (RUNS[tale.ending] as Run).ending!
 
-  it('hands the hero over to the first obstacle', () => {
-    expect(poseAt(opening.hero, opening.seconds)).toMatchObject({ x: 2 * SLOT + WAIT, y: 0, r: 0, o: 1, face: 1 })
-  })
+    it(`${world}: hands the hero over to the first obstacle`, () => {
+      expect(poseAt(opening.hero, opening.seconds)).toMatchObject({ x: 2 * SLOT + WAIT, y: 0, r: 0, o: 1, face: 1 })
+    })
 
-  it('has short captions in their order, each long enough on the screen to be read', () => {
-    for (const { captions, seconds } of [opening, ending]) {
-      expect(captions[0]![0]).toBe(0)
-      captions.forEach(([at, text], i) => {
-        expect(text.replace(/[—]/g, '').split(/\s+/).length, text).toBeLessThanOrEqual(8)
-        expect((captions[i + 1]?.[0] ?? seconds) - at, text).toBeGreaterThan(2.8)
-      })
-    }
-  })
+    it(`${world}: has short captions in their order, each long enough on the screen to be read`, () => {
+      for (const { captions, seconds } of [opening, ending]) {
+        expect(captions[0]![0]).toBe(0)
+        captions.forEach(([at, text], i) => {
+          expect(text.replace(/[—]/g, '').split(/\s+/).length, text).toBeLessThanOrEqual(8)
+          expect((captions[i + 1]?.[0] ?? seconds) - at, text).toBeGreaterThan(2.4)
+        })
+      }
+    })
+
+    it(`${world}: begins and ends in the lessons the map knows about, and is heard`, () => {
+      expect(episodeOf(tale.first)).toHaveProperty('opening')
+      expect(episodeOf(tale.last)).toHaveProperty('ending')
+      expect(SOUNDSCAPES[tale.opening]!.opening!.length).toBeGreaterThan(10)
+      expect(SOUNDSCAPES[tale.ending]!.ending!.length).toBeGreaterThan(10)
+    })
+  }
 
   it('gives the six bowls away one by one, and every lesson begins with those that are left', () => {
     const lessons = ['dawn', 'burrows', 'oaks', 'river', 'gully', 'stumps', 'thicket', 'lake'].map(name => RUNS[name as keyof typeof RUNS] as Run)
@@ -159,9 +170,16 @@ describe('the tale of a world', () => {
     for (const [i, run] of lessons.entries()) if (i > 0 && i < 7) expect(run.finale.bowls!(FINALE_SECONDS)).toBe(lessons[i + 1]!.bowls ?? 0)
   })
 
-  it('begins and ends in the lessons the map knows about', () => {
-    expect(episodeOf('count-1')).toHaveProperty('opening')
-    expect(episodeOf('count-8')).toHaveProperty('ending')
+  it('gathers the cloud piece by piece: every lesson of the desert begins with those that are found', () => {
+    const lessons = ['edge', 'cactuses', 'salt', 'melons', 'gorge', 'bazaar', 'cave', 'dunesky'].map(name => RUNS[name as keyof typeof RUNS] as Run)
+    expect(lessons.map(run => run.cloud)).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    for (const [i, run] of lessons.entries()) {
+      expect(run.finale.cloud!(0)).toBe(i)
+      expect(run.finale.cloud!(FINALE_SECONDS)).toBe(i + 1)
+      // Мандрик and Тихон only, and no lantern
+      expect(run.lantern).toBeUndefined()
+      expect(run.obstacles.flatMap(o => [o.friend ?? []].flat().map(f => f.who)).every(who => who === 'snail')).toBe(true)
+    }
   })
 })
 

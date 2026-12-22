@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Shape } from '~/utils/stage'
+import type { Item } from '~/utils/stage'
 import type { TripFriend } from '~/utils/trip'
 
 /**
@@ -13,7 +13,7 @@ const props = defineProps<{
   name: string
   number: string
   color: string
-  finale: Shape[]
+  finale: Item
   crew: TripFriend[]
   /** The road goes to the left here: the ant and the friends look that way */
   left: boolean
@@ -77,7 +77,7 @@ const label = computed(() => (props.state === 'done' ? `${props.name}, прой�
         :class="{ 'opacity-25 brightness-0': state === 'ahead' }"
       >
         <TripArt
-          :items="[{ art: finale }]"
+          :items="[finale]"
           glow=""
         />
       </g>

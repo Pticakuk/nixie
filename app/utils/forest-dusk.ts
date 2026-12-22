@@ -2,7 +2,7 @@ import type { Finale, Obstacle, Room, Run } from './run'
 import type { Item, Pose, Shape, Track } from './stage'
 import { ACORN, BUNNY, BUSH, FOREST_OBSTACLES, MOLE, STUMP, WATER, WOODPECKER, cheeks, eyes, smile } from './forest'
 import { ANT_HEAD, BEETLE, BUD_COLOURS, JUMPER, tulip } from './forest-day'
-import { FROM, TUFT, along, bird, drop, mix, pine, pulse, ridge, round, shut, splash, zzz } from './forest-kit/draw'
+import { FROM, TUFT, along, bird, drop, mix, pine, pulse, ridge, round, shut, splash, snores } from './forest-kit/draw'
 import { gift } from './forest-glade'
 import { SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
@@ -417,7 +417,7 @@ const STUMPS_OBSTACLES = {
       const yawning = !t && Math.sin(w * 0.9 + i * 1.6) > 0.55 ? 0.5 : 0
       return { x, y: G, r: Math.sin(w * 0.8 + i) * 1.5, art: tulip(h + 12 - ramp(t, CLOSES[i]! - 0.1, CLOSES[i]! + 0.28) * 24, 1 - shutting, BUD_COLOURS[3 - i]!, yawning || (shutting > 0 && shutting < 1 ? 0.5 : 0)) }
     }),
-    front: (t, w) => [...(t > 2.3 ? zzz(112, G - 92, w + t) : []), ...CLOSES.flatMap((at, i) => (t > at && t < at + 0.9 ? [note(CUPS[i]!.x + 14, G - CUPS[i]!.h - 20, (t - at) / 0.9, ['#ff9fbd', '#ffc56b', '#b9a0f5', '#fff'][i]!)] : [])), ...shout('На добраніч!', 290, 118, t, 2.08, '#e2d6ff', 24)],
+    front: (t, w) => [...(t > 2.3 ? snores(112, G - 92, w + t) : []), ...CLOSES.flatMap((at, i) => (t > at && t < at + 0.9 ? [note(CUPS[i]!.x + 14, G - CUPS[i]!.h - 20, (t - at) / 0.9, ['#ff9fbd', '#ffc56b', '#b9a0f5', '#fff'][i]!)] : [])), ...shout('На добраніч!', 290, 118, t, 2.08, '#e2d6ff', 24)],
   },
   /** A ride on the bow of the cricket; the longest note is the farthest */
   cricket: {

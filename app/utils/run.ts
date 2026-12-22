@@ -36,6 +36,8 @@ export interface Obstacle {
   friend?: FinaleFriend | FinaleFriend[]
   /** What the heroes carry together, over them; only while they are here */
   wear?: (t: number, w: number) => Item[]
+  /** The desert: the cloud on the string goes her own way for a while; `k` 0–1 — how much of it */
+  float?: Float
   /** False while the little lantern is not on the backpack */
   lantern?: (t: number) => boolean
   /** So fast that the antennae fly back like a scarf: from, to */
@@ -44,6 +46,8 @@ export interface Obstacle {
   hole?: [number, number]
 }
 
+/** Where the cloud on the string is when she does not simply follow the hero, y from the ground */
+export interface Float { track: Track, k: (t: number) => number }
 export interface FinaleFriend { who: TripFriend, track: Track, onFoot?: boolean | ((t: number) => boolean) }
 export interface Finale {
   hero: Track
@@ -58,6 +62,11 @@ export interface Finale {
   night?: (t: number) => number
   /** How many bowls are still on the hero's back (`Run.bowls`) */
   bowls?: (t: number) => number
+  /** How many pieces the cloud on the string has (`Run.cloud`) */
+  cloud?: (t: number) => number
+  /** He catches a piece: degrees the net swings forward */
+  swing?: (t: number) => number
+  float?: Float
   /** One of the friends (or all of them) plays a part */
   friend?: FinaleFriend | FinaleFriend[]
   /** Where the camera looks: [second, x, y, { s: how close }]; y < 0 — up from the ground. A finale begins it from the whole room, [second, 240] */
@@ -93,6 +102,11 @@ export interface Room {
   pit?: string
   floor: string
   board: string
+  /**
+   * Something small quite near to the one who looks, for depth: it goes by faster than the road. Drawn over everything; `x` is its place
+   * while the hero waits before obstacle `i`, so it stands at the side of the picture then (a phone shows about 50–390)
+   */
+  near?: (i: number, w: number) => Item[]
   /** Furniture on the wall of slot `i` */
   decor: (i: number) => Item[]
 }
@@ -107,6 +121,8 @@ export interface Run {
   finale: Finale
   /** The forest: so many bowls ride on the hero's back through the lesson, one for every friend he will still meet */
   bowls?: number
+  /** The desert: so many pieces of the cloud float on the red string from the start; with 0 the string is still wound round the net */
+  cloud?: number
   /** The little lantern from the first lesson is on the backpack */
   lantern?: boolean
   /** It is dark: how far around the light reaches. The little lantern shines, or, without it, the shell of Тихон */
