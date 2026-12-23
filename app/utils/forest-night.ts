@@ -6,6 +6,8 @@ import type { Guest } from './forest-guests'
 import { BOWL, NEST, TALL_PINE, brood, during, gift, word } from './forest-glade'
 import { bowlInPaws, guest } from './forest-guests'
 import { FROM, PEBBLES, TUFT, along, drop, mix, pine, pulse, ridge, round, shut, splash, snores } from './forest-kit/draw'
+import { MOONLIT, hollow, water } from './forest-kit/water'
+import { lakeNear, thicketNear } from './forest-kit/near'
 import { FOLLOW, SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
 
@@ -357,12 +359,6 @@ const bearFinale: Finale = {
 /* ---------- Lesson 8: the lake at night ---------- */
 
 export const fly = (x: number, y: number, size = 3, o = 1): Item => ({ x, y, o, art: [fill(oval(0, 0, size * 4), 'glow'), fill(oval(0, 0, size), '#fff6cf')] })
-/** Night water with the light of the moon on it */
-const LAKE = (from: number, to: number, w: number): Item => ({ art: [
-  fill(`M${from} ${G + 10}${Array.from({ length: 5 }, () => `q${(to - from) / 20} ${-4 + Math.sin(w * 2) * 2} ${(to - from) / 10} 0t${(to - from) / 10} 0`).join('')}V900H${from}Z`, '#2b4f93'),
-  line(Array.from({ length: 6 }, (_, i) => `M${from + 14 + ((i * 47 + w * 8) % (to - from - 46))} ${G + 18 + (i % 3) * 10}h${12 + (i % 3) * 6}`).join(''), '#b9d4ff', 2.6, 0.8),
-] })
-
 const MUSH = [{ x: 112, h: 40, c: '#6fd8c4' }, { x: 176, h: 76, c: '#c79bff' }]
 const MUSH_HIT = [[0.45, 0.82], [0.95, 1.32]]
 const bounceShell: Track = [[0.4, 46, -14], [0.82, 108, -56, { hop: 30 }], [0.9, 112, -50], [1.32, 164, -92, { hop: 30 }], [1.42, 164, -86], [1.6, 164, -90], [2.3, 296, -14, { hop: 70 }]]
@@ -439,7 +435,7 @@ const LAKE_OBSTACLES = {
       const p = poseAt(bounceShell, t)
       return [
         ...(t > 0.38 && t < 2.34 ? [{ x: p.x, y: G + p.y, r: t > 1.42 && t < 1.6 ? 0 : (t - 0.4) * 420, s: 1.05, art: SHELL }] : []),
-        ...shout('Дін!', 112, 112, t, 0.45, '#b8f5e8', 26), ...shout('Дон!', 190, 70, t, 0.95, '#e2d0ff', 30), ...shout('Бум!', 108, 92, t, 1.34, '#ffe08a', 30), ...together(176, -126, t, 1.36),
+        ...shout('Дін!', 112, 112, t, 0.45, '#b8f5e8', 26), ...shout('Дон!', 190, 70, t, 0.95, '#e2d0ff', 30), ...shout('Бом!', 108, 92, t, 1.34, '#ffe08a', 30), ...together(176, -126, t, 1.36),
       ]
     },
   },
@@ -452,7 +448,7 @@ const LAKE_OBSTACLES = {
     still: [0.72, 2.4],
     friend: snail(boughSnail, t => t > 0.36 && t < 2.6),
     back: (t, w) => [
-      LAKE(104, 300, w),
+      water(104, 300, w, MOONLIT),
       { y: G, art: [line('M36 -206Q150 -184 250 -206Q300 -216 360 -200', '#4d3d66', 8), fill(`${oval(52, -212, 34, 14)}${oval(330, -210, 36, 15)}`, '#2f5a5c')] },
       ...[132, 200, 262].map((x, i) => ({ x, y: G - 194 - (i === 2 ? 8 : 0), r: Math.sin(w * 0.9 + i) * 3, s: 0.92, art: BAT(i === 1 && t > 0.9 && t < 2.6, Math.sin(w + i) * 2) })),
       { y: G, art: [line('M76 3Q200 -230 324 3', '#4d3d66', 15), line('M80 -8Q200 -226 318 -6', '#6b5788', 5, 0.7), fill(`${oval(108, -58, 11, 6)}${oval(286, -64, 12, 6)}${oval(170, -114, 10, 6)}`, '#2f6a60')] },
@@ -467,7 +463,7 @@ const LAKE_OBSTACLES = {
     still: [0.6, 2.5],
     friend: snail([[0, FOLLOW], [0.3, 62], [0.5, 110, 4, { hop: 18 }], [0.54, 112, 6, { o: 0 }], [2.3, 290, 6, { o: 0 }], [2.36, 292, 2], [2.6, 298, 0, { hop: 12 }], [2.95, REST]], t => t > 0.25 && t < 2.7),
     back: (t, w) => [
-      LAKE(94, 316, w),
+      water(94, 316, w, MOONLIT),
       // the road of moonlight
       { y: G, art: [line(Array.from({ length: 12 }, (_, i) => `M${106 + i * 17 + Math.sin(w * 1.2 + i) * 4} ${15 + (i % 3) * 6}h${10 + (i % 4) * 4}`).join(''), '#fff0b5', 3.4, 0.9)] },
       // behind them it folds into a picture of two friends
@@ -679,7 +675,7 @@ const GLOWCAP: Shape[] = [{ ...fill(oval(0, -14, 24), '#6fd8c4'), o: 0.2 }, both
 const ROOMS = {
   /** Between day and night: violet trunks and the first stars; only the blue shell of Тихон gives light */
   thicket: {
-    wall: '#8d74b4', sky: ['#4a4a9a', '#9a7cc0', '#f0a8b4'], stripe: '', floor: '#6a8c7a', board: '#93b394', pit: '#332f5c', dusk: 0.12,
+    wall: '#8d74b4', sky: ['#4a4a9a', '#9a7cc0', '#f0a8b4'], stripe: '', floor: '#6a8c7a', board: '#93b394', pit: '#332f5c', near: thicketNear, dusk: 0.12,
     far: (c, w) => [
       ...NIGHT_STARS(c, w, 26),
       ridge(c * 0.05, 168, '#a584b8', 300, 60),
@@ -692,7 +688,7 @@ const ROOMS = {
   },
   /** A soft night full of colours: the moon, the lake, fireflies and mushrooms that shine */
   lake: {
-    wall: '#2c4585', sky: ['#1b2460', '#35559c', '#7fb0cf'], stripe: '', floor: '#48807a', board: '#7db59c', pit: '#1a2450', dusk: 0.06,
+    wall: '#2c4585', sky: ['#1b2460', '#35559c', '#7fb0cf'], stripe: '', floor: '#48807a', board: '#7db59c', pit: '#1a2450', near: lakeNear, hollow: hollow({ earth: '#3f4c68', pebble: '#8496b4', grass: '#48807a', back: '#151d44', bush: '#24406a' }), dusk: 0.06,
     far: (c, w) => [
       ...NIGHT_STARS(c, w, 34),
       { x: 318 - Math.min(c, 2600) * 0.02, y: 56, art: [{ ...fill(oval(0, 0, 96), '#fff6cf'), o: 0.12 }, { ...fill(oval(0, 0, 62), '#fff6cf'), o: 0.2 }, fill(oval(0, 0, 40), '#fff3c4'), fill(`${oval(-13, -8, 7, 6)}${oval(12, 10, 9, 7)}${oval(10, -16, 4.5)}`, '#eddc9c')] },

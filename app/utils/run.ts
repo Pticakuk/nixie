@@ -93,7 +93,7 @@ export interface Room {
   wall: string
   /** Wallpaper; outdoors there is none, `far` draws the sky and the hills for the camera's place instead */
   stripe: string
-  far?: (camera: number, w: number) => Item[]
+  far?: (camera: number, w: number, /** Seconds of the finale, 0 before it */ finale?: number) => Item[]
   /** Colours of the sky from top to bottom. Such a place is drawn wider than the stage and may fill any screen */
   sky?: string[]
   /** How dark the place is, 0–1; the heroes themselves stay bright */
@@ -109,6 +109,8 @@ export interface Room {
   near?: (i: number, w: number) => Item[]
   /** Furniture on the wall of slot `i` */
   decor: (i: number) => Item[]
+  /** What is seen in a dry hole of the road; water covers it */
+  hollow?: (from: number, to: number) => Item[]
 }
 
 export interface Run {

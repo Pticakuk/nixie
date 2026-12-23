@@ -1,8 +1,10 @@
 import type { Finale, Obstacle, Room, Run } from './run'
 import type { Item, Pose, Shape, Track } from './stage'
-import { ACORN, BUNNY, BUSH, FOREST_OBSTACLES, MOLE, STUMP, WATER, WOODPECKER, cheeks, eyes, smile } from './forest'
+import { ACORN, BUNNY, BUSH, FOREST_OBSTACLES, MOLE, STUMP, WOODPECKER, cheeks, eyes, smile } from './forest'
 import { ANT_HEAD, BEETLE, BUD_COLOURS, JUMPER, tulip } from './forest-day'
-import { FROM, TUFT, along, bird, drop, mix, pine, pulse, ridge, round, shut, splash, snores } from './forest-kit/draw'
+import { FROM, OLD_SPIDER, TUFT, along, bird, drop, mix, pine, pulse, ridge, round, shut, splash, snores } from './forest-kit/draw'
+import { SUNSET, hollow, lily, water } from './forest-kit/water'
+import { gullyNear, stumpsNear } from './forest-kit/near'
 import { gift } from './forest-glade'
 import { SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
@@ -480,7 +482,7 @@ const STUMPS_OBSTACLES = {
     look: [[0, WAIT], [0.6, 100], [0.9, 110], [2.05, 300], [2.95, END]],
     still: [0.8, 2.3],
     back: (t, w) => [
-      { art: [WATER(116, 294, t + w * 0.3, '#8f86c9')] }, { y: G, art: [line('M146 30h26M214 26h20M250 38h22', '#ffc9a0', 3)] },
+      water(116, 294, t * 1.4 + w, SUNSET), lily(262, w, SUNSET),
       { x: PIVOT.x, y: G + PIVOT.y, art: [line('M-170 -34Q-40 0 112 -8M-30 -8L-44 -30M60 -6L80 -26', '#8f5f55', 9), fill(`${oval(-120, -34, 34, 18)}${oval(106, -14, 30, 17)}${oval(-52, -32, 18, 11)}`, '#7d9a5a')] },
     ],
     front: (t, w) => {
@@ -491,12 +493,12 @@ const STUMPS_OBSTACLES = {
       const end = tied ? { x: p.x - 2, y: p.y - 22 } : t < 0.55 ? { x: mix(176, 96, ramp(t, 0, 0.5)), y: mix(-96, -22, ramp(t, 0, 0.5)) } : { x: mix(307, PIVOT.x + 6, wind), y: mix(-22, PIVOT.y + 14, wind) }
       return [
         { y: G, art: [line(`M${PIVOT.x} ${PIVOT.y + 8}Q${mix(PIVOT.x, end.x, 0.5) + (tied && t > 0.85 ? 0 : Math.sin(w) * 8)} ${mix(PIVOT.y, end.y, 0.5)} ${end.x} ${end.y}`, '#fff', 2.2), ...(tied ? [line(oval(p.x - 2, p.y - 17, 12, 9), '#fff', 2.4)] : [])] },
-        { x: PIVOT.x + 27, y: G + PIVOT.y + 12, r: spool, s: 0.75 + wind * 0.2, art: [both(oval(0, 0, 12), '#fff', '#cfc6e6', 2), line('M-9 -4Q0 2 9 -4M-9 3Q0 9 9 3M-4 -10Q2 0 -4 10', '#cfc6e6', 1.8)] },
-        { x: PIVOT.x - 4, y: G + PIVOT.y + 14, s: 1.25, art: [line('M-10 0l-11 -8M-10 4l-12 4M10 2l10 -6M9 6l9 2', '#6b5f7d', 2.6), fill(oval(0, 2, 13), '#7d6f95'), fill(`${oval(-4.5, 0, 4)}${oval(4.5, 0, 4)}`, '#fff'), t > 2.1 || (!t && Math.sin(w) > 0.7) ? line('M-8 0q3.5 3 7 0M1 0q3.5 3 7 0', INK, 1.8) : fill(`${oval(-4.5, 1, 2)}${oval(4.5, 1, 2)}`, INK), line('M-3 8q3 3 6 0', '#fff', 1.6)] },
+        { x: PIVOT.x + 33, y: G + PIVOT.y + 14, r: spool, s: 0.75 + wind * 0.2, art: [both(oval(0, 0, 12), '#fff', '#cfc6e6', 2), line('M-9 -4Q0 2 9 -4M-9 3Q0 9 9 3M-4 -10Q2 0 -4 10', '#cfc6e6', 1.8)] },
+        { x: PIVOT.x - 4, y: G + PIVOT.y + 16, s: 1.2, art: OLD_SPIDER({ look: [Math.max(-1, Math.min(1, (p.x - PIVOT.x) / 60)), 0.9], wiggle: w * 1.4 + t * 6, sleepy: t > 2.1 || (!t && Math.sin(w) > 0.7) }) },
         // time for bed
-        { x: PIVOT.x - 34, y: G + PIVOT.y + 16 + Math.sin(w * 2) * 1.5, r: Math.sin(w * 2) * 10, art: [line('M3 -10L6 -18', '#e0a93d', 1.8), both(oval(0, 0, 9), '#fff6d9', '#e0a93d', 2.6), line('M0 0V-5M0 0L4 2', INK, 1.6)] },
+        { x: PIVOT.x - 39, y: G + PIVOT.y + 24 + Math.sin(w * 2) * 1.5, r: Math.sin(w * 2) * 10, art: [line('M3 -10L6 -18', '#e0a93d', 1.8), both(oval(0, 0, 9), '#fff6d9', '#e0a93d', 2.6), line('M0 0V-5M0 0L4 2', INK, 1.6)] },
         ...splash(204, G + 14, t, 1.38, 8, '#cfc6f2'),
-        ...shout('Рип-рип…', 282, 84, t, 0.7, '#e2d6ff', 24), ...shout('Гой-да-а!', 214, 108, t, 1.15, '#ffe9c4', 32),
+        ...shout('Рип-рип…', 282, 84, t, 0.7, '#e2d6ff', 24), ...shout('Лечу-у-у!', 214, 108, t, 1.15, '#ffe9c4', 32),
       ]
     },
   },
@@ -632,7 +634,7 @@ const HIGH_GRASS: Shape[] = [fill(oval(-30, 5, 38, 4), '#5c5a7c', 0.35), line('M
 const ROOMS = {
   /** Warm light from the side, the wind has shaken down half of the leaves */
   gully: {
-    wall: '#ffe7b8', sky: ['#8ccdf0', '#ffe9bd', '#ffd79a'], stripe: '', floor: '#b5bd62', board: '#d9d684', pit: '#7a5a48',
+    wall: '#ffe7b8', sky: ['#8ccdf0', '#ffe9bd', '#ffd79a'], stripe: '', floor: '#b5bd62', board: '#d9d684', pit: '#7a5a48', near: gullyNear, hollow: hollow({ earth: '#a67f57', pebble: '#e2cda8', grass: '#b5bd62', back: '#684a3d', bush: '#a8743f' }),
     far: (c, w) => [
       { x: 70, y: 70 + Math.min(c, 2600) * 0.01, art: [fill(oval(0, 0, 170), 'glow'), fill(oval(0, 0, 30), '#ffcf55')] },
       ridge(c * 0.05, 164, '#f2d79a', 320, 74), ridge(c * 0.09, 182, '#e6c47f', 240, 50),
@@ -648,7 +650,7 @@ const ROOMS = {
   },
   /** Orange sky, long blue shadows, everybody goes home */
   stumps: {
-    wall: '#ffc79a', sky: ['#7f78c4', '#f58f7c', '#ffd08a'], stripe: '', floor: '#97a45f', board: '#cfc07c', pit: '#443b66',
+    wall: '#ffc79a', sky: ['#7f78c4', '#f58f7c', '#ffd08a'], stripe: '', floor: '#97a45f', board: '#cfc07c', pit: '#443b66', near: stumpsNear, hollow: hollow({ earth: '#75564e', pebble: '#b8a6b4', grass: '#97a45f', back: '#382f58', bush: '#54487a' }),
     far: (c, w) => [
       { x: 300, y: 128 + Math.min(c, 2600) * 0.018, art: [fill(oval(0, 0, 190), 'glow'), fill(oval(0, 0, 44), '#ffe08a')] },
       ...[0, 1, 2, 3].map(i => ({ x: ((i * 330 + w * 2.5 - c * 0.05) % 1320 + 1320) % 1320 + FROM, y: 34 + (i % 2) * 36, o: 0.7, art: [fill(`${box(-60, 0, 130, 9, 4.5)}`, '#ffb59a'), fill(box(-30, -8, 80, 9, 4.5), '#ffcbaa')] })),

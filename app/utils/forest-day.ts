@@ -1,8 +1,10 @@
 import type { Finale, Obstacle, Room, Run } from './run'
 import type { Item, Shape } from './stage'
-import { BEE, BUNNY, BUSH, FLOWERS, FOREST_OBSTACLES, MOLE, STUMP, cheeks, eyes, smile } from './forest'
-import { BOWL, gift, word } from './forest-glade'
-import { FROM, PEBBLES, TUFT, along, asleep, bird, blade, drop, mix, pine, pulse, ridge, round, shut, splash, snores } from './forest-kit/draw'
+import { BEE, BUNNY, BUSH, FLOWERS, FOREST_OBSTACLES, MOLE, cheeks, eyes, smile } from './forest'
+import { during, gift, word } from './forest-glade'
+import { FROM, PEBBLES, SPIDER, TUFT, along, asleep, bird, blade, drop, mix, pine, pulse, ridge, round, shut, splash, snores } from './forest-kit/draw'
+import { hollow } from './forest-kit/water'
+import { burrowsNear, forestNear } from './forest-kit/near'
 import { candyColor } from './look'
 import { SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
@@ -150,8 +152,9 @@ const DAWN_OBSTACLES = {
       }
       const ks = [0, 0.12, 0.25, 0.38, 0.5, 0.62, 0.75, 0.88, 1]
       const flying = ramp(t, 1.9, 2.5)
-      const clap = t > 1.9 ? Math.sin(t * 40) * 3 : 0
-      const spider = WEB.y - 62 + Math.sin(w * 1.1) * 2
+      // he pulls himself up to let the ant fly by, comes down again and claps
+      const spider = { x: 262, y: WEB.y - 66 + Math.sin(w * 1.1) * 2 - 46 * ramp(t, 1.75, 2.05) + 46 * ramp(t, 2.4, 2.75) }
+      const look: [number, number] = [Math.max(-1, Math.min(1, (p.x - spider.x) / 50)), Math.max(-1, Math.min(1, (p.y - 24 - spider.y) / 50))]
       return [
         { y: G, art: [
           line(`M${WEB.left - 6} 4Q${WEB.left - 12} -60 ${WEB.left + 2} -112M${WEB.left - 8} -44l-18 -16M${WEB.right + 6} 4Q${WEB.right + 12} -60 ${WEB.right - 2} -112M${WEB.right + 8} -50l17 -15`, '#a8714b', 8),
@@ -165,7 +168,7 @@ const DAWN_OBSTACLES = {
           const r = 66 - j * 10
           return { x: mix(at.x, 207 - Math.cos(a) * r, flying), y: G + mix(at.y, -100 - Math.sin(a) * r * 0.7, flying), o: 1 - ramp(t, 2.6, 2.9), art: [fill(oval(0, 0, 3 + flying * 1.6), flying > 0.3 ? ['#ff8fb1', '#ffc94d', '#7ed07f', '#6fb8ea'][j]! : '#e9f8ff')] }
         })),
-        { x: 256, y: G + spider, art: [line('M0 -170V-9', '#fff', 1.5), line(`M-6 0l-9 ${-6 + clap}M6 0l9 ${-6 + clap}M-6 4l-9 5M6 4l9 5`, '#6b5f7d', 2.2), fill(oval(0, 0, 9), '#7d6f95'), fill(`${oval(-3.2, -2, 2.8)}${oval(3.2, -2, 2.8)}`, '#fff'), fill(`${oval(-3, -1.6, 1.4)}${oval(3, -1.6, 1.4)}`, INK)] },
+        { x: spider.x, y: G + spider.y, art: [line('M0 -190V-18', '#fff', 1.6), ...SPIDER({ look, wiggle: w * 1.6 + t * 5, mood: t > 1.95 ? 'happy' : 'calm', clap: t > 1.95 ? 0.5 + Math.sin(t * 24) * 0.5 : undefined })] },
       ]
     },
     front: t => shout('Гоп!', 208, 50, t, 1.3, '#ffe08a', 28),
@@ -378,12 +381,22 @@ function rope(t: number, w: number): Item {
 
 const BUDS_CLOSED: Shape[] = [line('M-10 2Q-12 -8 -9 -15M6 2Q5 -12 8 -21', LEAF, 2.5), both('M-13 -14Q-13 -23 -8 -25Q-3 -22 -5 -14Q-9 -11 -13 -14ZM4 -20Q4 -29 9 -31Q14 -28 12 -20Q8 -17 4 -20Z', '#ffb3c9', '#fff', 1.2)]
 const DEWY: Shape[] = [line('M-12 1Q-13 -9 -18 -13M-4 1V-17M4 1Q6 -10 12 -14', '#6db37a', 3), drop(-18, -14, 2.6), drop(-4, -19, 2.8), drop(12, -16, 2.4)]
+/** Seconds of the first finale: the sun comes up */
+const SUNRISE = [1.9, 4.3] as const
 const ROOMS = {
   /** The sun has not come up yet: only its light behind the trunks, and it grows from obstacle to obstacle */
   dawn: {
     wall: '#ffd9c7', sky: ['#9fbfec', '#f5cfdc', '#ffe3b0'], stripe: '', floor: '#86c487', board: '#b4e0ac', pit: '#3f6f86',
-    far: (c, w) => [
-      { x: 330, y: 190 - Math.min(c, 2600) * 0.022, art: [fill(oval(0, 0, 190), 'glow'), fill(oval(0, 0, 34), '#ffd98a', 0.9)] },
+    near: forestNear,
+    // in the finale it comes up over the trees
+    far: (c, w, end = 0) => [
+      { x: 318, y: mix(190 - Math.min(c, 2600) * 0.012, 52, ramp(end, SUNRISE[0], SUNRISE[1])), art: [
+        fill(oval(0, 0, 190 + ramp(end, SUNRISE[0], SUNRISE[1]) * 60), 'glow'), fill(oval(0, 0, 34), '#ffd98a', 0.9), both(oval(0, 0, 34), '#ffe07a', '#fff0b5', 4 * ramp(end, SUNRISE[0], SUNRISE[1])),
+        line(Array.from({ length: 12 }, (_, i) => {
+          const a = (i * Math.PI) / 6 + w * 0.12
+          return `M${Math.cos(a) * 44} ${Math.sin(a) * 44}L${Math.cos(a) * (56 + (i % 2) * 9)} ${Math.sin(a) * (56 + (i % 2) * 9)}`
+        }).join(''), '#ffdf7d', 5.5, ramp(end, SUNRISE[1] - 0.8, SUNRISE[1])),
+      ] },
       ridge(c * 0.05, 168, '#cfd9d2', 300, 60),
       ...along(c * 0.12, 74, 0.8, [pine('#a9cdb4', '#bcdcc4', '#b0a596'), round('#b4d6b9', '#c9e5cb', '#b0a596'), pine('#b4d3bd', '#c6e0cd', '#b0a596')]),
       { x: Math.sin(w * 0.25) * 16 - (c * 0.16) % 300, y: 176, o: 0.6, art: [fill([0, 1, 2, 3, 4, 5].map(i => box(-420 + i * 300, (i % 2) * -22, 210, 13, 6.5)).join(''), '#fff')] },
@@ -394,7 +407,7 @@ const ROOMS = {
   },
   /** The sun is just over the trees, everything is open and busy */
   morning: {
-    wall: '#cdeefb', sky: ['#83c8f2', '#c3e9fb', '#fff2cc'], stripe: '', floor: '#7cc46f', board: '#aee294', pit: '#4a7d5a',
+    wall: '#cdeefb', sky: ['#83c8f2', '#c3e9fb', '#fff2cc'], stripe: '', floor: '#7cc46f', board: '#aee294', pit: '#4f6a4a', near: burrowsNear, hollow: hollow({ earth: '#a9825a', pebble: '#ddd2bc', grass: '#7cc46f', back: '#43603f', bush: '#5a945a' }),
     far: (c, w) => [
       { x: 350, y: 66 - Math.min(c, 2600) * 0.012, art: [fill(oval(0, 0, 110), 'glow'), fill(oval(0, 0, 27), '#ffd65c')] },
       ...[0, 1, 2, 3].map(i => ({ x: ((i * 340 + w * 3 - c * 0.06) % 1360 + 1360) % 1360 + FROM, y: 52 + (i % 2) * 34, s: 0.8 + (i % 3) * 0.16, o: 0.85, art: [fill(`${oval(-22, 0, 20, 13)}${oval(0, -8, 24, 18)}${oval(24, 0, 21, 13)}`, '#fff'), fill(box(-38, 0, 78, 13, 6), '#fff')] })),
@@ -407,46 +420,30 @@ const ROOMS = {
   },
 } satisfies Record<string, Room>
 
-/* ---------- Finale 1: a tickling fluff, and six bowls in the air ---------- */
+/* ---------- Finale 1: the sun comes up ---------- */
 
-/** A wide stump: all six bowls find a place on it */
-const TABLE_STUMP = { x: 300, h: 34 }
-const ON_STUMP = [255, 273, 291, 309, 327, 345]
-const SNEEZE = 5
-/** They come down one by one, a child has the time to count them */
-const landAt = (i: number) => 6.2 + i * 0.5
-const FLUFF: Shape[] = [line('M0 0V-13', '#8a7f9c', 1.6), line('M0 -13L-9 -19M0 -13L-5 -23M0 -13V-25M0 -13L5 -23M0 -13L9 -19', '#fff', 1.8), fill(oval(0, 1, 1.6, 2.6), '#8a7f9c')]
-const bowlsFinale: Finale = {
-  bowls: t => (t < SNEEZE ? 6 : 0),
-  // goes on tiptoe not to drop the pile, holds the sneeze back as long as he can
-  hero: [[0, WAIT], [1.4, 130], [1.8, 130], [3.3, 190, 0, { hop: 5, hops: 4 }], [3.8, 190, 0, { r: -5 }], [SNEEZE - 0.1, 188, 0, { r: -17, face: 1 }], [SNEEZE + 0.12, 196, 0, { r: 18 }], [SNEEZE + 0.6, 196, 0, { hop: 12 }], [9.2, 196, 0, { face: 1 }], [11, 196, 0, { hop: 16, hops: 3, face: 1 }]],
-  // closer to the bowls: a child counts them too
-  cam: [[5.4, 240], [6.4, 272, 0, { s: 1.35 }], [11, 272, 0, { s: 1.35 }]],
-  back: () => [
-    { x: 40, y: G + 2, s: 1.3, art: round('#7dbb8c', '#a3d3a8', '#a08672') },
-    { x: 384, y: G + 2, s: 1.02, art: pine('#7cb88d', '#97cba3', '#a08672') }, { x: 432, y: G + 2, s: 1.2, art: pine('#6db584', '#93cf9c', '#a08672') },
-    { x: TABLE_STUMP.x, y: G, art: STUMP(TABLE_STUMP.h, 62) },
+/** He meets the morning alone, on a low hill: nobody from the lesson again and no second counting of the bowls (owner, 2026-12-23) */
+const HILL = { x: 146, h: 44 }
+/** The dew lights up drop by drop when the sun is there */
+const SPARKS = [[232, -13], [262, 25], [300, -10], [338, 31], [372, -12], [204, 33], [404, 20]] as const
+const sparkAt = (i: number) => SUNRISE[1] + 0.2 + i * 0.3
+const SPARK: Shape[] = [fill('M0 -10Q1.500 -1.500 10 0Q1.500 1.500 0 10Q-1.500 1.500 -10 0Q-1.500 -1.500 0 -10Z', '#fff')]
+const sunriseFinale: Finale = {
+  bowls: () => 6,
+  hero: [[0, WAIT], [0.5, 66], [1.7, HILL.x, -HILL.h + 1], [7, HILL.x, -HILL.h + 1], [7.5, HILL.x, -HILL.h + 1, { hop: 12 }], [11, HILL.x, -HILL.h + 1, { face: 1 }]],
+  back: t => [
+    { x: 24, y: G + 2, s: 1.3, art: round('#7dbb8c', '#a3d3a8', '#a08672') },
+    { x: HILL.x, y: G, art: [fill(`M-104 6Q-62 0 -38 ${-HILL.h + 8}Q0 ${-HILL.h - 8} 38 ${-HILL.h + 8}Q62 0 104 6Z`, '#79b97b'), line(`M-38 ${-HILL.h + 8}Q0 ${-HILL.h - 8} 38 ${-HILL.h + 8}`, '#b4e0ac', 4)] },
+    // a flock on its way over the wood
+    ...[[0, 0], [26, -11], [28, 12], [54, -20], [56, 22]].map(([dx, dy], i) => ({ ...bird(470 - (t - 4.6) * 92 + dx!, 6 + dy! + Math.sin(t * 2 + i) * 3, Math.sin(t * 11 + i), '#6f7aa8'), s: 1.2 })),
+    ...[232, 300, 372].map((x, i) => ({ x, y: G + 2, s: 1 + i % 2 * 0.15, art: DEWY })), ...[204, 262, 338, 404].map(x => ({ x, y: G + 42, s: 1.1, art: DEWY })),
   ],
-  front: (t) => {
-    const hero = poseAt(bowlsFinale.hero, t)
-    const fluff = t < SNEEZE
-      ? poseAt([[0, 420, -170], [1.6, 320, -128, { r: 14 }], [2.6, 268, -92, { r: -12 }], [3.4, hero.x + 27, hero.y - 40, { r: 10 }], [SNEEZE, hero.x + 27, hero.y - 40, { r: 10 }]], t)
-      : poseAt([[SNEEZE, 220, -44], [SNEEZE + 0.7, 350, -120, { r: 220 }], [8, 480, -190, { r: 260 }]], t)
-    const ray = ramp(t, 8.8, 10.4)
-    return [
-      { x: fluff.x, y: G + fluff.y, r: fluff.r + Math.sin(t * (t > 3.4 && t < SNEEZE ? 16 : 3)) * 8, s: 1.2, art: FLUFF },
-      ...(t < SNEEZE
-        ? []
-        : ON_STUMP.map((x, i): Item => {
-            const k = Math.min(1, (t - SNEEZE) / (landAt(i) - SNEEZE))
-            const jump = pulse(t, landAt(i), landAt(i) + 0.3) * 6
-            return { x: mix(hero.x - 5, x, k), y: G + mix(-30 - i * 5.5, -TABLE_STUMP.h - 2, k) - Math.sin(k * Math.PI) * (72 + i * 11) - jump, r: k < 1 ? k * 360 * (i % 2 ? -1 : 1) * (1 + (i > 3 ? 1 : 0)) : 0, s: 0.92, art: BOWL(0) }
-          })),
-      ...ON_STUMP.flatMap((x, i) => word(String(i + 1), x, G - TABLE_STUMP.h - 26, ramp(t, landAt(i), landAt(i) + 0.2), i === 5 ? '#ffe08a' : '#fff', i === 5 ? 24 : 17)),
-      ...(ray ? [{ x: 480, y: -20, o: ray * 0.32, art: [fill('M0 0L-420 250H-250ZM0 0L-200 250H-70Z', '#fff3b8')] }] : []),
-      ...shout('Обережно…', 170, 74, t, 2, '#fff', 24), ...shout('А-а…', 176, 70, t, 3.6, '#bfe0ff', 24), ...shout('А-а-а…', 186, 64, t, 4.3, '#bfe0ff', 30), ...shout('АПЧХИ!', 214, 104, t, SNEEZE, '#ffe08a', 42), ...shout('Ой-ой!', 196, 112, t, 5.8, '#ffc3d2', 24), ...shout('Усі цілі!', 236, 60, t, 9.4, '#ffe08a', 30),
-    ]
-  },
+  front: t => [
+    // the mist melts away in the warmth
+    ...[[150, -4, 250], [330, 12, 230], [70, 28, 220]].map(([x, y, long], i) => ({ x: x! + Math.sin(t * 0.6 + i) * 10 + ramp(t, 2.6, 5) * (i % 2 ? 50 : -50), y: G + y!, o: 0.75 * (1 - ramp(t, 2.8, 4.8)), art: [fill(box(-long! / 2, -8, long!, 16, 8), '#fff')] })),
+    ...SPARKS.map(([x, y], i) => ({ x, y: G + y, r: t * 20, s: (0.65 + Math.sin(t * 5 + i * 2) * 0.25) * ramp(t, sparkAt(i), sparkAt(i) + 0.25), art: SPARK })),
+    ...shout('О-о-о!', 150, 84, t, 2.9, '#ffe08a', 28), ...word('Доброго ранку!', 214, 60, during(t, 7, 9.6), '#ffe08a', 32),
+  ],
 }
 
 /* ---------- Finale 2: ears on every bush ---------- */
@@ -503,6 +500,6 @@ const f = FOREST_OBSTACLES as Record<keyof typeof FOREST_OBSTACLES, Obstacle>
 const a: Record<keyof typeof DAWN_OBSTACLES, Obstacle> = DAWN_OBSTACLES
 const b: Record<keyof typeof MORNING_OBSTACLES, Obstacle> = MORNING_OBSTACLES
 export const FOREST_DAY = {
-  dawn: { room: ROOMS.dawn, bowls: 6, finale: bowlsFinale, obstacles: [a.dewdrop, a.tulips, a.mist, f.fern, a.web, f.log, a.dormouse, a.firstWind] },
+  dawn: { room: ROOMS.dawn, bowls: 6, finale: sunriseFinale, obstacles: [a.dewdrop, a.tulips, a.mist, f.fern, a.web, f.log, a.dormouse, a.firstWind] },
   burrows: { room: ROOMS.morning, bowls: 6, finale: seekFinale, obstacles: [f.bush, f.mushrooms, b.rope, f.mole, b.bells, b.burrows, b.daisy, b.ears] },
 } satisfies Record<string, Run>

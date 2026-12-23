@@ -1,7 +1,9 @@
 import type { Finale, Obstacle, Room, Run } from './run'
-import type { Item, Shape } from './stage'
-import { ACORN, BEAVER, FOREST_OBSTACLES, SQUIRREL, STUMP, WATER, cheeks, eyes, smile } from './forest'
+import type { Shape } from './stage'
+import { ACORN, BEAVER, FOREST_OBSTACLES, SQUIRREL, STUMP, cheeks, eyes, smile } from './forest'
 import { FROM, PEBBLES, TUFT, along, blade, drop, mix, pine, pulse, ridge, round, shut, splash } from './forest-kit/draw'
+import { RIVER, hollow, lily, overWater, water } from './forest-kit/water'
+import { oaksNear, riverNear } from './forest-kit/near'
 import { gift } from './forest-glade'
 import { SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
@@ -229,15 +231,6 @@ const OAKS_OBSTACLES = {
 
 const FISH = (f: string, wave = 0): Shape[] => [fill('M-16 0Q0 -12 14 0Q0 12 -16 0ZM12 0L24 -8V8Z', f), fill(oval(-8, -2, 2), INK), line(`M2 3l4 ${8 + wave}`, f, 4)]
 const DRAGONFLY = (w: number): Shape[] => [line('M-14 2L10 -2', '#3f8fc2', 4), fill(oval(13, -3, 4.5), '#3f8fc2'), { ...fill(`${oval(2, -9 - Math.sin(w * 30) * 2, 4, 9)}${oval(-5, -8 + Math.sin(w * 30) * 2, 3.5, 8)}`, '#fff'), o: 0.85 }]
-/** Water that is seen over the feet */
-const overWater = (from: number, to: number, t: number): Item => ({ art: [{ ...WATER(from, to, t, '#7cc9f0'), o: 0.62 }] })
-const glints = (from: number, to: number, t: number, speed = 30): Item => {
-  const n = Math.max(1, Math.floor((to - from) / 60))
-  return { art: [line(Array.from({ length: n }, (_, i) => {
-    const x = from + 12 + ((i * 61 + t * speed) % (to - from - 40))
-    return `M${x} ${G + 24 + (i % 2) * 14}h${14 + (i % 3) * 5}`
-  }).join(''), '#d9f3ff', 3, 0.9)] }
-}
 const ROCK = (w: number, h: number, f = '#a9a3bd'): Shape[] => [both(`M${-w} 4Q${-w * 1.05} ${-h} ${-w * 0.2} ${-h}Q${w * 0.9} ${-h * 1.05} ${w} 4Z`, f, '#7d7694', 2.5), line(`M${-w * 0.4} ${-h * 0.6}q${w * 0.3} -5 ${w * 0.6} 0`, '#7d7694', 2, 0.7)]
 
 const skierX = (t: number) => mix(126, 300, ramp(t, 0.8, 2.05))
@@ -258,7 +251,7 @@ const RIVER_OBSTACLES = {
       const lead = t < 0.8 ? 196 : skierX(t) + 70 + go
       const leg = t > 0.8 ? Math.sin(t * 40) * 5 : Math.sin(w * 2) * 1.5
       return [
-        { art: [WATER(104, 316, t + w * 0.3)] }, glints(104, 316, t * 4 + w * 0.5),
+        water(104, 316, t * 1.6 + w * 1.2, RIVER),
         { x: 222, y: G + 18, s: 0.8, art: ROCK(22, 22) },
         // a blade of grass is the rope
         ...(t < 2.1 ? [{ y: G, art: [line(t > 0.45 ? `M${p.x + 20} ${p.y - 18}Q${(p.x + lead) / 2 + 10} ${(t < 0.8 ? 12 : -2) + p.y * 0.4} ${lead - 16} 4` : `M140 2Q164 10 ${lead - 16} 4`, LEAF, 3)] }] : []),
@@ -272,7 +265,7 @@ const RIVER_OBSTACLES = {
       const spray = t > 0.85 && t < 2.1
       return [
         ...(spray ? Array.from({ length: 6 }, (_, i) => ({ x: skierX(t) - 30 - ((t * 190 + i * 13) % 46), y: G + 10 - ((t * 120 + i * 17) % 26), o: 0.85, art: [fill(oval(0, 0, 2.6 + i % 3), '#e9f8ff')] })) : []),
-        overWater(104, 316, t + w * 0.3),
+        overWater(104, 316, t * 1.6 + w * 1.2, RIVER),
         // the wake closes into a heart
         ...(heart ? [{ x: 190, y: G + 36, s: 0.5 + heart * 0.7, o: heart * (1 - ramp(t, 2.8, 2.95)), art: [line('M0 12Q-44 -6 -20 -13Q-4 -17 0 -5Q4 -17 20 -13Q44 -6 0 12Z', '#fff', 3.5)] }] : []),
         ...shout('Вж-ж-ж!', 214, 92, t, 1.05, '#fff', 32),
@@ -299,7 +292,7 @@ const RIVER_OBSTACLES = {
         return { x: 112 + i * 12 + Math.min(1, Math.max(0, (half - i * 0.5) / 2)) * 172, lift: t > 1.05 && t < 2.3 ? pulse(s % 1, 0.5, 1) * 16 : 0 }
       })
       return [
-        { art: [WATER(98, 306, t + w * 0.3)] }, glints(98, 306, w * 0.6),
+        water(98, 306, t * 1.6 + w * 1.2, RIVER),
         ...[168, 210, 252].map((x, i) => {
           // the fish look up at two long legs and politely make way
           const near = Math.max(0, 1 - Math.abs(p.x - x) / 46) * (t > 1 ? 1 : 0)
@@ -311,7 +304,7 @@ const RIVER_OBSTACLES = {
       ]
     },
     front: (t, w) => [
-      overWater(98, 306, t + w * 0.3),
+      overWater(98, 306, t * 1.6 + w * 1.2, RIVER),
       ...[1.36, 1.67, 1.98, 2.28].flatMap((at, i) => splash(140 + i * 46, G + 14, t, at, 5)),
       ...shout('Ой-ой!', 130, 66, t, 0.6, '#ffe08a', 26), ...shout('Плюх!', 176, 80, t, 1.4, '#fff', 26), ...shout('Плюх!', 262, 76, t, 1.95, '#fff', 26),
     ],
@@ -358,7 +351,7 @@ const RIVER_OBSTACLES = {
       const head = { x: mix(176, 292, n), y: mix(-92, -30, n) + breath * (1 - n) }
       const swap = ramp(t, 2.5, 2.8)
       return [
-        { art: [WATER(112, 292, t + w * 0.3)] }, glints(112, 292, w * 0.5), { x: 250, y: G + 22, s: 0.8, art: ROCK(20, 20) }, { x: 134, y: G + 20, s: 0.7, art: ROCK(24, 22) },
+        water(112, 292, t * 1.6 + w * 1.2, RIVER), { x: 250, y: G + 22, s: 0.8, art: ROCK(20, 20) }, { x: 134, y: G + 20, s: 0.7, art: ROCK(24, 22) },
         { y: G, art: [
           line(`M${mix(172, 182, swap)} -62V30`, '#e8a24a', 4.5), line(`M${mix(184, 170, swap)} -62L${mix(200, 186, swap)} -34L${mix(184, 172, swap)} -24`, '#e8a24a', 4.5),
           fill('M128 -62Q106 -50 96 -36Q122 -40 140 -50Z', '#8fa8d0'),
@@ -371,7 +364,7 @@ const RIVER_OBSTACLES = {
       ]
     },
     front: (t, w) => [
-      overWater(112, 292, t + w * 0.3),
+      overWater(112, 292, t * 1.6 + w * 1.2, RIVER), lily(232, w * 1.2, RIVER),
       ...(t < 0.4 || t > 2.75 ? [{ x: 196, y: G - 108 - ((w * 9) % 22), s: 0.9, o: 1 - ((w * 9) % 22) / 22, art: [{ text: 'хр-р', size: 13, f: '#8f84c4' }] }] : []),
       ...shout('Уі-і-і!', 250, 70, t, 1.4, '#ffe08a', 32),
     ],
@@ -388,7 +381,7 @@ const RIVER_OBSTACLES = {
       const roll = t ? x * 1.1 + (t < 1.2 ? -t * 60 : t * 40) : w * 26
       const jump = (t - 1.3) / 1
       return [
-        { art: [WATER(104, 308, (t + w) * 2.4, '#4fb0e6')] }, glints(104, 308, w * 2.6 + t * 4),
+        water(104, 308, t * 5 + w * 4, RIVER),
         ...(jump > 0 && jump < 1 ? [{ x: 186 + jump * 84, y: G + 14 - Math.sin(jump * Math.PI) * 74, r: -40 + jump * 90, flip: true, art: FISH('#ff9f6b', Math.sin(t * 40) * 6) }] : []),
         { x, y: G + 3, r: Math.sin(w * 3 + t * 9) * 4, art: [both(box(-36, -12, 72, 25, 12), BARK, DARK, 3), line([0, 1, 2].map(i => `M-22 ${-8 + (((roll + i * 8) % 22) + 22) % 22}h${28 + i * 5}`).join(''), DARK, 2), both(oval(30, 0, 6, 11), '#f0d09a', DARK, 2)] },
       ]
@@ -409,7 +402,7 @@ const RIVER_OBSTACLES = {
       const bob = Math.sin(w * 1.4 + t * 5) * 2
       const toss = t < 0.2 ? Math.abs(Math.sin(w * 1.8)) * 20 : 0
       return [
-        { art: [WATER(100, 308, t + w * 0.3)] }, glints(100, 308, w * 0.5),
+        water(100, 308, t * 1.6 + w * 1.2, RIVER),
         { x, y: G + 12 + bob, art: [
           line(`M-50 4Q-74 ${8 + Math.sin(w * 2 + t * 9) * 5} -86 ${-2 + Math.sin(w * 2 + t * 9) * 5}`, '#8a6248', 11), fill(oval(-2, 4, 54, 17), '#a67a5b'), fill(oval(-4, -2, 40, 11), '#ecd3b4'),
           line('M-42 -4l-8 -11M-34 -5l-5 -12', '#8a6248', 7), fill(`${oval(38, -23, 5)}${oval(58, -23, 5)}`, '#8a6248'), fill(oval(49, -10, 18, 15), '#a67a5b'), fill(oval(51, -5, 10, 7), '#ecd3b4'),
@@ -428,7 +421,7 @@ const RIVER_OBSTACLES = {
       const five = pulse(t, 2.45, 2.85)
       return [
         { x, y: G + 12 + bob, art: [line(`M33 2Q${26 + row} ${-8 - clap - five * 62} ${26 + row * 1.6 + five * 44} ${(row ? 13 : -10) - clap * 0.4 - five * 24}`, '#8a6248', 8)] },
-        overWater(100, 308, t + w * 0.3),
+        overWater(100, 308, t * 1.6 + w * 1.2, RIVER),
         ...(five > 0.5 ? [{ x: 322, y: G - 34, s: five, art: [line('M0 -12v-9M10 -7l7 -6M-10 -7l-7 -6', '#ffe08a', 4)] }] : []),
         ...shout('Плесь!', 168, 116, t, 0.25, '#fff', 28), ...shout('Дай п\'ять!', 300, 104, t, 2.1, '#ffe08a', 28),
       ]
@@ -441,13 +434,14 @@ const RIVER_OBSTACLES = {
 /** An old trunk that goes up out of the picture */
 const trunk = (f: string, edge: string, w: number): Shape[] => [fill(`M${-w * 1.7} 4Q${-w * 0.9} -18 ${-w} -70V-420H${w}V-70Q${w * 0.9} -18 ${w * 1.7} 4Z`, f), line(`M${-w * 0.4} -60v-46M${w * 0.35} -110v-38M${-w * 0.2} -170v-30`, edge, 3)]
 const bough = (f: string, light: string): Shape[] => [fill(`${oval(-70, 0, 62, 34)}${oval(0, 8, 70, 38)}${oval(74, -2, 64, 34)}`, f), fill(`${oval(-60, 12, 24, 9)}${oval(22, 22, 26, 9)}${oval(90, 10, 18, 7)}`, light)]
+const CROWN: Shape[] = [fill(`${oval(-52, 8, 46, 24)}${oval(4, 0, 54, 32)}${oval(60, 10, 42, 22)}`, '#66ab6b'), fill(`${oval(-40, -2, 17, 6)}${oval(14, -14, 20, 7)}${oval(62, 2, 13, 5)}`, '#86c886', 0.8), line('M-70 14q8 7 16 0M-18 16q8 7 16 0M32 18q8 7 16 0', '#579a5f', 2.6)]
 const SUNSPOT: Shape[] = [fill(oval(0, 0, 26, 5), '#dff2a0', 0.85), fill(oval(36, 5, 13, 3), '#dff2a0', 0.85)]
 const REEDS: Shape[] = [line('M-12 4Q-13 -24 -10 -44M2 4V-58M14 4Q16 -20 13 -36', '#7aa85a', 3.5), fill(`${oval(-10, -48, 4, 11)}${oval(2, -63, 4.5, 12)}${oval(13, -40, 3.5, 10)}`, '#8a5a3a')]
 
 const ROOMS = {
   /** Under the crowns: green light, spots of sun, trunks older than anybody */
   oaks: {
-    wall: '#d4edc0', sky: ['#a5d8c0', '#cdeac0', '#f2f7cf'], stripe: '', floor: '#79b763', board: '#a9d888', pit: '#39734f',
+    wall: '#d4edc0', sky: ['#a5d8c0', '#cdeac0', '#f2f7cf'], stripe: '', floor: '#79b763', board: '#a9d888', pit: '#4d6a48', near: oaksNear, hollow: hollow({ earth: '#a07a55', pebble: '#d9cfb8', grass: '#79b763', back: '#415d41', bush: '#558a55' }),
     far: (c, w) => [
       ...along(c * 0.06, 96, 1, [trunk('#b9d6ae', '#a6c79c', 9), trunk('#c3ddb6', '#b0cfa4', 12)]),
       ridge(c * 0.08, 186, '#a9d3a0', 260, 34),
@@ -456,12 +450,14 @@ const ROOMS = {
       ...[0, 1, 2].map(i => ({ x: ((i * 300 + 120 - c * 0.14) % 900 + 900) % 900 + FROM + 200, y: -40, o: 0.3 + Math.sin(w * 0.5 + i * 2) * 0.08, art: [fill('M0 -60H46L-40 246H-130Z', '#fffbd0')] })),
       ...along(c * 0.2 + 90, 190, 1, [bough('#7cc07c', '#9bd58e'), bough('#6fb573', '#8fcc85')], 4),
       { art: [fill('M-420 -900H920V-22H-420Z', '#6fb573')] },
+      // the crown goes on over the picture of a phone: leaves in the shade and in the sun
+      ...along(c * 0.2 + 40, 210, 1, [CROWN, CROWN.slice(1)], -54), ...along(c * 0.2 + 150, 230, 1.15, [CROWN.slice(1), CROWN], -150), ...along(c * 0.2 + 70, 250, 1.3, [CROWN], -270),
     ],
     decor: i => [{ x: 8, y: G + 4, art: i % 2 ? TUFT : [line('M0 4V-8', '#e2cfb4', 6), both('M-13 -6Q-11 -18 0 -18Q11 -18 13 -6Q0 -2 -13 -6Z', '#d98c5f', '#fff', 1.5)] }, { x: 92 + (i % 3) * 60, y: G + 20, art: SUNSPOT }, { x: 226 - (i % 2) * 90, y: G + 36, art: i % 2 ? SUNSPOT : TUFT }, { x: 286, y: G + 30, r: 70, s: 0.8, art: ACORN }],
   },
   /** Noon at the river: high sun, sparkling water, warm sand */
   river: {
-    wall: '#bfe8fb', sky: ['#4fb4f0', '#a5defa', '#eafaf5'], stripe: '', floor: '#e3cb92', board: '#f4e3b4', pit: BLUE,
+    wall: '#bfe8fb', sky: ['#4fb4f0', '#a5defa', '#eafaf5'], stripe: '', floor: '#e3cb92', board: '#f4e3b4', pit: BLUE, near: riverNear,
     far: (c, w) => [
       { x: 250, y: 4, art: [fill(oval(0, 0, 130), 'glow'), fill(oval(0, 0, 30), '#ffdf6b')] },
       ...[0, 1, 2].map(i => ({ x: ((i * 420 + w * 4 - c * 0.06) % 1300 + 1300) % 1300 + FROM, y: 58 + (i % 2) * 24, s: 0.7 + i * 0.12, o: 0.85, art: [fill(`${oval(-22, 0, 20, 13)}${oval(0, -8, 24, 18)}${oval(24, 0, 21, 13)}`, '#fff'), fill(box(-38, 0, 78, 13, 6), '#fff')] })),
@@ -566,7 +562,7 @@ const beaverFinale: Finale = {
     const out = t > 8.9
     return [
       // the river in front of the house
-      { art: [WATER(366, 1000, t, BLUE), line(`M${384 + (t * 12) % 30} ${G + 30}h26M${440 - (t * 9) % 24} ${G + 22}h18`, '#e4f7ff', 3)] },
+      water(366, 1000, t * 2, RIVER),
       // inside up to the chest, proud of the last branch
       ...(closed < 1 ? [{ x: LODGE.x, y: G - 52 + (t > 0.3 && t < 1.8 ? Math.abs(Math.sin(t * 6)) * -5 : 0) + closed * 34, s: 1.12, art: [...BEAVER, line(`M-16 -22Q${-34} -50 -26 ${t < 2 ? -78 - Math.sin(t * 9) * 4 : -70}M16 -22Q34 -50 26 ${t < 2 ? -78 + Math.sin(t * 9) * 4 : -70}`, '#b97b4b', 8)] }] : []),
       ...(closed ? [{ x: LODGE.x + knock, y: G - (1 - closed) * 30, o: closed, art: lodge('top') }] : []),
@@ -597,7 +593,7 @@ const beaverFinale: Finale = {
             return { x: DOOR.x + Math.cos(ring) * DOOR.r + (i - 4) * 5 * f, y: G + DOOR.y + Math.sin(ring) * DOOR.r - 10 * f + f * f * 46, o: 1 - f * 0.6, art: [fill(oval(0, 0, 2.8), '#f0d09a')] }
           })
         : []),
-      ...(t > 9.8 ? [{ art: [{ ...WATER(366, 1000, t, '#7cc9f0'), o: 0.75 }] }] : []),
+      ...(t > 9.8 ? [overWater(366, 1000, t * 2, RIVER)] : []),
       ...shout('Готово!', 232, 44, t, 2.5, '#ffe08a', 34), ...shout('Стук-стук!', 232, 96, t, 3.45, '#fff', 28), ...shout('Ой! А як вийти?', 236, 60, t, 4.25, '#ffc3d2', 30),
       ...shout('Хрум-хрум!', 250, 92, t, 6.4, '#f7dfae', 32), ...shout('ХА-ХА!', 240, 60, t, 8, '#ffe08a', 38), ...shout('Плюх!', 402, 130, t, 9.9, '#fff', 34), ...shout('Плюх!', 450, 100, t, 10.15, '#bfe8ff', 30),
       // it swims to him like a little boat
@@ -610,7 +606,7 @@ const beaverFinale: Finale = {
 
 const f = FOREST_OBSTACLES as Record<keyof typeof FOREST_OBSTACLES, Obstacle>
 /** The caterpillar of the forest swims in mud, here it is the river */
-const caterpillar: Obstacle = { ...f.caterpillar, back: (t, w) => [...f.caterpillar.back(t, w).slice(0, -1), { art: [WATER(134, 290, t)] }] }
+const caterpillar: Obstacle = { ...f.caterpillar, back: (t, w) => [...f.caterpillar.back(t, w).slice(0, -1), water(134, 290, t * 1.6 + w * 1.2, RIVER)] }
 const a: Record<keyof typeof OAKS_OBSTACLES, Obstacle> = OAKS_OBSTACLES
 const b: Record<keyof typeof RIVER_OBSTACLES, Obstacle> = RIVER_OBSTACLES
 export const FOREST_NOON = {

@@ -2,7 +2,7 @@ import type { Finale, Obstacle, Room, Run } from './run'
 import type { Item, Shape, Track } from './stage'
 import { DESERT_OBSTACLES } from './desert'
 import { HOUSE_OBSTACLES, bigLantern, sparkle } from './house'
-import { pulse, shut } from './forest-kit/draw'
+import { pulse, shut, splash } from './forest-kit/draw'
 import { candyColor } from './look'
 import { SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
@@ -33,6 +33,49 @@ export function mushroom(h: number, colour: string, squash = 0): Shape[] {
     fill(`${oval(-14, top + 12, 4.5, 3.5)}${oval(3, top + 7, 5, 3.5)}${oval(18, top + 14, 4, 3)}`, '#fff'),
     eyes(top + 32, 5, 0, 1.8),
   ]
+}
+type Point = [number, number]
+/** From the root straight up and over to the tip */
+const arch = (x: number, y: number, top: number, n = 14): Point[] => Array.from({ length: n + 1 }, (_, i) => {
+  const k = i / n
+  return [k * k * x, 2 * k * (1 - k) * top + k * k * y]
+})
+/** A fern leaf: a stem with a row of small pointed leaves on both sides, shorter and shorter to the tip. `open` — how far they are spread */
+function frond(path: Point[], long: number, f: string, edge: string, open = 1): Shape[] {
+  let leaves = ''
+  for (let i = 2; i < path.length; i++) {
+    const [x, y] = path[i]!
+    const [x0, y0] = path[i - 1]!
+    const d = Math.hypot(x - x0, y - y0) || 1
+    const [ux, uy] = [(x - x0) / d, (y - y0) / d]
+    const k = i / (path.length - 1)
+    const l = long * open * Math.min(1, k * 4) * (1.08 - k * 0.85)
+    for (const side of [-1, 1]) {
+      // they lean a little to the tip
+      const [vx, vy] = [-uy * side * 0.9 + ux * 0.45, ux * side * 0.9 + uy * 0.45]
+      const w = Math.min(4.4, l * 0.3)
+      leaves += `M${x - ux * w} ${y - uy * w}Q${x + vx * l * 0.6 - ux * w} ${y + vy * l * 0.6 - uy * w} ${x + vx * l} ${y + vy * l}Q${x + vx * l * 0.5 + ux * w} ${y + vy * l * 0.5 + uy * w} ${x + ux * w} ${y + uy * w}Z`
+    }
+  }
+  return [both(leaves, f, edge, 1.2), line(`M${path.map(at => at.join(' ')).join('L')}`, edge, 3.4)]
+}
+/** The rolled end of a young leaf, like a snail's shell: it goes on from `x`, `y` to the side `d` and in */
+const curl = (x: number, y: number, d: number, r: number, turn: number, n = 26): Point[] => Array.from({ length: n + 1 }, (_, i) => {
+  const a = turn * i / n
+  const out = r * (1 - Math.min(0.8, a / 11))
+  return [x + d * out * Math.sin(a), y + r - out * Math.cos(a)]
+})
+const FERN_X = 188
+/** The bush of a fern: old leaves to all sides */
+const FERN: Shape[] = ([[-26, -84, -92], [30, -80, -88], [-66, -34, -78], [62, -30, -76]] as const).flatMap(([x, y, top]) => frond(arch(x, y, top, 9), 20, '#6bbd62', '#3a8a55'))
+/** The young leaf that carries somebody: rolled up at first (`rolled` = 1), at the end long and open */
+function youngFrond(x: number, y: number, rolled: number): Shape[] {
+  const stem = arch(x, y, Math.min(-60, y - 24), 12)
+  const d = Math.max(-1, Math.min(1, x / 26))
+  const tip = curl(x, y, d, 17 + 24 * Math.max(0, 1 - rolled * 3), 0.9 + 9.6 * rolled, rolled > 0.3 ? 30 : 5)
+  const long = 23
+  if (rolled > 0.3) return [...frond(stem, long, '#a5dd74', LEAF, 1 - rolled * 0.6), line(`M${tip.map(at => at.join(' ')).join('L')}`, LEAF, 7.5), line(`M${tip.map(at => at.join(' ')).join('L')}`, '#a5dd74', 4)]
+  return frond([...stem, ...tip.slice(1)], long, '#a5dd74', LEAF, 1 - rolled * 0.6)
 }
 /** A bush or a hedge `h` high */
 export const BUSH = (h: number, w = 38): Shape[] => [fill(`${oval(-w * 0.5, -h * 0.34, w * 0.6, h * 0.36)}${oval(w * 0.5, -h * 0.34, w * 0.6, h * 0.36)}${oval(0, -h * 0.6, w * 0.72, h * 0.4)}`, GREEN), fill(box(-w, -h * 0.36, w * 2, h * 0.36, 8), GREEN), line(`M${-w * 0.5} ${-h * 0.5}q6 -8 12 0M${w * 0.1} ${-h * 0.75}q6 -8 12 0M${w * 0.3} ${-h * 0.3}q6 -8 12 0`, LEAF, 2.5)]
@@ -71,6 +114,43 @@ export const WATER = (from: number, to: number, t: number, f = '#5dbbea'): Shape
   return fill(`M${from} ${G + 12}${Array.from({ length: n }, () => `q${w / 4} ${-5 + Math.sin(t * 4) * 2} ${w / 2} 0t${w / 2} 0`).join('')}V900H${from}Z`, f)
 }
 
+/** The brook under the log, 172 wide from 0: `far` lies behind the log, `near` in front of it. `flow` moves it, `log` — the middle of the log */
+const BROOK = 172
+const waves = (y: number, flow: number, high: number): string => Array.from({ length: 23 }, (_, i) => {
+  const x = (BROOK * i) / 22
+  return `${i ? 'L' : 'M'}${x} ${y + Math.sin(x * 0.085 - flow) * high + Math.sin(x * 0.21 - flow * 1.7) * high * 0.35}`
+}).join('')
+const layer = (y: number, flow: number, high: number, f: string, o?: number): Shape => fill(`${waves(y, flow, high)}V120H0Z`, f, o)
+const brook = {
+  far: (flow: number): Shape[] => [
+    layer(4, flow * 0.7 + 1, 1.6, '#4a9fd0'), line(waves(4, flow * 0.7 + 1, 1.6), '#9fd8f0', 1.4, 0.8),
+    // cattails at the far bank
+    line('M150 8Q149 -14 153 -34M159 8Q160 -8 164 -22M145 8Q142 -8 136 -18M164 8Q168 -6 172 -12', LEAF, 2.6), line('M153 -35v-9M164 -23v-8', '#8a5a3a', 5.5),
+  ],
+  near: (flow: number, log: number): Shape[] => [
+    layer(12, flow, 2.6, '#6cc3ec'), layer(24, flow * 0.8 + 2, 2.4, '#55afe0'), layer(37, flow * 0.6 + 4, 2.2, '#4398cc'),
+    // the log is mirrored, with a trail of ripples behind it
+    fill(oval(log, 19, 31, 4), '#3f7fae', 0.35), line(`M${log - 38} 16q-7 3 -14 0M${log - 40} 22q-10 4 -20 0`, '#e4f7ff', 2, 0.85 * ramp(log, 62, 76)),
+    line(waves(12, flow, 2.6), '#e4f7ff', 2.4),
+    // the light of the morning on the water, carried along
+    ...Array.from({ length: 9 }, (_, i) => {
+      const k = (((i * 0.37 + flow * (0.05 - (i % 3) * 0.01)) % 1) + 1) % 1
+      const long = 9 + (i % 3) * 5
+      return line(`M${6 + k * (BROOK - 12 - long)} ${19 + (i % 5) * 7}q${long / 2} ${i % 2 ? 2.4 : -2.4} ${long} 0`, i % 3 ? '#c9edfb' : '#ffe3b8', 2, Math.sin(k * Math.PI) * 0.95)
+    }),
+    // stones on the bottom
+    fill(`${oval(24, 47, 12, 6)}${oval(42, 51, 9, 5)}${oval(124, 48, 13, 6)}${oval(143, 52, 9, 5)}`, '#357fae', 0.7), fill(`${oval(20, 45, 5, 2)}${oval(120, 46, 5, 2)}`, '#7cc4e8', 0.7),
+    // a lily with its leaf, rocking
+    ...[Math.sin(flow) * 0.8].flatMap(y => [
+      both(`M92 ${31 + y}L104 ${27.5 + y}A14 5 0 1 0 106 ${32.5 + y}Z`, '#8fd16a', LEAF, 1.6),
+      both(`M88 ${30 + y}q-9 -2 -8 -9q5 1 6 3q0 -5 3 -8q3 3 3 8q2 -2 6 -3q1 7 -10 9Z`, '#ffd3e4', '#ef9fbd', 1.3),
+    ]),
+    // soft banks: earth, grass over the edge and a few pebbles
+    fill('M-3 -2Q5 4 4 16Q8 30 3 44Q6 60 0 90H-3ZM175 -2Q166 4 168 18Q163 32 169 46Q165 60 172 90H175Z', '#a9825a'), fill(`${oval(4, 34, 4, 3)}${oval(168, 27, 4, 3)}${oval(169, 42, 3, 2.4)}`, '#d8cdb8'),
+    fill('M-4 -2H4Q10 0 8 8Q5 5 3 12Q0 6 -4 10ZM176 -2H168Q162 0 164 8Q167 5 169 12Q172 6 176 10Z', '#86c487'),
+  ],
+}
+
 /* ---------- Obstacles ---------- */
 
 const CAP: Track = [[0, 122, -14], [0.4, 106, -60], [2.1, 324, -60], [2.5, 334, -14]]
@@ -85,7 +165,7 @@ export const FOREST_OBSTACLES = {
       { x: 178, y: G, art: mushroom(72, '#b38cff', t > 1.15 && t < 1.4 ? 10 : 0) },
     ],
     front: t => [
-      ...shout('Бум!', 178, 70, t, 1.2, '#ffe08a', 30),
+      ...shout('Бом!', 178, 70, t, 1.2, '#ffe08a', 30),
       // the mushroom straightens up and sneezes out its spores
       ...(t > 1.65 && t < 2.5 ? Array.from({ length: 11 }, (_, i) => ({ x: 178 + (i - 5) * (3 + (t - 1.65) * 22), y: G - 74 - (t - 1.65) * (40 + (i % 3) * 22) + (t - 1.65) ** 2 * 40, o: 1 - ramp(t, 2, 2.5), art: [fill(oval(0, 0, 2 + (i % 3) * 0.7), i % 2 ? '#fff' : '#e2d2ff')] })) : []),
     ],
@@ -94,14 +174,18 @@ export const FOREST_OBSTACLES = {
     seconds: 2.6,
     hole: [120, 292],
     hero: [[0, WAIT], [0.6, 152, -8, { hop: 22 }], [2.1, 264, -8], [2.6, END, 0, { hop: 26 }]],
-    back: (t) => {
+    back: (t, w) => {
       const x = poseAt([[0, 152], [0.6, 152], [2.1, 264]], t).x
+      const flow = t * 3 + w * 1.4
       const jump = (t - 0.8) / 0.8
       const high = Math.sin(Math.min(1, Math.max(0, jump)) * Math.PI) ** 0.6
       return [
+        { x: 120, y: G, art: brook.far(flow) },
         ...(jump > 0 && jump < 1 ? [{ x: 256 + jump * 28, y: G + 14 - high * 66, r: (1 - 2 * jump) ** 3 * 70, art: [fill('M-16 0Q0 -12 14 0Q0 12 -16 0ZM12 0L24 -8V8Z', '#ff9f6b'), fill(oval(-8, -3, 4.6), '#fff'), fill(oval(-10, -3, 2.2), INK), fill(oval(-13, 3, 1.8, 2.2), INK)] }] : []),
         { x, y: G + 4, art: [both(box(-34, -11, 68, 24, 11), BARK, DARK, 3), line([0, 1, 2].map(i => `M-20 ${-7 + ((x * 0.5 + i * 8) % 20)}h${26 + i * 5}`).join(''), DARK, 2), both(oval(28, 1, 6, 10), '#f0d09a', DARK, 2)] },
-        { art: [WATER(120, 292, t)] },
+        { x: 120, y: G, art: brook.near(flow, x - 120) },
+        // he lands on the log, the fish comes out and goes in again
+        ...splash(152, G + 12, t, 0.6, 6, '#e4f7ff'), ...splash(254, G + 12, t, 0.78, 5, '#e4f7ff'), ...splash(280, G + 12, t, 1.56, 5, '#e4f7ff'),
       ]
     },
   },
@@ -255,20 +339,16 @@ export const FOREST_OBSTACLES = {
   },
   fern: {
     seconds: 2.6,
-    hero: [[0, WAIT], [0.5, 126, -24, { hop: 22 }], [1.2, 150, -128], [1.6, 246, -128], [2.05, 320, 0], [2.6, END]],
+    hero: [[0, WAIT], [0.5, 126, -38, { hop: 22 }], [1.2, 150, -128], [1.6, 246, -128], [2.05, 320, 0], [2.6, END]],
     still: [0.4, 2.05],
     back: (t) => {
-      const p = poseAt([[0, 126, -22], [0.5, 126, -22], [1.2, 150, -126], [1.6, 246, -126], [2.05, 320, 0], [2.6, 300, -50]], t)
+      const p = poseAt([[0, 126, -36], [0.5, 126, -36], [1.2, 150, -126], [1.6, 246, -126], [2.05, 320, 0], [2.6, 300, -50]], t)
       // and waves after him
       p.x += Math.sin((t - 2.1) * 26) * 16 * pulse(t, 2.1, 2.6)
-      const top = Math.min(-60, p.y - 24)
-      const at = (k: number) => ({ x: 2 * k * (1 - k) * 188 + k * k * p.x + (1 - k) * (1 - k) * 188, y: 2 * k * (1 - k) * top + k * k * p.y })
       return [
         { x: 240, y: G, art: BUSH(94, 34) },
-        { y: G, art: [
-          line([0.15, 0.3, 0.45, 0.6, 0.75, 0.9].map(k => `M${at(k).x - 15} ${at(k).y - 9}Q${at(k).x} ${at(k).y + 4} ${at(k).x + 15} ${at(k).y - 9}`).join(''), '#8fd16a', 5),
-          line(`M188 0Q188 ${top} ${p.x} ${p.y}`, LEAF, 7), both(oval(p.x, p.y + 7, 22, 8), '#8fd16a', LEAF, 2.5),
-        ] },
+        { x: FERN_X, y: G, s: 1.08, art: FERN },
+        { x: FERN_X, y: G, art: youngFrond(p.x - FERN_X, p.y, 1 - ramp(t, 0.5, 1.25)) },
       ]
     },
   },

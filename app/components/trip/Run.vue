@@ -34,8 +34,8 @@ function hear(cues: Cue[] | undefined, from: number, to: number) {
   cues?.forEach(([at, sound]) => at >= from && at < to && playSound(sound))
 }
 
-/** Obstacles behind the hero, and seconds inside the current one (or inside the finale when all are behind) */
-const passed = ref(0)
+/** Obstacles behind the hero, and seconds inside the current one (or inside the finale when all are behind). What was built before the stage appeared is behind already */
+const passed = ref(props.built)
 const t = ref(0)
 const caption = computed(() => tale.value?.captions.findLast(([at]) => t.value >= at)?.[1] ?? '')
 watch(caption, text => emit('caption', text))
@@ -186,9 +186,11 @@ const led = computed(() => {
 /** Things near to the one who looks go by one and a half times as fast as the road (`Room.near`); none in the finale */
 const NEAR = 1.5
 const nearby = computed(() => {
-  if (!room.value.near || tale.value) return []
+  // at the end of an opening the camera brings the first one in, so it does not pop up
+  const { near } = level.value.room
+  if (!near || epilogue.value) return []
   const at = (i: number) => i * SLOT + WAIT - LEAD
-  return [-1, 0, 1].map(d => passed.value + d).filter(i => i >= 0 && i < n.value).map(i => ({ i, x: at(i) * NEAR - camera.value * (NEAR - 1), items: room.value.near!(i, w.value) }))
+  return [-1, 0, 1].map(d => passed.value + d).filter(i => i >= 0 && i < n.value).map(i => ({ i, x: at(i) * NEAR - camera.value * (NEAR - 1), items: near(i, w.value) }))
 })
 const worn = computed(() => now.value.wear?.(t.value, w.value) ?? [])
 
@@ -266,7 +268,13 @@ function heard(items: Item[], i: number): Item[] {
   return said(items, at(screen.value[0]), at(screen.value[1]))
 }
 
-/** Only the slots in view are drawn, and nothing grows in the air over a hole */
+/** Nothing grows in the air over a hole */
+function decorOf(i: number, hole?: [number, number]): Item[] {
+  const { decor, hollow } = level.value.room
+  if (!hole) return decor(i)
+  return [...(hollow?.(...hole) ?? []), ...decor(i).filter(({ x = 0, y = 0 }) => y < G + 10 || x < hole[0] - 20 || x > hole[1] + 20)]
+}
+/** Only the slots in view are drawn */
 const slots = computed(() => {
   const list: { i: number, back: Item[], front: Item[], decor: Item[] }[] = []
   if (epilogue.value && tale.value) return [{ i: passed.value + 2, back: tale.value.back(t.value), front: tale.value.front?.(t.value) ?? [], decor: tale.value.room?.decor(0) ?? [] }]
@@ -285,7 +293,7 @@ const slots = computed(() => {
     else {
       const obstacle = runKeys(level.value, i)
       const time = i < passed.value ? obstacle.seconds : i === passed.value && !tale.value ? t.value : 0
-      list.push({ i, back: heard(obstacle.back(time, w.value), i), front: heard(obstacle.front?.(time, w.value) ?? [], i), decor: level.value.room.decor(i).filter(item => !obstacle.hole || (item.y ?? 0) < G + 10 || (item.x ?? 0) < obstacle.hole[0] - 20 || (item.x ?? 0) > obstacle.hole[1] + 20) })
+      list.push({ i, back: heard(obstacle.back(time, w.value), i), front: heard(obstacle.front?.(time, w.value) ?? [], i), decor: decorOf(i, obstacle.hole) })
     }
   }
   return list
@@ -372,7 +380,7 @@ const stripes = computed(() => {
     />
     <TripArt
       v-if="room.far"
-      :items="room.far(camera, w)"
+      :items="room.far(camera, w, inFinale ? t : 0)"
       :glow="glow"
     />
     <g :transform="tidy(`translate(${-camera} 0)`)">

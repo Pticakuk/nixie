@@ -49,7 +49,7 @@ export const OBJECT_HINT = new Set(['math-1', 'math-2', 'math-3', 'math-4'])
 
 const MATHS_BOOK: Record<string, Episode> = {
   // 1. The forest, one long day (docs/worlds/forest.md); from 7 on Тихон travels along
-  'count-1': { title: 'Узлісся', run: 'dawn', opening: 'Мисочка для кожного', crew: [], lines: ['Ура! Разом ми пройшли все узлісся!', 'Не впали! Усі 6 мисочок цілі!'], next: 6 },
+  'count-1': { title: 'Узлісся', run: 'dawn', opening: 'Мисочка для кожного', crew: [], lines: ['Ура! Разом ми пройшли все узлісся!', 'Дивись, сонечко встає! Доброго ранку!'], next: 4.4 },
   'count-2': { title: 'Галявина з нірками', run: 'burrows', crew: [], lines: ['Дякую! Разом ми пройшли галявину з нірками!', 'Мисочка — Зайчикові! Лишилося 5.'], next: 8.5 },
   'count-3': { title: 'Старі дуби', run: 'oaks', crew: [], lines: ['Ура! Ми пройшли під старими дубами!', 'Мисочка — Білочці! Лишилося 4.'], next: 8.5 },
   'count-4': { title: 'Лісова річка', run: 'river', crew: [], lines: ['Дякую! Разом ми перебралися через річку!', 'Мисочка — Боброві! Лишилося 3.'], next: 8.5 },

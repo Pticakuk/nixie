@@ -19,6 +19,47 @@ export const blade = (a: [number, number], c: [number, number], b: [number, numb
   both(`M${a[0]} ${a[1]}Q${c[0] - w} ${c[1] - w} ${b[0]} ${b[1]}Q${c[0] + w} ${c[1] + w} ${a[0]} ${a[1]}Z`, f, edge, 2.5),
   line(`M${a[0]} ${a[1]}Q${c[0]} ${c[1]} ${b[0]} ${b[1]}`, edge, 2, 0.6),
 ]
+/**
+ * The grey spider with a tuft from the web of the dawn, his middle at 0,0. `look` — where he looks, -1…1; `clap` — 0…1, how near his
+ * front legs are to each other over his head; `wiggle` moves the other legs
+ */
+export const SPIDER = ({ look = [0, 0], mood = 'calm', wiggle = 0, clap }: { look?: [number, number], mood?: 'calm' | 'happy', wiggle?: number, clap?: number } = {}): Shape[] => {
+  const edge = '#5b5b6b'
+  const legs = [-1, 1].map(side => [0, 1, 2, 3].map((i) => {
+    const sway = Math.sin(wiggle + i * 1.5 + side) * 1.6
+    if (!i && clap !== undefined) return `M${side * 8} -5Q${side * 25} -14 ${side * mix(19, 4, clap)} ${mix(-27, -31, clap)}`
+    const [knee, foot] = ([[-22, -13], [-14, -1], [-4, 11], [6, 21]] as const)[i]!
+    return `M${side * 8} ${-4 + i * 3}Q${side * (19 - i)} ${knee + sway} ${side * (27 - i * 2.6)} ${foot + sway}`
+  }).join('')).join('')
+  return [
+    line(legs, edge, 3),
+    both(oval(0, -8, 14.5, 12.5), '#8d8d9e', edge, 2), line('M-9 -14Q0 -19 9 -14M-6 -17.500Q0 -20.500 6 -17.500', '#d3d3de', 2.2),
+    both(oval(0, 2, 13, 11), '#b4b4c3', edge, 2),
+    ...(mood === 'calm'
+      ? [both(`${oval(-5, -1, 4.8, 5.4)}${oval(5, -1, 4.8, 5.4)}`, '#fff', edge, 1), fill(`${oval(-5 + look[0] * 1.8, -0.5 + look[1] * 2, 2.6, 3)}${oval(5 + look[0] * 1.8, -0.5 + look[1] * 2, 2.6, 3)}`, INK), fill(`${oval(-4.2 + look[0] * 1.8, -1.6 + look[1] * 2, 0.9)}${oval(5.8 + look[0] * 1.8, -1.6 + look[1] * 2, 0.9)}`, '#fff')]
+      : [shut(1, 5.5)]),
+    fill(`${oval(-9.5, 5, 2.6, 1.8)}${oval(9.5, 5, 2.6, 1.8)}`, '#ff8fb1', 0.8), line('M-3.500 6.500q3.500 3.500 7 0', INK, 2),
+    line('M-2 -20Q-6 -25 -10 -25M1 -20.500Q0 -26 -3 -29M4 -20Q8 -25 11 -24', edge, 2.4),
+  ]
+}
+/** The old spider who winds up his web at sunset: a small body, very long thin legs, a moustache and a nightcap. His middle at 0,0 */
+export const OLD_SPIDER = ({ look = [0, 0], sleepy = false, wiggle = 0 }: { look?: [number, number], sleepy?: boolean, wiggle?: number } = {}): Shape[] => {
+  const edge = '#7a4a34'
+  const legs = [-1, 1].map(side => [0, 1, 2, 3].map((i) => {
+    const sway = Math.sin(wiggle + i * 1.5 + side) * 1.4
+    const [kx, ky, fx, fy] = ([[14, -20, 22, -24], [24, -15, 32, 3], [21, -7, 27, 14], [14, -2, 18, 21]] as const)[i]!
+    return `M${side * 5} ${i * 1.6}L${side * kx} ${ky + sway}L${side * fx} ${i ? fy + sway : fy}`
+  }).join('')).join('')
+  return [
+    line(legs, edge, 1.9),
+    both(oval(0, 1, 9.5, 12), '#e0a06a', edge, 1.8),
+    ...(sleepy
+      ? [asleep(-2, 4)]
+      : [fill(`${oval(-4, -2, 3.4, 3.8)}${oval(4, -2, 3.4, 3.8)}`, '#fff'), fill(`${oval(-4 + look[0] * 1.2, -1.6 + look[1] * 1.4, 1.9)}${oval(4 + look[0] * 1.2, -1.6 + look[1] * 1.4, 1.9)}`, INK), line('M-8 -6.500q3.500 -2.500 6 -0.500M8 -6.500q-3.500 -2.500 -6 -0.500', '#fff', 1.8)]),
+    fill(oval(0, 2.6, 2.4, 2), '#c9714f'), both('M0 4.500Q-4 3 -7 5.500Q-10 7 -12 4.500Q-11 10 -6 9.500Q-2 9.500 0 6.500Q2 9.500 6 9.500Q11 10 12 4.500Q10 7 7 5.500Q4 3 0 4.500Z', '#fff', '#d8c8bc', 1),
+    both('M-10 -7Q-9 -19 2 -20Q14 -20 17 -8Q9 -13 9.500 -7Q0 -11 -10 -7Z', '#6fa8d8', '#4a7fb0', 1.6), line('M-3 -18.500Q-5 -13 -4 -9.500M5 -19.500Q3 -14 4 -9.500', '#fff', 1.8), both(oval(17, -6, 3.4), '#fff', '#c9d6e2', 1.2),
+  ]
+}
 /** «Хр-р» over somebody who sleeps, slowly going up */
 export const snores = (x: number, y: number, w: number): Item[] => [0, 1].map((i) => {
   const k = (w * 0.28 + i / 2) % 1

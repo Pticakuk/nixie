@@ -46,10 +46,9 @@ export const SOUNDSCAPES: Partial<Record<RunName, Soundscape>> = {
     ],
 
     finale: [
-      [0.3, steps(6, 0.16, 330)], [1.9, times(6, 0.22, i => quiet(0.4, knock(i % 2 ? 560 : 480)))], [3.6, slide(420, 560, 0.4)], [4.3, slide(480, 820, 0.6)], [5, [...gasp(900), ...whoosh(0.5, 2600, 700), ...thud(0.8)]], [5.8, gasp(700)],
-      ...[C5, D5, E5, G5, A5, C6].map((f, i): Cue => [6.2 + i * 0.5, [...quiet(0.6, knock(480)), ...bell(f, 0.5)]]), [9.2, tada()], [9.8, giggle(900)],
+      [0.3, quiet(0.5, steps(7, 0.18, 330))], [2, quiet(0.5, slide(300, 620, 1.9))], [2.9, gasp(700)], [4.2, shimmer(C6)],
+      ...[C5, D5, E5, G5, A5, C6, D6].map((f, i): Cue => [4.5 + i * 0.3, quiet(0.7, bell(f, 0.5))]), [7, tune([G5, C6], 0.14, 0.35)], [7.5, quiet(0.5, thud())], [7.9, tada()],
     ],
-
   },
   /** Morning: all the birds at once */
   burrows: {

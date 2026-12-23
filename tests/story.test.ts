@@ -176,8 +176,8 @@ describe('the tale of a world', () => {
   it('gives the six bowls away one by one, and every lesson begins with those that are left', () => {
     const lessons = ['dawn', 'burrows', 'oaks', 'river', 'gully', 'stumps', 'thicket', 'lake'].map(name => RUNS[name as keyof typeof RUNS] as Run)
     expect(lessons.map(run => run.bowls ?? 0)).toEqual([6, 6, 5, 4, 3, 2, 1, 0])
-    // in the first finale the bowls stand on the stump at the end, all six
-    for (const [i, run] of lessons.entries()) if (i > 0 && i < 7) expect(run.finale.bowls!(FINALE_SECONDS)).toBe(lessons[i + 1]!.bowls ?? 0)
+    // nobody gets one in the first finale
+    for (const [i, run] of lessons.entries()) if (i < 7) expect(run.finale.bowls!(FINALE_SECONDS)).toBe(lessons[i + 1]!.bowls ?? 0)
   })
 
   it('gathers the cloud piece by piece: every lesson of the desert begins with those that are found', () => {
