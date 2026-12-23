@@ -241,6 +241,31 @@ const shine = computed(() => {
 })
 const night = computed(() => ('night' in now.value && now.value.night ? now.value.night(t.value) : 0))
 
+/** Which part of the view the screen shows: on a phone the sides are cut off. From 0 to 1, over 1 when the screen is wider */
+const svg = useTemplateRef<SVGSVGElement>('svg')
+const screen = ref<[number, number]>([0, 1])
+function measure() {
+  const box = svg.value?.getBoundingClientRect()
+  if (!box?.width) return
+  const wide = Math.min(box.width, box.height * W / H)
+  const left = box.left + (box.width - wide) / 2
+  screen.value = [-left / wide, (window.innerWidth - left) / wide]
+}
+let watcher: ResizeObserver | undefined
+onMounted(() => {
+  measure()
+  watcher = new ResizeObserver(measure)
+  watcher.observe(svg.value!)
+})
+onBeforeUnmount(() => watcher?.disconnect())
+/** Words of the obstacle that plays stay on the screen; those of the last one are gone */
+function heard(items: Item[], i: number): Item[] {
+  if (i < passed.value) return items.filter(item => !item.words)
+  if (i > passed.value || tale.value) return items
+  const at = (k: number) => 20 + 400 * k + camera.value - i * SLOT
+  return said(items, at(screen.value[0]), at(screen.value[1]))
+}
+
 /** Only the slots in view are drawn, and nothing grows in the air over a hole */
 const slots = computed(() => {
   const list: { i: number, back: Item[], front: Item[], decor: Item[] }[] = []
@@ -260,7 +285,7 @@ const slots = computed(() => {
     else {
       const obstacle = runKeys(level.value, i)
       const time = i < passed.value ? obstacle.seconds : i === passed.value && !tale.value ? t.value : 0
-      list.push({ i, back: obstacle.back(time, w.value), front: obstacle.front?.(time, w.value) ?? [], decor: level.value.room.decor(i).filter(item => !obstacle.hole || (item.y ?? 0) < G + 10 || (item.x ?? 0) < obstacle.hole[0] - 20 || (item.x ?? 0) > obstacle.hole[1] + 20) })
+      list.push({ i, back: heard(obstacle.back(time, w.value), i), front: heard(obstacle.front?.(time, w.value) ?? [], i), decor: level.value.room.decor(i).filter(item => !obstacle.hole || (item.y ?? 0) < G + 10 || (item.x ?? 0) < obstacle.hole[0] - 20 || (item.x ?? 0) > obstacle.hole[1] + 20) })
     }
   }
   return list
@@ -287,6 +312,7 @@ const stripes = computed(() => {
 
 <template>
   <svg
+    ref="svg"
     :viewBox="view"
     class="block overflow-visible"
     role="img"

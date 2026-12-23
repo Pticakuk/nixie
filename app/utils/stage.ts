@@ -26,6 +26,8 @@ export interface Shape {
   size?: number
 }
 export interface Item {
+  /** Words somebody says: half of their width. A run keeps them inside the screen (`said`) */
+  words?: number
   art?: Shape[]
   /** A ready house of the town instead of shapes */
   house?: 'ant' | TripFriend

@@ -133,5 +133,12 @@ export interface Run {
 export function shout(text: string, x: number, y: number, t: number, from: number, f: string, size = 26): Item[] {
   const k = (t - from) / 0.8
   if (k < 0 || k > 1) return []
-  return [{ x, y: y - k * 12, s: Math.min(1, 0.4 + k * 4), o: Math.min(1, (1 - k) * 3), art: [{ text, size, f, stroke: '#3b2a4f', w: 6 } satisfies Shape] }]
+  return [{ words: text.length * size * 0.3, x, y: y - k * 12, s: Math.min(1, 0.4 + k * 4), o: Math.min(1, (1 - k) * 3), art: [{ text, size, f, stroke: '#3b2a4f', w: 6 } satisfies Shape] }]
 }
+
+/** The camera runs on, the words wait at the edge of the screen (`from`…`to`, in the units of their slot) until they are read */
+export const said = (items: Item[], from: number, to: number): Item[] => items.map((item) => {
+  if (!item.words) return item
+  const half = Math.min(item.words * (item.s ?? 1) + 6, (to - from) / 2)
+  return { ...item, x: Math.min(to - half, Math.max(from + half, item.x ?? 0)) }
+})

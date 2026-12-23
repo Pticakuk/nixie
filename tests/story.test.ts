@@ -1,6 +1,6 @@
 import type { Run } from '../app/utils/run'
 import { describe, expect, it } from 'vitest'
-import { FINALE_SECONDS, FOLLOW, SLOT, TAIL, WAIT } from '../app/utils/run'
+import { FINALE_SECONDS, FOLLOW, SLOT, TAIL, WAIT, said, shout } from '../app/utils/run'
 import { RUNS } from '../app/utils/runs'
 import { SOUNDSCAPES } from '../app/utils/forest-sounds'
 import { SCENES } from '../app/utils/scenes'
@@ -133,6 +133,16 @@ describe('runs', () => {
       }
     })
   }
+})
+
+describe('words', () => {
+  it('stay on the screen when the camera runs on, everything else keeps its place', () => {
+    const [word] = shout('Ой!', 100, 50, 0.3, 0, '#fff', 20)
+    const half = word!.words! * word!.s! + 6
+    expect(said([word!], 200, 500)[0]!.x).toBeCloseTo(200 + half)
+    expect(said([word!], -300, 90)[0]!.x).toBeCloseTo(90 - half)
+    expect(said([word!, { x: 5 }], 0, 300).map(item => item.x)).toEqual([100, 5])
+  })
 })
 
 describe('the tale of a world', () => {
