@@ -1,7 +1,7 @@
 import type { Finale, FinaleFriend, Obstacle, Room, Run } from './run'
 import type { Item, Pose, Shape, Track } from './stage'
-import { ACORN, BUNNY, OWL, STUMP, THICKET, cheeks, eyes, mushroom, smile } from './forest'
-import { JUMPER } from './forest-day'
+import { BAT, BUNNY_SHADOW, JUMPER, OWL, TOY_BUNNY, bright } from './forest-kit/animals'
+import { ACORN, STUMP, THICKET, cheeks, mushroom, smile } from './forest'
 import type { Guest } from './forest-guests'
 import { BOWL, NEST, TALL_PINE, brood, during, gift, word } from './forest-glade'
 import { bowlInPaws, guest } from './forest-guests'
@@ -167,7 +167,7 @@ const THICKET_OBSTACLES = {
               { x: at, y: G - 40, o: on * 0.5, art: [fill(oval(0, 0, Math.min(62, at - 58), 50), '#5dbbea'), fill(oval(0, 4, Math.min(34, at - 64), 28), '#a9e4ff')] },
               // the curl of the shell walks over the walls
               { x: 196, y: G - 62, o: on * 0.75, r: t * 24, art: [line('M0 0q12 -13 21 2q4 25 -21 28q-34 -3 -35 -35q5 -40 42 -40q44 5 44 49', '#bfeaff', 5)] },
-              { x: 140 + Math.sin(t * 3) * 6, y: G - 62, s: 0.62, o: on * 0.55, art: BUNNY.slice(0, 4).map(s => ({ ...s, f: '#14264f' })) },
+              { x: 140 + Math.sin(t * 3) * 6, y: G - 62, s: 0.62, o: on * 0.55, art: BUNNY_SHADOW('#14264f') },
               // their shadows hold hands
               { x: 244, y: G - 22, s: 0.9, o: on * 0.6, art: [fill(`${oval(-30, -14, 13)}${oval(-13, -10, 7)}${oval(12, -11, 8)}${oval(27, -22, 11)}${oval(-30, -2, 18, 4)}`, '#14264f'), line(`M-8 -10Q2 ${-18 + Math.sin(t * 12) * 3} 10 -10M24 -32l-3 -10M32 -31l3 -10M-12 -16l-1 -10M-7 -15l3 -9M8 -4v6M16 -4v6M24 -10v12`, '#14264f', 3)] },
             ]
@@ -301,15 +301,18 @@ const toyWay: Track = [[0, HANG.x, HANG.y], [6, HANG.x, HANG.y], [6.6, 304, -74,
 const PYJAMA = '#8f9ff0'
 /** Sits and cannot sleep (`joy` — the toy is back) */
 export const BEAR_UP = (t: number, joy: boolean): Shape[] => [
-  fill(`${oval(-34, -6, 22, 11)}${oval(34, -6, 22, 11)}`, '#a06a45'), both('M-44 -8Q-52 -84 0 -86Q52 -84 44 -8Q0 4 -44 -8Z', PYJAMA, '#6f7fd0', 2.5), fill(`${oval(-22, -50, 3.4)}${oval(18, -62, 3.4)}${oval(0, -32, 3.4)}${oval(26, -28, 3.4)}${oval(-30, -22, 3.4)}`, '#fff6cf'),
-  fill(`${oval(-28, -122, 12)}${oval(28, -122, 12)}`, '#a06a45'), fill(`${oval(-28, -122, 6)}${oval(28, -122, 6)}`, '#e9c9a0'), fill(oval(0, -98, 38, 32), '#b97b4b'), fill(oval(0, -86, 17, 13), '#e9c9a0'), fill(oval(0, -93, 6, 4.4), INK), cheeks(-88, 27),
-  joy ? shut(-104, 15) : eyes(-104, 15, 0, 3.4), line(joy ? 'M-6 -81q6 6 12 0' : 'M-6 -77q6 -6 12 0', INK, 2.6),
+  both(`${oval(-34, -6, 22, 11)}${oval(34, -6, 22, 11)}`, '#a06a45', '#774a2e', 2), fill(`${oval(-42, -5, 7, 5)}${oval(42, -5, 7, 5)}`, '#d9a77c'), both('M-44 -8Q-52 -84 0 -86Q52 -84 44 -8Q0 4 -44 -8Z', PYJAMA, '#6f7fd0', 2.5), fill(`${oval(-22, -50, 3.4)}${oval(18, -62, 3.4)}${oval(0, -32, 3.4)}${oval(26, -28, 3.4)}${oval(-30, -22, 3.4)}`, '#fff6cf'), line('M0 -66V-6', '#6f7fd0', 2), fill(`${oval(4, -52, 2.6)}${oval(4, -22, 2.6)}`, '#ffd76b'),
+  both(`${oval(-28, -122, 12)}${oval(28, -122, 12)}`, '#a06a45', '#774a2e', 2), fill(`${oval(-28, -121, 6)}${oval(28, -121, 6)}`, '#e9c9a0'), both(oval(0, -98, 38, 32), '#b97b4b', '#774a2e', 2.2),
+  line('M-7 -129q1 -7 6 -8M0 -130q3 -6 9 -6M-37 -92l-6 2M-35 -85l-5 4M37 -92l6 2M35 -85l5 4', '#774a2e', 2.2), fill(oval(0, -86, 17, 13), '#efd4ae'), fill(oval(0, -93, 6.5, 4.8), INK), fill(oval(-2, -94.6, 2, 1.2), '#fff', 0.8), cheeks(-88, 27),
+  // the collar of the pyjamas
+  both('M-20 -69Q-8 -60 0 -66Q-4 -54 -14 -56ZM20 -69Q8 -60 0 -66Q4 -54 14 -56Z', '#b9c4fb', '#6f7fd0', 1.6),
+  ...(joy ? [shut(-104, 15)] : bright(-104, 15, 0, 4)), line(joy ? 'M-6 -81q6 6 12 0' : 'M-6 -77q6 -6 12 0', INK, 2.6),
   ...(joy ? [line('M-40 -62Q-52 -84 -38 -92M40 -62Q52 -78 30 -84', '#a06a45', 14)] : t > 0.9 && t < 2.2 ? [line(`M40 -60Q10 -60 -14 ${-52 + Math.sin(t * 8) * 3}M-40 -62Q-70 -90 ${-78 + Math.sin(t * 8) * 3} -122`, '#a06a45', 14)] : [line('M-40 -62Q-48 -40 -24 -34M40 -62Q48 -40 24 -34', '#a06a45', 14)]),
 ]
 /** Lies on his back, the middle of the belly at 0; the belly goes up and down */
 const BEAR_DOWN = (h: number): Shape[] => [
-  fill(`${oval(-78, -14, 14, 18)}${oval(-66, -10, 14, 16)}`, '#a06a45'), fill(`${oval(-80, -16, 7, 9)}`, '#e9c9a0'),
-  fill(`${oval(62, -54, 11)}${oval(104, -50, 11)}`, '#a06a45'), fill(oval(82, -30, 34, 29), '#b97b4b'),
+  both(`${oval(-78, -14, 14, 18)}${oval(-66, -10, 14, 16)}`, '#a06a45', '#774a2e', 2), fill(`${oval(-80, -16, 7, 9)}`, '#e9c9a0'),
+  both(`${oval(62, -54, 11)}${oval(104, -50, 11)}`, '#a06a45', '#774a2e', 2), fill(`${oval(62, -54, 5.5)}${oval(105, -50, 5.5)}`, '#e9c9a0'), both(oval(82, -30, 34, 29), '#b97b4b', '#774a2e', 2.2), line('M76 -58q1 -6 5 -7M84 -59q3 -5 8 -5', '#774a2e', 2.2),
   both(`M-68 4Q-70 ${-h} 0 ${-h}Q66 ${-h} 64 4Z`, PYJAMA, '#6f7fd0', 2.5), fill(`${oval(-36, -h * 0.45, 3.4)}${oval(-8, -h * 0.66, 3.4)}${oval(22, -h * 0.4, 3.4)}${oval(-14, -14, 3.4)}`, '#fff6cf'),
   fill(oval(86, -24, 15, 11), '#e9c9a0'), fill(oval(86, -31, 5.5, 4), INK), line('M66 -36q5 5 10 0M94 -36q5 5 10 0', INK, 3), fill(oval(86, -19, 3 + (h - 56) * 0.2, 3 + (h - 56) * 0.25), INK), fill(`${oval(62, -26, 4.5, 3)}${oval(108, -26, 4.5, 3)}`, '#ff8fb1', 0.7),
 ]
@@ -337,7 +340,7 @@ const bearFinale: Finale = {
       ...(t > 2.95 ? [{ y: G, art: [line(`M84 -2V${climber(Math.min(t, 5)).y}`, '#e6ecff', 4, 0.8)] }] : []),
       ...(down < 1 ? [{ x: 350, y: G, r: t < 1 ? Math.sin(t * 6) * 4 : t > 3 && t < 5.7 ? Math.sin(t * 9) * 1.2 : 0, o: 1 - down, art: BEAR_UP(t, t > 6.5) }] : []),
       ...(down ? [{ x: BED, y: G, o: down, art: BEAR_DOWN(snore(t)) }] : []),
-      { x: toy.x, y: G + (toy.y ?? 0), r: toy.r + (t < 6 ? Math.sin(t * 3) * 4 + pulse(t, 5.7, 6) * 24 : 0), s: 0.6, art: BUNNY },
+      { x: toy.x, y: G + (toy.y ?? 0), r: toy.r + (t < 6 ? Math.sin(t * 3) * 4 + pulse(t, 5.7, 6) * 24 : 0), s: 0.6, art: TOY_BUNNY },
       ...(t > 7.8 ? [{ x: BED + 82, y: G, art: [line('M-52 -44Q-22 -66 8 -38', '#a06a45', 13)] }] : []),
     ]
   },
@@ -382,15 +385,14 @@ const boughHero = (t: number): Pose => {
   if (t < 1.95) return { x: bough(under(t)).x, y: bough(under(t)).y + 34 + Math.sin(t * 9) * 2, r: 180 + Math.sin(t * 6) * 6, s: 1, o: 1, face: -1, moving: false }
   return poseAt([[1.95, bough(under(1.95)).x, bough(under(1.95)).y + 34, { r: -180 }], [2.4, 332, 0, { hop: 24 }], [2.95, END]], t)
 }
-const BAT = (open: boolean, sway: number): Shape[] => [line('M-3 0V5M3 0V5', INK, 2), both(`M0 4Q-13 8 -11 30Q-5 38 0 34Q5 38 11 30Q13 8 0 4Z`, '#6a5a96', '#4d3f78', 2), line(`M0 8Q${-3 + sway} 20 0 33`, '#4d3f78', 1.8), both(oval(0, 39, 8, 7), '#8574b5', '#4d3f78', 1.6), fill('M-7 43L-9 52L-2 46ZM7 43L9 52L2 46Z', '#8574b5'), open ? fill(`${oval(-3, 38, 2.6)}`, '#fff') : line('M-5 38q2 -2 4 0', INK, 1.5), ...(open ? [fill(oval(-3, 38, 1.3), INK)] : []), line('M1 38q2 -2 4 0', INK, 1.5)]
 
 const boat: Track = [[0, 128], [0.75, 128], [2.2, 286], [2.95, 292]]
 const boatY = (t: number) => Math.sin(t * 4) * 1.5
 const MOTH = (t: number): Shape[] => {
   const beat = 0.45 + Math.abs(Math.sin(t * 11)) * 0.6
   return [
-    both(`M-4 -8Q-40 ${-70 * beat} -62 ${-44 * beat}Q-66 ${-14 * beat} -8 -2ZM8 -8Q24 ${-82 * beat} 56 ${-58 * beat}Q60 ${-20 * beat} 12 -2Z`, '#c9b6ff', '#9a84dc', 2.5), fill(`${oval(-40, -38 * beat, 8, 7 * beat)}${oval(38, -48 * beat, 8, 7 * beat)}`, '#fff0b5'),
-    ...[-26, -13, 0, 13].map((x, i) => both(oval(x, 0, 10, 9), i % 2 ? '#a8dc6a' : '#8fd16a', LEAF, 1.8)), line('M26 -12L22 -26M32 -12L38 -25', LEAF, 2.6), fill(`${oval(21, -28, 3.4)}${oval(39, -27, 3.4)}`, '#ff8fb1'), both(oval(29, -2, 14), '#a8dc6a', LEAF, 2), eyes(-4, 5, 31, 2.4), cheeks(2, 9, 31), smile(3, 32),
+    both(`M-4 -8Q-40 ${-70 * beat} -62 ${-44 * beat}Q-66 ${-14 * beat} -8 -2ZM8 -8Q24 ${-82 * beat} 56 ${-58 * beat}Q60 ${-20 * beat} 12 -2Z`, '#c9b6ff', '#9a84dc', 2.5), line(`M-6 -8Q-30 ${-46 * beat} -52 ${-40 * beat}M-7 -5Q-34 ${-22 * beat} -54 ${-26 * beat}M10 -8Q24 ${-54 * beat} 46 ${-54 * beat}M11 -5Q32 ${-24 * beat} 50 ${-36 * beat}`, '#a994e6', 1.6), fill(`${oval(-40, -38 * beat, 8, 7 * beat)}${oval(38, -48 * beat, 8, 7 * beat)}`, '#fff0b5'),
+    ...[-26, -13, 0, 13].map((x, i) => both(oval(x, 0, 10, 9), i % 2 ? '#a8dc6a' : '#8fd16a', LEAF, 1.8)), line('M26 -12L22 -26M32 -12L38 -25', LEAF, 2.6), fill(`${oval(21, -28, 3.4)}${oval(39, -27, 3.4)}`, '#ff8fb1'), both(oval(29, -2, 14), '#a8dc6a', LEAF, 2), ...bright(-4, 5.5, 31, 2.8), cheeks(2, 9, 31), smile(3, 32),
     // and she is still chewing a leaf
     { ...fill(`M36 4Q46 ${-2 + Math.sin(t * 24) * 2} 50 6Q42 12 36 4Z`, '#5cb978') },
   ]

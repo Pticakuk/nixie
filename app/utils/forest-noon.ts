@@ -1,6 +1,7 @@
 import type { Finale, Obstacle, Room, Run } from './run'
 import type { Shape } from './stage'
-import { ACORN, BEAVER, FOREST_OBSTACLES, SQUIRREL, STUMP, cheeks, eyes, smile } from './forest'
+import { BEAVER, DRAGONFLY, FISH, SQUIRREL, bright, squirrel } from './forest-kit/animals'
+import { ACORN, FOREST_OBSTACLES, STUMP, cheeks, eyes, smile } from './forest'
 import { FROM, PEBBLES, TUFT, along, blade, drop, mix, pine, pulse, ridge, round, shut, splash } from './forest-kit/draw'
 import { RIVER, hollow, lily, overWater, water } from './forest-kit/water'
 import { oaksNear, riverNear } from './forest-kit/near'
@@ -67,7 +68,7 @@ const basket = (t: number) => {
   return { x: x - 14 * pulse(t, 0.95, 1.6) + 12 * pulse(t, 1.6, 2.35), y: mix(0, -24, ramp(t, 0.55, 0.95)) + mix(0, 24, ramp(t, 2.1, 2.4)) }
 }
 /** Somebody who has lost everything: no smile, eyes down */
-const SAD_SQUIRREL: Shape[] = SQUIRREL.map((shape, i) => i === 4 ? line('M-8 -32q3 4 6 0M2 -32q3 4 6 0', INK, 2) : i === 6 ? line('M-4 -23q4 -5 8 0', INK, 2.2) : shape)
+const SAD_SQUIRREL = squirrel(true)
 
 const OAKS_OBSTACLES = {
   /** A circus ball of a cone; it gets smaller and smaller under the feet */
@@ -229,8 +230,6 @@ const OAKS_OBSTACLES = {
 
 /* ---------- Lesson 4: the river ---------- */
 
-const FISH = (f: string, wave = 0): Shape[] => [fill('M-16 0Q0 -12 14 0Q0 12 -16 0ZM12 0L24 -8V8Z', f), fill(oval(-8, -2, 2), INK), line(`M2 3l4 ${8 + wave}`, f, 4)]
-const DRAGONFLY = (w: number): Shape[] => [line('M-14 2L10 -2', '#3f8fc2', 4), fill(oval(13, -3, 4.5), '#3f8fc2'), { ...fill(`${oval(2, -9 - Math.sin(w * 30) * 2, 4, 9)}${oval(-5, -8 + Math.sin(w * 30) * 2, 3.5, 8)}`, '#fff'), o: 0.85 }]
 const ROCK = (w: number, h: number, f = '#a9a3bd'): Shape[] => [both(`M${-w} 4Q${-w * 1.05} ${-h} ${-w * 0.2} ${-h}Q${w * 0.9} ${-h * 1.05} ${w} 4Z`, f, '#7d7694', 2.5), line(`M${-w * 0.4} ${-h * 0.6}q${w * 0.3} -5 ${w * 0.6} 0`, '#7d7694', 2, 0.7)]
 
 const skierX = (t: number) => mix(126, 300, ramp(t, 0.8, 2.05))
@@ -404,9 +403,9 @@ const RIVER_OBSTACLES = {
       return [
         water(100, 308, t * 1.6 + w * 1.2, RIVER),
         { x, y: G + 12 + bob, art: [
-          line(`M-50 4Q-74 ${8 + Math.sin(w * 2 + t * 9) * 5} -86 ${-2 + Math.sin(w * 2 + t * 9) * 5}`, '#8a6248', 11), fill(oval(-2, 4, 54, 17), '#a67a5b'), fill(oval(-4, -2, 40, 11), '#ecd3b4'),
-          line('M-42 -4l-8 -11M-34 -5l-5 -12', '#8a6248', 7), fill(`${oval(38, -23, 5)}${oval(58, -23, 5)}`, '#8a6248'), fill(oval(49, -10, 18, 15), '#a67a5b'), fill(oval(51, -5, 10, 7), '#ecd3b4'),
-          eyes(-13, 6, 48, 2), fill(oval(50, -8, 3.4, 2.4), INK), line('M62 -5l10 -3M62 -2l10 1', '#8a6248', 1.5),
+          line(`M-50 4Q-74 ${8 + Math.sin(w * 2 + t * 9) * 5} -86 ${-2 + Math.sin(w * 2 + t * 9) * 5}`, '#8a6248', 11), both(oval(-2, 4, 54, 17), '#a67a5b', '#7a5540', 1.8), fill(oval(-4, -2, 40, 11), '#ecd3b4'),
+          line('M-42 -4l-8 -11M-34 -5l-5 -12', '#8a6248', 7), fill(`${oval(38, -23, 5)}${oval(58, -23, 5)}`, '#8a6248'), both(oval(49, -10, 18, 15), '#a67a5b', '#7a5540', 1.8), fill(oval(51, -5, 10, 7), '#ecd3b4'),
+          ...bright(-13.5, 6.5, 48, 2.6), fill(oval(50, -8, 3.4, 2.4), INK), fill(oval(49, -8.8, 1, 0.7), '#fff', 0.8), fill(oval(41, -7, 3, 2), '#ff8fb1', 0.6), line('M62 -5l10 -3M62 -2l10 1', '#8a6248', 1.5),
         ] },
         // the stone she plays with; now there is something better to hold
         { x: x + 6 - ramp(t, 0.15, 0.45) * 40, y: G - 6 - toss + ramp(t, 0.15, 0.45) * 22 - pulse(t, 0.15, 0.5) * 22, o: 1 - ramp(t, 0.42, 0.5), art: [fill(oval(0, 0, 7, 5.5), '#8f84a8'), fill(oval(-2, -2, 2.4, 1.6), '#cfc6e0')] },
@@ -521,7 +520,7 @@ const acornFinale: Finale = {
       { x: first.x, y: G + 4, r: t > 4.2 && t < 5.2 ? Math.sin(t * 16) * 9 : 0, s: 1.1, art: SAPLING(first.h, k) },
       { x: p.x, y: G + 6 + p.y, r: joy ? 0 : -head, flip: p.face > 0 && ((joy && t < 9.2) || (t > 0.9 && t < 1.2)), s: 1.12, art: t > 0.3 && t < 5.6 ? SAD_SQUIRREL : SQUIRREL },
       // wrapped up in her own tail
-      ...(sad ? [{ x: p.x, y: G + 6, s: 1.12 * ramp(t, 2.4, 2.8), art: [line('M22 -8Q-4 2 -17 -12', '#e08a4c', 15), line('M20 -9Q-3 -1 -15 -12', '#f2ad74', 5)] }] : []),
+      ...(sad ? [{ x: p.x, y: G + 6, s: 1.12 * ramp(t, 2.4, 2.8), art: [line('M22 -8Q-4 2 -17 -12', '#b3642f', 17.5), line('M22 -8Q-4 2 -17 -12', '#e0874a', 14), line('M20 -9Q-3 -1 -15 -12', '#f8c48d', 4.6)] }] : []),
       ...(t > 2.8 && t < 5.6 ? [{ x: p.x - 13, y: G - 26 + ((t * 16) % 16), o: 0.95, art: [drop(0, 0, 3, '#7cc4f2')] }] : []),
       ...shout('Нема…', 232, 112, t, 0.45, '#fff', 26), ...shout('І тут нема…', 340, 108, t, 1.4, '#fff', 26), ...shout('Де ж вони?!', 300, 104, t, 2.45, '#ffc3d2', 30),
       ...shout('Глянь!', 206, 110, t, 4.4, '#ffe08a', 30), ...shout('О!', 300, 110, t, 5.7, '#d9f5b0', 34), ...shout('Вони виросли!', 240, 70, t, 7.5, '#ffe08a', 34), ...gift(t, 10, 4, poseAt(acornFinale.hero, t), { x: 299, y: 5 }),

@@ -1,6 +1,7 @@
 import type { Item, Shape } from './stage'
-import { BEAVER, BUNNY, SQUIRREL, cheeks, smile } from './forest'
-import { NEEDLES } from './forest-dusk'
+import { BEAVER, BUNNY, SQUIRREL } from './forest-kit/animals'
+import { cheeks, smile } from './forest'
+import { NEEDLES, QUILLS } from './forest-dusk'
 import { BOWL, GLADE, MOSS, NEST, POT, TALL_PINE, steam } from './forest-glade'
 import { shut } from './forest-kit/draw'
 import { BEAR_UP, HEAD, SHELL } from './forest-night'
@@ -70,7 +71,7 @@ export const SIX = ['bunny', 'squirrel', 'beaver', 'hedgehog', 'tihon', 'bear'] 
 export type Guest = (typeof SIX)[number]
 const SIZE = { bunny: 0.92, squirrel: 0.95, beaver: 0.8, hedgehog: 0.52, bear: 0.56, tihon: 1.1 }
 /** Smaller than in his own finale and without the tree on his back */
-const HEDGEHOG = (): Shape[] => [both(NEEDLES(0), '#8a5f48', '#6b4636', 3), fill(oval(0, 10, 25, 28), '#f0d3ac'), shut(3, 9), fill(oval(0, 12, 5, 4), INK), cheeks(14, 17), smile(20)]
+const HEDGEHOG = (): Shape[] => [both(NEEDLES(0), '#8a5f48', '#6b4636', 3), line(QUILLS(0), '#b98a68', 2.4), both(`${oval(-19, -14, 6)}${oval(19, -14, 6)}`, '#e2bd90', '#a87f58', 1.8), both(oval(0, 10, 25, 28), '#f0d3ac', '#a87f58', 1.8), fill(oval(0, 28, 15, 9), '#fae8cd'), shut(3, 9), fill(oval(0, 12, 5, 4), INK), fill(oval(-1.6, 10.6, 1.4, 1), '#fff', 0.8), cheeks(14, 17), smile(20)]
 /** Both arms on the belly, so he can hold a bowl */
 const BEAR = (t: number): Shape[] => [...BEAR_UP(t, true).slice(0, -1), line('M-40 -62Q-50 -40 -20 -32M40 -62Q50 -40 20 -32', '#a06a45', 14)]
 export function guest(who: Guest, x: number, y: number, s = 1, t = 0, flip = false): Item[] {

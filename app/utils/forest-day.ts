@@ -1,6 +1,7 @@
 import type { Finale, Obstacle, Room, Run } from './run'
 import type { Item, Shape } from './stage'
-import { BEE, BUNNY, BUSH, FLOWERS, FOREST_OBSTACLES, MOLE, cheeks, eyes, smile } from './forest'
+import { BEE, BEETLE, BUNNY, DORMOUSE, JUMPER, bright, mole } from './forest-kit/animals'
+import { BUSH, FLOWERS, FOREST_OBSTACLES, cheeks, eyes, smile } from './forest'
 import { during, gift, word } from './forest-glade'
 import { FROM, PEBBLES, SPIDER, TUFT, along, asleep, bird, blade, drop, mix, pine, pulse, ridge, round, shut, splash, snores } from './forest-kit/draw'
 import { hollow } from './forest-kit/water'
@@ -40,22 +41,8 @@ export const tulip = (h: number, open: number, c: string, yawn = 0): Shape[] => 
     ...(open > 0.5 ? [eyes(top + 1, 5, 0, 1.6), smile(top + 4)] : [asleep(top - 2, 5)]), ...(yawn > 0.1 && yawn < 0.95 ? [fill(oval(0, top + 5, 3, 4), INK)] : []),
   ]
 }
-export const BEETLE = (awake: number): Shape[] => [
-  line('M-9 -2l-5 3M0 -1v4M9 -2l5 3', INK, 2), fill('M-14 0Q-13 -15 0 -15Q13 -15 14 0Z', '#6f7fd0'), line('M0 -15V0', '#4f5ba8', 1.8), fill(oval(-13, -5, 6.5), '#4f5ba8'),
-  awake > 0.5 ? fill(`${oval(-16, -6, 2.2)}${oval(-11, -6, 2.2)}`, '#fff') : line('M-18 -5q2 2 4 0M-13 -5q2 2 4 0', '#fff', 1.4),
-]
-const DORMOUSE: Shape[] = [
-  fill(oval(4, -17, 27, 18), '#d9a274'), fill(oval(0, -12, 15, 11), '#f6dfc2'),
-  both(`${oval(-30, -37, 6.5)}${oval(-13, -41, 6.5)}`, '#d9a274', '#b98058', 1.5), fill(`${oval(-30, -37, 3.2)}${oval(-13, -41, 3.2)}`, '#ffc3d2'),
-  fill(oval(-21, -26, 16, 14), '#d9a274'), asleep(-28, 6, -22), cheeks(-21, 11, -22), fill(oval(-24, -23, 2.4, 1.9), INK),
-]
-/** A mouse standing on two legs, one paw up */
-export const JUMPER: Shape[] = [
-  line('M8 -4q16 2 15 -13', '#b49ab0', 2.6), fill(oval(0, -15, 12, 15), '#b9b3c9'), fill(oval(-2, -12, 7, 10), '#e6e1ef'),
-  fill(`${oval(-9, -44, 7.5)}${oval(9, -44, 7.5)}`, '#b9b3c9'), fill(`${oval(-9, -44, 4)}${oval(9, -44, 4)}`, '#ffc3d2'), fill(oval(0, -34, 12, 11), '#b9b3c9'), eyes(-36, 5, -1, 1.9), cheeks(-31, 8, -1), fill(oval(-2, -31, 2.2, 1.7), '#ff8fb1'),
-]
 const ear = (x: number, tx: number, ty: number): Shape[] => {
-  const a = [both(`M${x - 8} 0Q${mix(x, tx, 0.35) - 13} ${ty * 0.62} ${tx} ${ty}Q${mix(x, tx, 0.35) + 13} ${ty * 0.62} ${x + 8} 0Z`, '#f6f1fb', '#d9cfe6', 2)]
+  const a = [both(`M${x - 8} 0Q${mix(x, tx, 0.35) - 13} ${ty * 0.62} ${tx} ${ty}Q${mix(x, tx, 0.35) + 13} ${ty * 0.62} ${x + 8} 0Z`, '#e9e1f2', '#c8b9da', 1.7)]
   return [...a, fill(`M${x - 3} ${ty * 0.12}Q${mix(x, tx, 0.35) - 6} ${ty * 0.6} ${mix(x, tx, 0.9)} ${ty * 0.88}Q${mix(x, tx, 0.35) + 6} ${ty * 0.6} ${x + 3} ${ty * 0.12}Z`, '#ffc3d2')]
 }
 const FOX = (t: number, mood: 'count' | 'look' | 'sad' | 'laugh'): Shape[] => [
@@ -67,8 +54,9 @@ const FOX = (t: number, mood: 'count' | 'look' | 'sad' | 'laugh'): Shape[] => [
     ? [fill(`${oval(-9, -53, 8, 6.5)}${oval(9, -53, 8, 6.5)}`, '#f2914e'), line('M-13 -49v-4M-9 -48v-5M9 -48v-5M13 -49v-4M-17 -28Q-20 -42 -12 -50M17 -28Q20 -42 12 -50', '#c9622e', 2)]
     : mood === 'laugh'
       ? [shut(-54, 9), cheeks(-46, 15), fill('M-6 -41H6Q4 -32 0 -32Q-4 -32 -6 -41Z', INK), line('M-16 -26Q-8 -14 2 -16M16 -26Q10 -14 0 -14', '#d8733a', 5)]
-      : [eyes(-54, 9, 0, 2.8), cheeks(-46, 15), mood === 'look' ? smile(-39) : line('M-4 -37q4 -4 8 0', INK, 2)]),
-  fill(oval(0, -43, 3.6, 2.8), INK),
+      : [...bright(-54, 9, 0, 3), cheeks(-46, 15), mood === 'look' ? smile(-39) : line('M-4 -37q4 -4 8 0', INK, 2)]),
+  line('M-9 -42l-10 -1M-9 -39.500l-9 2M9 -42l10 -1M9 -39.500l9 2M-3 -68q0 -5 3 -6M1 -68q2 -4 5 -4', '#d8733a', 1.4), both(`${oval(-9, 0, 8, 3.6)}${oval(9, 0, 8, 3.6)}`, '#5b3a3a', '#43292b', 1.2),
+  fill(oval(0, -43, 3.6, 2.8), INK), fill(oval(-1.2, -44, 1, 0.7), '#fff', 0.8),
 ]
 const SHELL: Shape[] = [both('M-9 4Q-12 -9 0 -10Q12 -9 9 4Z', '#5dbbea', '#fff', 1.8), line('M0 4V-8M-4 4L-6 -6M4 4L6 -6', '#fff', 1.5)]
 
@@ -302,8 +290,8 @@ const MORNING_OBSTACLES = {
       const nose = t ? 1 - ramp(t, 0, 0.2) : Math.max(0, Math.sin(w * 0.8)) ** 0.5
       /** Who looks out of which hole: [hole, how far out 0–1, picture, its size, height of the head in it] */
       const out: [number, number, Shape[], number, number][] = [
-        [2, nose * 0.42, MOLE, 0.5, 26], [2, up(0.7, 1.15), ANT_HEAD, 1, 8], [1, up(0.75, 1.15), BUNNY, 0.62, 20],
-        [1, up(1.3, 1.8), ANT_HEAD, 1, 8], [3, up(1.35, 1.8), MOLE, 0.52, 26], [0, up(1.95, 2.8), JUMPER, 0.68, 30], [1, up(2.05, 2.85), BUNNY, 0.62, 20], [2, up(2.15, 2.9), MOLE, 0.52, 26],
+        [2, nose * 0.42, mole(), 0.5, 26], [2, up(0.7, 1.15), ANT_HEAD, 1, 8], [1, up(0.75, 1.15), BUNNY, 0.62, 20],
+        [1, up(1.3, 1.8), ANT_HEAD, 1, 8], [3, up(1.35, 1.8), mole(), 0.52, 26], [0, up(1.95, 2.8), JUMPER, 0.68, 30], [1, up(2.05, 2.85), BUNNY, 0.62, 20], [2, up(2.15, 2.9), mole(), 0.52, 26],
       ]
       return [
         { y: G, art: [both('M82 4Q96 -56 156 -58Q212 -66 268 -58Q328 -54 342 4Z', '#8fd07c', '#6db766', 2.5), fill('M104 -12Q116 -44 154 -47Q136 -34 132 -12Z', '#fff', 0.18), fill(HOLES.map(h => oval(h.x, h.y, 24, 17)).join(''), '#a8714b'), fill(HOLES.map(h => oval(h.x, h.y + 2, 19, 13)).join(''), '#4a3040')] },
@@ -466,7 +454,7 @@ const seekFinale: Finale = {
             ? []
             : [
                 { x: x - 9, y: G - 34 - show * 40, r: -8 - sad * 64, art: ear(0, 0, -50) }, { x: x + 9, y: G - 34 - show * 40, r: 8 + sad * 64, art: ear(0, 0, -50) },
-                { x, y: G - 10 - show * 44, art: [fill(oval(0, -10, 19, 16), '#f6f1fb'), eyes(-12, 7, 0, 2.6), cheeks(-6, 13), fill(oval(0, -7, 2.6, 2), '#ff8fb1'), line(sad > 0.4 ? 'M-4 -1q4 -4 8 0' : 'M-4 -3q4 4 8 0', INK, 2)] },
+                { x, y: G - 10 - show * 44, art: [both(oval(0, -10, 19, 16), '#e9e1f2', '#c8b9da', 1.7), ...bright(-12, 7.4, 0, 3.4), cheeks(-5.5, 13), fill(oval(0, -7.5, 2.4, 1.8), '#ff8fb1'), line(sad > 0.4 ? 'M-4 -1q4 -4 8 0' : 'M-4 -3q4 4 8 0', INK, 2)] },
               ]
         }
         const k = ramp(t, DECORATED[i]!, DECORATED[i]! + 0.25)

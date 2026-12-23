@@ -131,5 +131,5 @@ export const oaksNear = near([[68, OAK, 1.1], [62, FERN, 0.9], [68, IVY], [78, H
 export const riverNear = near([[56, REEDS], [76, BOULDER, 0.9], [50, IRIS, 0.95], [76, BOULDER, 0.7], [70, WILLOW], [54, REEDS, 1.05], [58, IRIS, 0.95], []])
 export const gullyNear = near([[78, HONEY, 1.15], [68, RED_MAPLE], [60, EARS], [78, LEAVES, 1.15], [78, ROWAN, 0.95], [62, EARS, 0.9], [68, RED_MAPLE, 1.1], []])
 export const stumpsNear = near([[68, EVENING], [62, shadowGrass('#6a7350', '#4b4a4c', '#a8705c')], [62, THISTLE, 0.95], [78, EVENING_MOUND, 1.2], [58, shadowGrass('#5f6a58', '#46425a', '#8a5a5a')], [68, EVENING, 1.1], [78, EVENING_MOUND, 1.1], []])
-export const thicketNear = near([[70, GLOW], [70, NIGHT_MOUND, 0.8], [6, NIGHT_OAK, 1.1], [70, LILAC], [70, NIGHT_MOUND, 0.8], [70, GLOW], [6, NIGHT_OAK, 1.1], []])
+export const thicketNear = near([[70, GLOW], [70, NIGHT_MOUND, 0.8], [6, NIGHT_OAK, 1.1], [70, LILAC], [70, NIGHT_MOUND, 0.8], [70, GLOW], [70, NIGHT_MOUND, 0.8], []])
 export const lakeNear = near([[8, NIGHT_PINE], [70, NIGHT_MOUND, 0.8], [70, GLOW], [70, LILAC], [70, NIGHT_MOUND, 0.8], [6, NIGHT_PINE, 1.1], [70, GLOW], []])
