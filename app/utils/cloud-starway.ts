@@ -1,16 +1,18 @@
-import type { Finale, FinaleFriend, Obstacle, Room } from './run'
+import type { Obstacle, Room } from './run'
 import type { Item, Key, Shape, Track } from './stage'
-import { LETTER, PANDA, PILLOW, SHEEP, STORK, banks, behind, cumulus, face, flier, mix, puff, pulse, softFloor, starPath, trio, under } from './cloud-kit'
-import { GOLD, INK, ROSE, pair, perch } from './desert-kit'
+import { PANDA, PILLOW, SHEEP, STORK, banks, cumulus, face, mix, puff, pulse, softFloor, starPath, under } from './cloud-kit'
+import { loop } from './cloud-tale/yarn'
+import { GOLD, INK, ROSE } from './desert-kit'
 import { scarf } from './desert-stars'
-import { FOLLOW, SLOT, TAIL, WAIT, shout } from './run'
+import { snail } from './forest-night'
+import { FOLLOW, SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
+import { PLACES } from './cloud-tale/places'
 
-/** The cloud city, lesson 7 (docs/worlds/clouds.md): evening, the starry street. The finale: Кумка sings, and the Moon comes out */
+/** The cloud city, lesson 7 (docs/worlds/clouds.md): evening, the starry street */
 const G = STAGE.ground
 const END = WAIT + SLOT
 const REST = FOLLOW + SLOT
-const BACK = TAIL + SLOT
 const C = { f: '#c4bdf0', edge: '#8f86cf', shade: '#9e95d8', deep: '#8a80c8' }
 const below = (a: number, b: number) => under(a, b, C.deep, '#6f66b0')
 const SILVER = '#e4e8ff'
@@ -45,12 +47,17 @@ const lights = [150, 180, 210, 240, 270, 300].map((x, i) => ({ x, y: G - 128 - (
 const litAt = lights.map((p, i) => (i ? when(t => t > 0.85 && storkAt(t).x + 34 > p.x) : -1))
 const storkAnt = riding(storkAt, 8, -50, [[0, WAIT], [0.5, 110], [0.7, 138, -50, { hop: 26 }]], 2.4, [[2.4, 298, -50], [2.65, 320, 0, { hop: 10 }], [2.95, END]])
 const storkSnail = riding(storkAt, -20, -50, [[0, FOLLOW], [0.55, 90], [0.78, 110, -50, { hop: 22 }]], 2.4, [[2.4, 270, -50], [2.65, 290, 0, { hop: 8 }], [2.95, REST]])
-const storkFrog = riding(storkAt, -46, -50, [[0, TAIL], [0.6, 60], [0.82, 84, -50, { hop: 30 }]], 2.4, [[2.4, 244, -50], [2.65, 256, 0, { hop: 14 }], [2.95, BACK]])
 
 /* ---------- 2. Join the stars ---------- */
 
 /** The Big Dipper: the four stars of the cart, then the handle */
 const DIPPER = [{ x: -90, y: -62 }, { x: -58, y: -60 }, { x: -30, y: -44 }, { x: -6, y: -30 }, { x: 0, y: 0 }, { x: 96, y: 0 }, { x: 104, y: -34 }, { x: -6, y: -30 }]
+/** She waits on the first star, pulls the thread over all of them, waves and stays */
+const dotThread: Track = (t) => {
+  const p = along(thread(t))
+  const home = ramp(t, 1.15, 1.6)
+  return { x: mix(120 + p.x, 96, home), y: mix(p.y - 14, -96, home) + Math.sin(t * 7) * 3, r: t > 1.6 ? Math.sin(t * 16) * 14 : 0, face: 1, moving: true }
+}
 const cartX = (t: number) => mix(120, 270, ramp(t, 1.25, 2.3))
 /** How much of the silver thread Крапка has already pulled */
 const thread = (t: number) => ramp(t, 0.3, 0.98)
@@ -63,7 +70,6 @@ const along = (k: number) => {
 const cart = (t: number) => ({ x: cartX(t), y: 0 })
 const cartAnt = riding(cart, 64, -8, [[0, WAIT], [0.9, 100], [1.15, 184, -8, { hop: 30 }]], 2.35, [[2.35, 334, -8], [2.55, 344, 0, { hop: 8 }], [2.95, END]])
 const cartSnail = riding(cart, 30, -8, [[0, FOLLOW], [0.95, 90], [1.2, 150, -8, { hop: 24 }]], 2.35, [[2.35, 300, -8], [2.6, 304, 0, { hop: 8 }], [2.95, REST]])
-const cartFrog = riding(cart, -8, -30, [[0, TAIL], [1.0, 80], [1.25, 112, -30, { hop: 30 }]], 2.35, [[2.35, 262, -30], [2.6, 264, 0, { hop: 6 }], [2.95, BACK]])
 const WHEEL = (turn: number): Shape[] => [both(oval(0, 0, 8), '#4b4690', SILVER, 1.6), line(`M${Math.cos(turn) * 6} ${Math.sin(turn) * 6}L${-Math.cos(turn) * 6} ${-Math.sin(turn) * 6}M${-Math.sin(turn) * 6} ${Math.cos(turn) * 6}L${Math.sin(turn) * 6} ${-Math.cos(turn) * 6}`, SILVER, 1.4)]
 
 /* ---------- 3. The night cat ---------- */
@@ -72,18 +78,21 @@ const pull = (t: number) => 110 * ramp(t, 0.75, 2.2)
 const sled = (t: number) => ({ x: pull(t), y: 0 })
 const catAnt = riding(sled, 140, -6, [[0, WAIT], [0.5, 120], [0.7, 140, -6, { hop: 14 }]], 2.3, [[2.3, 250, -6], [2.5, 266, 0, { hop: 10 }], [2.95, END]])
 const catSnail = riding(sled, 100, -6, [[0, FOLLOW], [0.5, 86], [0.62, 100, -6, { hop: 8 }]], 2.3, [[2.3, 210, -6], [2.5, 224, 0, { hop: 8 }], [2.95, REST]])
-const catFrog = riding(sled, 64, -6, [[0, TAIL], [0.55, 44], [0.68, 64, -6, { hop: 16 }]], 2.3, [[2.3, 174, -6], [2.5, 190, 0, { hop: 14 }], [2.95, BACK]])
 const BLANKET = (w: number): Shape[] => [both(box(0, -6, w, 11, 5), '#3d4796', '#8f9be8', 1.6), fill([0.1, 0.27, 0.45, 0.62, 0.8, 0.93].map((k, i) => starPath(2.6 + (i % 2)).replace(/(-?\d+\.\d) (-?\d+\.\d)/g, (_, a, b) => `${(+a + k * w).toFixed(1)} ${(+b - 0.5).toFixed(1)}`)).join(''), STAR_ON)]
 /** A big dark-blue cat, sitting, looking to the left; `blink` 0–1 */
 const CAT = (blink: number, paw: number): Shape[] => [
-  fill(oval(0, -46, 52, 46), NIGHT), fill(oval(4, -40, 30, 28), '#3a3580'),
-  fill(`M-46 -114L-38 -144L-20 -124ZM6 -124L22 -144L28 -112Z`, NIGHT), fill(`M-40 -120L-36 -134L-26 -124ZM10 -124L20 -134L22 -118Z`, '#ff9fbd', 0.6),
-  fill(oval(-10, -104, 38, 32), NIGHT),
-  ...(blink > 0.5 ? [line('M-34 -108q7 5 14 0M-6 -108q7 5 14 0', STAR_ON, 2.8)] : [fill(`${oval(-27, -108, 8, 6)}${oval(1, -108, 8, 6)}`, STAR_ON), fill(`${oval(-27, -108, 2, 5)}${oval(1, -108, 2, 5)}`, INK)]),
+  // the tail lies round her
+  line('M40 -16Q78 -10 74 -36Q70 -50 60 -44', '#5e57a8', 17), line('M40 -16Q78 -10 74 -36Q70 -50 60 -44', NIGHT, 13), line('M66 -16l5 9M75 -28l10 1', '#5e57a8', 3),
+  both(oval(0, -46, 52, 46), NIGHT, '#5e57a8', 2), fill(oval(4, -40, 30, 28), '#3a3580'), line('M-50 -52q8 -3 13 1M-48 -40q8 -3 12 1M50 -56q-8 -3 -13 1M51 -44q-8 -3 -12 1', '#5e57a8', 3), line('M-6 -36q3 3 6 0q3 3 6 0M2 -26q3 3 6 0q3 3 6 0', '#5e57a8', 1.8),
+  both('M-46 -110Q-46 -138 -38 -145Q-26 -138 -18 -124ZM2 -124Q12 -140 22 -145Q30 -136 28 -108Z', NIGHT, '#5e57a8', 2), fill(`M-40 -120L-36 -134L-26 -124ZM10 -124L20 -134L22 -118Z`, '#ff9fbd', 0.6),
+  both('M-49 -102Q-50 -136 -10 -136Q30 -136 29 -102Q26 -72 -10 -72Q-46 -72 -49 -102Z', NIGHT, '#5e57a8', 2), line('M-16 -135v9M-9 -136v11M-2 -135v9', '#5e57a8', 3),
+  // a collar with a little star
+  line('M-38 -80Q-10 -64 20 -80', '#ff9fbd', 5), both(starPath(7).replace(/(-?\d+\.\d) (-?\d+\.\d)/g, (_, a, b) => `${(+a - 9).toFixed(1)} ${(+b - 66).toFixed(1)}`), STAR_ON, '#d9a62e', 1.2),
+  ...(blink > 0.5 ? [line('M-34 -108q7 5 14 0M-6 -108q7 5 14 0', STAR_ON, 2.8)] : [fill(`${oval(-27, -108, 8, 6)}${oval(1, -108, 8, 6)}`, STAR_ON), fill(`${oval(-27, -108, 3.4, 5.4)}${oval(1, -108, 3.4, 5.4)}`, INK), fill(`${oval(-25.6, -110.5, 1.6)}${oval(2.4, -110.5, 1.6)}`, '#fff')]),
   fill('M-17 -96l4 4l4 -4Z', '#ff9fbd'), line('M-13 -92q-4 5 -9 2M-13 -92q4 5 9 2', '#8f9be8', 1.6), line('M-30 -96H-50M-30 -92L-48 -86M4 -96H24M4 -92L22 -86', '#8f9be8', 1.4),
   fill(`${oval(-36, -98, 6, 3.6)}${oval(10, -98, 6, 3.6)}`, ROSE, 0.5),
   // the paw that holds the corner of the blanket
-  fill(oval(-40 - paw * 10, -10, 14, 10), NIGHT), fill(oval(22, -6, 16, 9), NIGHT),
+  both(`${oval(-40 - paw * 10, -10, 14, 10)}${oval(22, -6, 16, 9)}`, NIGHT, '#5e57a8', 2), line(`M${-45 - paw * 10} -6v5M${-39 - paw * 10} -5v5M17 -3v5M24 -3v5`, '#5e57a8', 1.8),
 ]
 const BENCH: Shape[] = [both(box(-34, -26, 68, 7, 3), '#c9a3d9', '#9a77b0', 1.4), line('M-26 -19V0M26 -19V0', '#9a77b0', 4)]
 
@@ -103,16 +112,14 @@ const COMET = (sx: number): Shape[] => {
 }
 const combAnt: Track = [[0, WAIT], [0.45, 112], [0.62, 136, 0, { hop: 26 }], [0.95, 186], [1.12, 208, 0, { hop: 26 }], [1.45, 236], [1.62, 258, 0, { hop: 26 }], [2.0, 280], [2.45, 338, 0, { hop: 74 }], [2.95, END]]
 const combSnail: Track = [[0, FOLLOW], [0.55, 70], [0.72, 92, 0, { hop: 20 }], [1.05, 140], [1.22, 160, 0, { hop: 20 }], [1.55, 192], [1.72, 210, 0, { hop: 20 }], [2.05, 228], [2.5, 286, 0, { hop: 62 }], [2.7, REST], [2.95, REST]]
-const combFrog = behind(combSnail)
 
 /* ---------- 5. The sheep count the friends ---------- */
 
 const FENCE: Shape[] = [line('M-16 -19H16M-16 -8H16', '#e0a66a', 5), both('M-20 2V-21L-16 -27L-12 -21V2Z', '#f0bd82', '#c98a4e', 1.8), both('M12 2V-21L16 -27L20 -21V2Z', '#f0bd82', '#c98a4e', 1.8)]
 const countAnt: Track = [[0, WAIT], [0.45, 158], [0.75, 226, 0, { hop: 48 }], [2.95, END]]
 const countSnail: Track = [[0, FOLLOW], [1.15, 160], [1.5, 224, 0, { hop: 42 }], [2.95, REST]]
-const countFrog: Track = [[0, TAIL], [1.55, 150], [1.95, 232, 0, { hop: 58 }], [2.95, BACK]]
-const COUNT = ['Один…', 'Два…', 'Три…', 'Чотири…']
-const COUNT_AT = [0.6, 1.05, 1.35, 1.8]
+const COUNT = ['Один…', 'Два…', 'Клубочок…']
+const COUNT_AT = [0.6, 1.3, 1.65]
 const asleep = (t: number) => t > 2.05
 
 /* ---------- 6. The planet with a ring ---------- */
@@ -130,7 +137,6 @@ const onRing = (from: number, u0: number, u1: number, to: number, hop: number, l
 }
 const ringAnt = onRing(WAIT, 0.3, 0.95, END, 16, 0)
 const ringSnail = onRing(FOLLOW, 0.17, 0.85, REST, 12, 0.05)
-const ringFrog = onRing(TAIL, 0.03, 0.72, BACK, 20, 0.1)
 const ringHalf = (top: boolean, turn: number): Shape[] => {
   const d = `M${RING.x - RING.rx} ${RING.y}A${RING.rx} ${RING.ry} 0 0 ${top ? 1 : 0} ${RING.x + RING.rx} ${RING.y}`
   const marks = Array.from({ length: 8 }, (_, i) => {
@@ -143,39 +149,25 @@ const ringHalf = (top: boolean, turn: number): Shape[] => {
 /** The tiny gardener walks on the planet and waters one flower in the shade */
 const GARDENER: Shape[] = [fill(oval(0, -6, 4.6, 5.4), '#ffb36b'), fill(oval(0, -14, 4), '#ffe0c4'), fill(oval(1.5, -14.5, 0.9), INK), both('M4 -8h6l2 -3', 'none', '#8fd1f2', 1.6)]
 
-/* ---------- 7. The path that listens ---------- */
+/* ---------- 7. The path in the dark ---------- */
 
 const STONES = [116, 148, 180, 212]
-/** Somebody looks back at Кумка; the friends look away so she can sing */
-const away = (path: Key[]): Track => (t) => {
-  const p = poseAt(path, t)
-  return { ...p, face: t > 1.05 && t < 1.85 ? -1 : 1 }
-}
-const listenFrog: Track = (t) => {
-  const p = poseAt([[0, TAIL], [0.4, 80, 0, { hop: 50 }], [0.6, 116, -4, { hop: 14 }], [1.15, 116, -4], [1.32, 148, -4, { hop: 14 }], [1.5, 180, -4, { hop: 14 }], [1.68, 212, -4, { hop: 14 }], [1.95, 264, 0, { hop: 18 }], [2.95, BACK]], t)
-  return { ...p, face: t > 0.75 && t < 1.0 ? -1 : 1 }
-}
-const listenAnt = away([[0, WAIT], [0.3, 60], [1.9, 60], [2.04, 116, -4, { hop: 14 }], [2.16, 148, -4, { hop: 12 }], [2.28, 180, -4, { hop: 12 }], [2.4, 212, -4, { hop: 12 }], [2.62, 300, 0, { hop: 40 }], [2.95, END]])
-const listenSnail = away([[0, FOLLOW], [0.3, 20], [1.9, 20], [2.15, 116, -4, { hop: 10 }], [2.3, 148, -4, { hop: 10 }], [2.45, 180, -4, { hop: 10 }], [2.6, 212, -4, { hop: 10 }], [2.8, 280, 0, { hop: 30 }], [2.95, REST]])
-/** How bright each stone is */
-const stone = (i: number, t: number) => {
-  const first = i === 0 ? ramp(t, 0.55, 0.7) * (1 - 0.8 * pulse(t, 0.75, 1.2)) : 0
-  const later = [1.3, 1.48, 1.66][i - 1]
-  return i === 0 ? first : ramp(t, later! - 0.06, later! + 0.08)
-}
-const humming = (t: number) => (t > 0.4 && t < 0.78) || (t > 1.12 && t < 2.1)
+/** He goes first, and every stone he has touched stays alight for the one who comes after him */
+const TOUCHED = [0.72, 0.98, 1.24, 1.5]
+const darkAnt: Track = [[0, WAIT], [0.25, 52, 0, { r: 8 }], [0.5, 52, 0, { r: 0 }], [1.05, 58], [1.3, 116, -4, { hop: 14 }], [1.5, 148, -4, { hop: 12 }], [1.7, 180, -4, { hop: 12 }], [1.9, 212, -4, { hop: 12 }], [2.2, 300, 0, { hop: 34 }], [2.95, END]]
+const darkSnail: Track = [[0, FOLLOW], [0.5, 86], ...STONES.map((x, i): Key => [TOUCHED[i]!, x, -4, { hop: 10 }]), [1.85, 264, 0, { hop: 16 }], [2.4, 300], [2.95, REST]]
+const stone = (i: number, t: number) => ramp(t, TOUCHED[i]! - 0.04, TOUCHED[i]! + 0.12)
 
-/* ---------- 8. «Oh, don't look!» ---------- */
+/* ---------- 8. Somebody giggles ---------- */
 
 const hideAnt: Track = [[0, WAIT], [0.8, 112], [1.25, 120], [2.95, END]]
 const hideSnail: Track = [[0, FOLLOW], [0.85, 70], [1.3, 76], [2.78, REST], [2.95, REST]]
-const hideFrog = behind(hideSnail, 0.15)
-const peek = (t: number, w: number) => (t === 0 ? 0.35 + Math.sin(w * 0.7) * 0.2 : 0.5 + 0.5 * ramp(t, 0.1, 0.6) - ramp(t, 0.85, 1.15))
+const peeks = (t: number, w: number) => (t === 0 ? 0.35 + Math.sin(w * 0.7) * 0.2 : 0.5 + 0.5 * ramp(t, 0.1, 0.6) - ramp(t, 0.85, 1.15))
 const dark = (t: number) => ramp(t, 1.0, 1.4) * (1 - ramp(t, 2.5, 2.95))
-/** The Moon: round, warm and shy; `peek` — how much of the face is out */
-const MOON = (mood: 'shy' | 'happy' | 'calm', eyes = 2): Shape[] => [
-  both(oval(0, 0, 52), '#fff3c4', '#f0d27a', 3), fill(`${oval(-24, 22, 7)}${oval(28, -24, 6)}${oval(16, 34, 4)}`, '#f7e2a2'),
-  ...(mood === 'happy' ? [line(`M-26 -10q6 -7 12 0${eyes > 1 ? 'M12 -10q6 -7 12 0' : ''}`, INK, 3)] : [fill(`${oval(-20, mood === 'shy' ? -6 : -10, 4, 5)}${eyes > 1 ? oval(18, mood === 'shy' ? -6 : -10, 4, 5) : ''}`, INK)]),
+/** The Moon: round and warm */
+export const MOON = (mood: 'shy' | 'happy' | 'calm', eyes = 2): Shape[] => [
+  both(oval(0, 0, 52), '#fff3c4', '#f0d27a', 3), fill('M-40 28Q-8 58 36 34Q48 22 51 4Q46 44 4 52Q-26 50 -40 28Z', '#f3d98e', 0.6), both(`${oval(-24, 24, 7)}${oval(28, -26, 6)}${oval(14, 36, 4)}${oval(-30, -28, 4)}`, '#f7e2a2', '#ecd08a', 1.2),
+  ...(mood === 'happy' ? [line(`M-26 -10q6 -7 12 0${eyes > 1 ? 'M12 -10q6 -7 12 0' : ''}`, INK, 3)] : [fill(`${oval(-20, mood === 'shy' ? -6 : -10, 4, 5)}${eyes > 1 ? oval(18, mood === 'shy' ? -6 : -10, 4, 5) : ''}`, INK), fill(`${oval(-18.5, mood === 'shy' ? -8 : -12, 1.6)}${eyes > 1 ? oval(19.5, mood === 'shy' ? -8 : -12, 1.6) : ''}`, '#fff')]),
   fill(`${oval(-30, 8, 10, 6)}${eyes > 1 ? oval(30, 8, 10, 6) : ''}`, '#ffb3b3', 0.7),
   ...(mood === 'shy' ? [line('M-6 14q6 -3 12 0', INK, 2.6)] : [line('M-12 12q12 12 24 0', INK, 3)]),
 ]
@@ -187,7 +179,7 @@ export const STARWAY = {
     still: [0.7, 2.4],
     wind: [1.0, 2.2],
     look: [[0, WAIT], [0.7, 150], [2.3, 300], [2.95, END]],
-    friend: trio(pair(storkSnail), storkFrog),
+    friend: snail(storkSnail),
     back: (t, w) => {
       const s = storkAt(t)
       const fly = t > 0.85 && t < 2.3
@@ -203,7 +195,7 @@ export const STARWAY = {
     },
     front: t => [
       ...lights.flatMap((p, i) => (litAt[i]! > 0 ? shout(i === 3 ? 'Дзинь!' : 'дзинь', p.x, p.y - 16, t, litAt[i]!, i === 3 ? GOLD : '#fff', i === 3 ? 18 : 14) : [])),
-      ...shout('Сідайте рядком!', 140, 70, t, 0.3, PINK, 18), ...shout('Ой, кривенька…', 280, 150, t, 1.95, SKY, 16), ...puff(300, G, t, 2.55, 9, C.f),
+      ...shout('Сідайте!', 140, 70, t, 0.3, PINK, 18), ...shout('Ой, кривенька…', 280, 150, t, 1.95, SKY, 16), ...puff(300, G, t, 2.55, 9, C.f),
     ],
   },
   dipper: {
@@ -212,10 +204,8 @@ export const STARWAY = {
     hero: cartAnt,
     still: [1.15, 2.35],
     look: [[0, WAIT], [1.1, 150], [2.35, 320], [2.95, END]],
-    friend: trio(flier(cartSnail, 0.25, 1.4, (t) => {
-      const p = along(thread(t))
-      return { x: 120 + p.x, y: p.y - 14, face: 1 }
-    }), cartFrog),
+    // Крапка is a guest here: only she can fly from star to star
+    friend: [snail(cartSnail), { who: 'ladybug', track: dotThread }],
     back: (t, w) => {
       const x = cartX(t)
       const k = t === 0 ? 0 : thread(t)
@@ -237,7 +227,7 @@ export const STARWAY = {
       return [
         ...(t > 1.0 ? [{ o: ramp(t, 1.0, 1.15), art: [line(`M${x} ${G}H${x + 96}`, SILVER, 2.6), fill(`${oval(x, G, 3)}${oval(x + 96, G, 3)}`, STAR_ON)] }] : []),
         ...[0.45, 0.6, 0.75, 0.9].flatMap((at, i) => shout(['ля', 'ля', 'ді', 'дон'][i]!, 120 + DIPPER[i + 2]!.x, G + DIPPER[i + 2]!.y - 20, t, at, '#fff', 14)),
-        ...shout('Віз!', 170, 120, t, 1.05, GOLD, 26), ...shout('Рип-рип', 230, 140, t, 1.6, SILVER, 18),
+        ...shout('Віз!', 170, 120, t, 1.05, GOLD, 26), ...shout('Рип-рип', 230, 140, t, 1.6, SILVER, 18), ...shout('Щасливо!', 110, 84, t, 1.75, PINK, 20),
       ]
     },
   },
@@ -245,7 +235,7 @@ export const STARWAY = {
     seconds: 2.95,
     hero: catAnt,
     still: [0.7, 2.3],
-    friend: trio(pair(catSnail), catFrog),
+    friend: snail(catSnail),
     back: (t, w) => {
       const x = pull(t)
       const cover = ramp(t, 2.3, 2.75)
@@ -266,7 +256,7 @@ export const STARWAY = {
     seconds: 2.95,
     hero: combAnt,
     wind: [2.05, 2.5],
-    friend: trio(pair(combSnail), combFrog),
+    friend: snail(combSnail),
     back: (t, w) => [
       { x: HEAD.x, y: HEAD.y + Math.sin(w * 1.1) * 4, art: COMET(sweepAt(t, w)) },
       ...Array.from({ length: 10 }, (_, i) => ({ x: 100 + ((i * 47 + (t === 0 ? w * 20 : t * 60)) % 220), y: G - 3 - (i % 3) * 3, art: [fill(oval(0, 0, 1.6 + (i % 2)), STAR_ON, 0.8)] })),
@@ -284,7 +274,7 @@ export const STARWAY = {
   sheep: {
     seconds: 2.95,
     hero: countAnt,
-    friend: trio(flier(countSnail, 0.8, 1.75, [[0.8, 160, -40], [1.05, 196, -66], [1.35, 236, -34], [1.75, 236, -34]]), countFrog),
+    friend: snail(countSnail),
     back: (t, w) => [
       { x: 190, y: G - 2, s: 1.3, art: FENCE },
       ...[[132, 0.45, 1], [256, 0.5, -1], [300, 0.35, -1]].map(([x, wool, side], i) => ({ x: x!, y: G + 4 + Math.sin(w * 1.1 + i) * (asleep(t) ? 1.5 : 0), s: 0.8, flip: side! < 0, art: SHEEP(wool!, asleep(t) ? 'asleep' : t > 0 ? 'wow' : 'calm', 0, true) })),
@@ -302,7 +292,7 @@ export const STARWAY = {
     hole: [96, 250],
     hero: ringAnt,
     still: [1.25, 2.3],
-    friend: trio(pair(ringSnail), ringFrog),
+    friend: snail(ringSnail),
     back: (t, w) => {
       const turn = w * 0.6 + t * 2.4
       const g = -Math.PI / 2 + Math.sin(w * 0.5) * 0.5
@@ -318,11 +308,11 @@ export const STARWAY = {
     },
     front: t => [...shout('Біжимо!', 140, 110, t, 0.6, PINK, 20), ...shout('А ми стоїмо…', 190, 90, t, 0.9, SKY, 18), ...shout('Не біжіть', 120, 120, t, 1.18, GOLD, 22), ...shout('Ву-у-у', 200, 70, t, 1.6, '#d9b8f0', 20)],
   },
-  listen: {
+  touch: {
     seconds: 2.95,
     hole: [100, 244],
-    hero: listenAnt,
-    friend: trio(pair(listenSnail), listenFrog),
+    hero: darkAnt,
+    friend: snail(darkSnail),
     back: (t, w) => [
       below(100, 244),
       ...STONES.map((x, i) => {
@@ -330,28 +320,21 @@ export const STARWAY = {
         return { x, y: G - 4 + Math.sin(w + i) * 1.2, art: [...(k > 0 ? [fill(oval(0, 0, 26 * k), 'glow')] : []), both(oval(0, 4, 15, 6), k > 0.3 ? '#fff3c4' : '#5c568f', k > 0.3 ? '#ffe48a' : '#7a74b0', 1.6)] }
       }),
     ],
-    front: (t) => {
-      const f = poseAt(listenFrog, t)
-      const a = poseAt(listenAnt, t)
-      return [
-        { o: 0.35 * ramp(t, 0.05, 0.3) * (1 - ramp(t, 2.5, 2.95)), art: [fill('M-500 -300H900V600H-500Z', '#1f1b40')] },
-        ...STONES.map((x, i) => ({ x, y: G - 1, o: t === 0 ? 0 : stone(i, t) * 0.9, art: [fill(oval(0, 0, 14, 5), '#fff3c4')] })),
-        ...(humming(t) ? [0, 1].map(i => ({ x: f.x + 10 + i * 12, y: G + f.y - 64 - ((t * 30 + i * 12) % 22), o: 0.9, art: [{ text: i ? '♫' : '♪', size: 16, f: '#c8f2d8' } satisfies Shape] })) : []),
-        // the ant tries very hard not to look: the antennae tremble
-        ...(t > 1.1 && t < 1.85 ? [{ x: a.x - 6, y: G - 44, o: 0.8, art: [line(`M-6 0q${Math.sin(t * 60) * 3} -4 0 -8M6 0q${-Math.sin(t * 60) * 3} -4 0 -8`, '#fff', 1.6)] }] : []),
-        ...shout('Ой…', 120, 120, t, 0.8, PINK, 20), ...shout('Ми не дивимось!', 70, 100, t, 1.05, GOLD, 18), ...shout('Ля-ля…', 180, 100, t, 1.3, '#c8f2d8', 20),
-      ]
-    },
+    front: t => [
+      { o: 0.3 * ramp(t, 0.05, 0.3) * (1 - ramp(t, 2.5, 2.95)), art: [fill('M-500 -300H900V600H-500Z', '#1f1b40')] },
+      ...STONES.map((x, i) => ({ x, y: G - 1, o: t === 0 ? 0 : stone(i, t) * 0.9, art: [fill(oval(0, 0, 14, 5), '#fff3c4')] })),
+      ...shout('Нічого не видно…', 90, 96, t, 0.15, '#fff', 20), ...shout('Я світитиму', 130, 74, t, 0.75, '#b9e9ff', 22), ...STONES.flatMap((x, i) => shout('дзинь', x, 130 - i * 6, t, TOUCHED[i]!, '#fff3c4', 15)), ...shout('Бачу!', 230, 84, t, 1.75, GOLD, 24),
+    ],
   },
   peek: {
     seconds: 2.95,
     hero: hideAnt,
-    friend: trio(pair(hideSnail), hideFrog),
-    wear: (t, w) => (t > 1.1 ? scarf(poseAt(hideAnt, t), poseAt(perch(hideSnail), t), poseAt(hideSnail, t), w, 0.2) : []),
+    friend: snail(hideSnail),
+    wear: (t, w) => (t > 1.1 ? scarf(poseAt(hideAnt, t), undefined, poseAt(hideSnail, t), w, 0.2) : []),
     back: (t, w) => {
-      const k = peek(t, w)
+      const k = peeks(t, w)
       return [
-        { x: 330, y: G - 62 - 80 * k, art: MOON('shy', 1) },
+        { x: 330, y: G - 62 - 80 * k, r: Math.sin((t || w) * 9) * 2, art: [...MOON('happy'), ...[-24, 14, 52].flatMap((tilt, i) => loop(0, [-14, 6, 20][i]!, 52, [12, 16, 10][i]!, { half: true, tilt, flow: i * 13, w: 3.4 }))] },
         { x: 316, y: G - 6, art: cumulus(240, 130, '#4b4690', '#36326e') },
       ]
     },
@@ -359,63 +342,23 @@ export const STARWAY = {
       const d = dark(t)
       return [
         ...(d ? [{ x: mix(520, 200, d), y: G - 30, o: 0.9 * d, art: cumulus(420, 180, '#3c3778', '#2f2a6e') }, { o: d * 0.45, art: [fill('M-500 -300H900V600H-500Z', '#1f1b40')] }] : []),
-        ...shout('Хто там?', 220, 110, t, 0.35, SKY, 18), ...shout('Ой, не дивіться!', 320, 60, t, 0.9, '#fff3c4', 20), ...shout('Тримайтеся за шарф', 180, 90, t, 1.5, PINK, 16),
+        ...shout('Хто там?', 220, 110, t, 0.35, SKY, 18), ...shout('Хі-хі… лоскотно!', 316, 60, t, 0.85, '#fff3c4', 21), ...shout('Тримайся за шарф', 180, 90, t, 1.5, PINK, 18),
         ...(d > 0.5 ? [0, 1, 2, 3].map(i => ({ x: 150 + i * 40, y: G + 14, o: pulse(t, 1.5 + i * 0.25, 1.9 + i * 0.25), art: [{ text: 'туп', size: 11, f: '#c9c5d8' } satisfies Shape] })) : []),
       ]
     },
   },
 } satisfies Record<string, Obstacle>
 
-/* ---------- The finale: the shy Moon ---------- */
-
-const hero7: Track = [[0, WAIT], [1.0, 140], [2.0, 140], [2.3, 140, 0, { hop: 8 }], [4.2, 140], [4.6, 160, 0, { s: 0.9 }], [11, 160, 0, { s: 0.9 }]]
-const snail7: Track = [[0, FOLLOW], [1.1, 100], [4.3, 100], [4.8, 124], [11, 124]]
-const frog7: Track = [[0, TAIL], [1.3, 200, 0, { hop: 30, hops: 2 }], [11, 200]]
-const moonY = (t: number) => G - 150 + 22 * ramp(t, 2, 2.6) - 30 * ramp(t, 6.5, 7.1) - 42 * ramp(t, 7.8, 8.6)
-const night7 = (t: number) => 0.3 * (1 - ramp(t, 6.6, 8.6))
-export const moonFinale: Finale = {
-  night: night7,
-  hero: hero7,
-  friend: [...pair(snail7), { who: 'frog', track: frog7 } satisfies FinaleFriend],
-  back: (t) => {
-    const k = ramp(t, 8.4, 9.4)
-    const fly = ramp(t, 9.0, 10.8)
-    return [
-      ...(k ? [{ x: 350, y: moonY(t), o: k, art: [fill(oval(0, 0, 160), 'glow')] }] : []),
-      // far away: the castle with weathervanes, and somebody hums the tune from there
-      { x: 460, y: G - 48, s: 0.5, o: 0.4 + k * 0.6, art: [fill('M-50 0V-60L-40 -80L-30 -60V-20H-10V-90L0 -116L10 -90V-20H30V-60L40 -80L50 -60V0Z', '#5c568f'), fill(`${box(-3, -76, 6, 9, 2)}${box(-43, -50, 6, 8, 2)}${box(37, -50, 6, 8, 2)}`, '#ffe48a', 0.4 + k * 0.6), line('M0 -116V-130M-40 -80V-90M40 -80V-90', '#5c568f', 2)] },
-      ...(fly && fly < 1 ? [{ x: mix(170, 450, fly), y: mix(60, 140, fly) + Math.sin(t * 4) * 8, r: Math.sin(t * 5) * 14, o: Math.sin(fly * Math.PI), art: LETTER }] : []),
-      { x: 350, y: moonY(t), r: t < 2 ? Math.sin(t * 3) * 4 : 0, art: MOON(t < 7.8 ? 'shy' : t < 8.3 ? 'calm' : 'happy', t > 6.5 && t < 7.4 ? 1 : 2) },
-      { x: 350, y: G - 12, art: cumulus(240, 150, '#4b4690', '#36326e') },
-    ]
-  },
-  front: (t) => {
-    const f = poseAt(frog7, t)
-    const sway = ramp(t, 8.4, 9)
-    return [
-      // the little stars sway to the song
-      ...[[60, 30], [130, 56], [230, 24], [300, 48], [420, 30]].map(([x, y], i) => ({ x: x!, y: y!, r: Math.sin(t * 3 + i) * 18 * sway, art: STAR(6, 0.3 + ramp(t, 7.2 + i * 0.2, 7.6 + i * 0.2) * 0.7) })),
-      ...(t > 4.8 && t < 9
-        ? [0, 1, 2].map((i) => {
-            const k = (t * 0.5 + i / 3) % 1
-            return { x: f.x + 16 + k * 90, y: G - 74 - k * 50 + Math.sin(k * 8 + i) * 8, o: Math.sin(k * Math.PI), art: [{ text: i % 2 ? '♫' : '♪', size: 20, f: ['#c8f2d8', '#fff3c4', PINK][i]! } satisfies Shape] }
-          })
-        : []),
-      ...shout('Вийду — і всі дивитимуться!', 330, 60, t, 0.4, '#fff3c4', 16), ...shout('Геть усі!', 340, 84, t, 1.3, '#fff3c4', 20),
-      ...shout('Як же так?', 150, 110, t, 2.2, GOLD, 18), ...shout('Я теж так боюся', 210, 96, t, 2.9, '#c8f2d8', 18), ...shout('Ми послухаємо', 140, 104, t, 4.1, PINK, 18),
-      ...shout('Ля-ля-ля…', 230, 90, t, 5.2, '#c8f2d8', 22), ...shout('Привіт!', 350, 40, t, 8.6, '#fff3c4', 26), ...shout('у-у-ля-ля…', 440, 120, t, 9.8, '#a9b4e8', 14),
-    ]
-  },
-}
+/* ---------- The place ---------- */
 
 export const STARWAY_ROOM: Room = {
   wall: '#2d2a6e', sky: ['#17143f', '#2d2a6e', '#5a4f9c'], stripe: '', floor: C.f, board: '#e4dfff', pit: '#24205a', dusk: 0.04,
   far: (c, w): Item[] => [
     ...Array.from({ length: 26 }, (_, i) => ({ x: ((i * 97 - c * 0.02) % 520 + 520) % 520 - 20, y: 14 + (i * 41) % 120, o: 0.5 + Math.sin(w * 1.4 + i * 1.9) * 0.4, art: [fill(i % 6 ? oval(0, 0, 1.2 + (i % 3) * 0.6) : starPath(4), i % 4 ? '#fff6d6' : '#bfe3ff')] })),
-    ...banks(c, [[0.18, G - 28, 1, '#3e3a85', '#4f4a99'], [0.36, G - 6, 0.9, '#504a9e', '#625cb0']]),
+    ...banks(c, [[0.18, G - 28, 1, '#3e3a85', '#4f4a99']]), ...PLACES.starway.far(c, w), ...banks(c, [[0.36, G + 6, 0.7, '#504a9e', '#625cb0']]),
   ],
   decor: i => [
-    ...softFloor(C.f, C.shade)(i),
+    ...softFloor(C.f, C.shade)(i), ...PLACES.starway.ground(i),
     // the street is a path of star dust
     ...Array.from({ length: 7 }, (_, j) => ({ x: 20 + j * 46 + (i % 3) * 6, y: G + 8 + (j % 3) * 7, art: [fill(j % 3 ? oval(0, 0, 1.6) : starPath(3), STAR_ON, 0.75)] })),
   ],

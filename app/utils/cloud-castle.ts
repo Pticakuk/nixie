@@ -1,20 +1,18 @@
-import type { Finale, FinaleFriend, Obstacle, Room } from './run'
+import type { Obstacle, Room } from './run'
 import type { Item, Key, Shape, Track } from './stage'
-import { LETTER, PANDA, SHEEP, STORK, banks, behind, flier, mix, puff, pulse, softFloor, starPath, trio, under } from './cloud-kit'
-import { CACTLING } from './desert-morning'
-import { GOLD, INK, pair } from './desert-kit'
-import { BUNNY } from './forest-kit/animals'
-import { BEAR_UP } from './forest-night'
-import { bigLantern } from './house'
-import { FOLLOW, SLOT, TAIL, WAIT, shout } from './run'
-import { windy } from './sky'
+import { banks, mix, pulse, softFloor, starPath, under } from './cloud-kit'
+import { GOLD, INK } from './desert-kit'
+import { HOME } from './cloud-tale/friends'
+import { WIND } from './cloud-tale/wind'
+import { snail } from './forest-night'
+import { FOLLOW, SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
+import { PLACES } from './cloud-tale/places'
 
-/** The cloud city, lesson 8 (docs/worlds/clouds.md): night, the castle of the Wind. The finale: the Wind only wanted to come to the party */
+/** The cloud city, lesson 8 (docs/worlds/clouds.md): night, the house with the weathervanes: somebody little lives there */
 const G = STAGE.ground
 const END = WAIT + SLOT
 const REST = FOLLOW + SLOT
-const BACK = TAIL + SLOT
 const C = { f: '#cfd0f2', edge: '#9d9fd6', shade: '#a9abdc', deep: '#8f91c8' }
 const below = (a: number, b: number) => under(a, b, C.deep, '#7073b4')
 const STONE = { f: '#8a86c4', edge: '#6a66a6', light: '#a9a5dc' }
@@ -55,25 +53,22 @@ const vaneTurn = (i: number, t: number, w: number) => {
   return { flip: dir < 0, r: (t === 0 || agree < 0.5 ? Math.sin(w * 2 + i * 1.7) * 14 : 0) }
 }
 const opening = (t: number) => ramp(t, 1.75, 2.05)
-const vaneAnt: Track = [[0, WAIT], [0.4, 140], [1.9, 140], [2.95, END]]
-const vaneSnail: Track = [[0, FOLLOW], [0.5, 100], [2.0, 100], [2.82, REST], [2.95, REST]]
-const vaneFrog = behind(vaneSnail, 0.1)
+/** The threshold is a lever: the ant is too light for it, the snail is not */
+const pressed = (t: number) => 7 * ramp(t, 0.78, 0.98)
+const vaneAnt: Track = [[0, WAIT], [0.34, 104, -9, { hop: 14 }], [0.5, 104, -9, { hop: 9 }], [0.62, 142, 0, { hop: 10 }], [1.95, 142], [2.95, END]]
+const vaneSnail: Track = t => (t < 0.78 ? poseAt([[0, FOLLOW], [0.55, 66], [0.78, 98, -9, { hop: 7 }]], t) : t < 2.05 ? { x: 98, y: -9 + pressed(t), moving: false } : poseAt([[2.05, 98, -2], [2.2, 120], [2.82, REST], [2.95, REST]], t))
 
-/* ---------- 2. The panda holds the bridge ---------- */
+/* ---------- 2. The bridge that swings ---------- */
 
-const sway = (t: number, w: number) => (t === 0 ? Math.sin(w * 2.2) * 9 : Math.sin(t * 7) * 12 * (1 - ramp(t, 0.6, 0.85)))
+/** It swings until he who is heavy stands in the middle of it */
+const sway = (t: number, w: number) => (t === 0 ? Math.sin(w * 2.2) * 9 : Math.sin(t * 7) * 12 * (1 - ramp(t, 0.75, 1.1)))
 const bridgeY = (x: number, t: number, w = 0) => (x <= 100 || x >= 250 ? 0 : Math.sin(((x - 100) / 150) * Math.PI) * (14 + sway(t, w)))
 const onBridge = (path: Key[]): Track => (t) => {
   const p = poseAt(path, t)
   return { ...p, y: p.y + bridgeY(p.x, t), r: (Math.atan2(bridgeY(p.x + 4, t) - bridgeY(p.x - 4, t), 8) * 180) / Math.PI }
 }
-const bridgeAnt = onBridge([[0, WAIT], [0.85, 90], [2.0, 300], [2.95, END]])
-const bridgeSnail = onBridge([[0, FOLLOW], [0.9, 70], [2.55, 290], [2.95, REST]])
-const bridgeFrog: Track = (t) => {
-  const p = poseAt([[0, TAIL], [1.0, 60], [1.3, 150, 0, { hop: 24 }], [1.6, 220, 0, { hop: 24 }], [1.95, 264, 0, { hop: 20 }], [2.95, BACK]], t)
-  return { ...p, y: p.y + bridgeY(p.x, t) }
-}
-const FLAGS: Shape[] = [both('M-14 0L-16 -12H16L14 0Z', '#e0b04a', '#b98632', 1.4), line('M-6 -12V-28M4 -12V-26', '#b98632', 1.4), fill('M-6 -28L4 -24L-6 -21ZM4 -26L14 -22L4 -19Z', '#ff8f9c')]
+const bridgeAnt = onBridge([[0, WAIT], [0.25, 58, 0, { hop: 12 }], [0.7, 58], [1.2, 60], [1.5, 128], [1.95, 226, 0, { hop: 56 }], [2.3, 306], [2.95, END]])
+const bridgeSnail = onBridge([[0, FOLLOW], [0.95, 172], [2.0, 174], [2.8, REST], [2.95, REST]])
 
 /* ---------- 3. The room of lost things ---------- */
 
@@ -91,7 +86,6 @@ const LEAF_HOME = { x: 214, y: G - 82 }
 const LEAF: Shape[] = [both('M0 4Q-15 -4 -12 -20Q-6 -30 0 -32Q6 -30 12 -20Q15 -4 0 4Z', '#7ccf7a', '#4f9f5a', 1.6), line('M0 4V-26M0 -10L-6 -16M0 -16L6 -22', '#4f9f5a', 1.4)]
 const lostAnt: Track = [[0, WAIT], [1.1, 214], [1.95, 216], [2.95, END]]
 const lostSnail: Track = [[0, FOLLOW], [2.72, REST], [2.95, REST]]
-const lostFrog = behind(lostSnail, 0.2)
 
 /* ---------- 4. The doors in the draught ---------- */
 
@@ -104,7 +98,6 @@ const DOOR = (k: number): Shape[] => [
 ]
 const doorAnt: Track = [[0, WAIT], [0.35, 70], [0.55, 70], [1.25, 250], [2.95, END]]
 const doorSnail: Track = [[0, FOLLOW], [0.6, 56], [2.3, 240], [2.95, REST]]
-const doorFrog: Track = [[0, TAIL], [0.85, 40], [1.15, 120, 0, { hop: 20 }], [1.45, 190, 0, { hop: 20 }], [1.75, 252, 0, { hop: 20 }], [2.95, BACK]]
 
 /* ---------- 5. The umbrella ladder ---------- */
 
@@ -116,13 +109,10 @@ const UMBRELLA = (i: number): Shape[] => [
   both('M-30 0Q-28 -28 0 -30Q28 -28 30 0Q25 -5 20 0Q15 -5 10 0Q5 -5 0 0Q-5 -5 -10 0Q-15 -5 -20 0Q-25 -5 -30 0Z', RAINBOW[i]!, '#fff', 1.8),
   fill('M-20 -1Q-19 -24 -10 -28L-4 -29Q-12 -22 -10 0Q-15 -5 -20 -1ZM0 0Q0 -24 4 -29L12 -27Q8 -18 10 0Q5 -5 0 0Z', RAINBOW[(i + 2) % 6]!, 0.8),
 ]
-const tip = (t: number) => 80 * ramp(t, 1.12, 1.3) * (1 - ramp(t, 1.45, 1.8))
-const climb = (first: number, step: number, to: number, from: number, start: number, hop: number): Track => [
-  [0, from], [first - 0.2, start], ...UMBRELLAS.map((u, i): Key => [first + i * step, u.x, u.y, { hop }]), [first + 4 * step + 0.05, to - 12, 0, { hop }], [2.95, to],
-]
-const umbrellaFrog: Track = [[0, TAIL], [0.3, 96, 0, { hop: 40 }], [0.5, 118, -30, { hop: 20 }], [0.7, 156, -62, { hop: 24 }], [0.9, 196, -86, { hop: 24 }], [1.1, 232, -54, { hop: 20 }], [1.32, 262, 0, { hop: 24 }], [2.95, BACK]]
-const umbrellaAnt = climb(1.5, 0.2, END, WAIT, 96, 22)
-const umbrellaSnail = climb(1.75, 0.22, REST, FOLLOW, 80, 16)
+/** The last one turns over under the ant; then the snail sits down on it, and it stands straight */
+const tip = (t: number) => 40 * ramp(t, 0.96, 1.16) * (1 - ramp(t, 1.5, 1.72))
+const umbrellaAnt: Track = [[0, WAIT], [0.2, 92], [0.38, 118, -30, { hop: 20 }], [0.56, 156, -62, { hop: 24 }], [0.74, 196, -86, { hop: 24 }], [0.94, 232, -54, { hop: 18 }], [1.0, 232, -54], [1.2, 262, -26, { r: 26 }], [1.52, 262, -26, { r: 26 }], [1.72, 250, -30, { r: 0 }], [2.1, 328, 0, { hop: 34 }], [2.95, END]]
+const umbrellaSnail: Track = [[0, FOLLOW], [0.5, 84], [0.72, 118, -30, { hop: 16 }], [0.98, 156, -62, { hop: 16 }], [1.24, 196, -86, { hop: 16 }], [1.5, 228, -54, { hop: 14 }], [2.1, 228, -54], [2.45, 294, 0, { hop: 16 }], [2.95, REST]]
 
 /* ---------- 6. The big shadow ---------- */
 
@@ -135,11 +125,9 @@ const BIG_SHADOW = (up: number, wave: number): Shape[] => [
     const y = -84 - up * 24
     return fill(`M${side * 50} -50Q${side * 80} -56 ${x} ${y + 12}L${x + side * 20} ${y + 4}Q${side * 76} -40 ${side * 60} -24Z${oval(x + side * 6, y, 22, 18)}${oval(x - side * 8, y - 16, 7)}${oval(x + side * 4, y - 20, 7)}${oval(x + side * 16, y - 14, 7)}`, SHADE)
   }),
-  fill(box(98 + wave * 8, -102 - up * 24, 22, 15, 2), SHADE),
 ]
 const shadowAnt: Track = [[0, WAIT], [0.45, 150], [1.0, 150], [1.12, 150, 0, { hop: 12 }], [1.26, 150, 0, { hop: 12 }], [2.1, 150], [2.95, END]]
 const shadowSnail: Track = [[0, FOLLOW], [0.5, 110], [2.15, 110], [2.82, REST], [2.95, REST]]
-const shadowFrog = behind(shadowSnail, 0.1)
 const shrink = (t: number) => ramp(t, 1.75, 2.15)
 
 /* ---------- 7. Breathe in, breathe out ---------- */
@@ -152,28 +140,31 @@ const breathing = (path: Key[], sit = false): Track => (t) => {
 }
 const breathAnt = breathing([[0, WAIT], [0.3, 100], [1.9, 104], [2.95, END]])
 const breathSnail = breathing([[0, FOLLOW], [0.3, 60], [1.9, 64], [2.95, REST]], true)
-const breathFrog = breathing([[0, TAIL], [0.3, 22], [1.9, 26], [2.95, BACK]])
 /** Where the air goes now: 1 forward, −1 back */
 const blowing = (t: number, w: number) => (t === 0 ? Math.sin(w * 1.6) : t < 1.4 ? Math.cos(((t - 0.2) / 0.9) * Math.PI * 2) : 1)
 
-/* ---------- 8. A table for one ---------- */
+/* ---------- 8. Somebody little lives here ---------- */
 
-const CUP = (f: string): Shape[] => [both('M-6 -12H6L5 0H-5Z', f, '#fff', 1.4), line('M6 -9q5 0 5 4q0 4 -5 4', '#fff', 1.6)]
-const PLATE: Shape[] = [both(oval(0, 0, 13, 3.6), '#fff', '#c9c5d8', 1.2)]
-const tableAnt: Track = [[0, WAIT], [0.7, 200], [1.2, 200], [2.95, END]]
-const tableSnail: Track = [[0, FOLLOW], [1.1, 160], [1.8, 160], [2.95, REST]]
-const tableFrog: Track = [[0, TAIL], [1.4, 118], [2.05, 118], [2.95, BACK]]
-const CUPS = [{ x: 200, at: 1.0, f: '#ff9f9f' }, { x: 160, at: 1.4, f: '#8fd1f2' }, { x: 176, at: 1.65, f: '#ff6b6b' }, { x: 120, at: 1.9, f: '#9fe0a8' }]
-const TABLE = { from: 80, to: 300, y: G - 42 }
+const smallAnt: Track = [[0, WAIT], [0.35, 104], [0.6, 124, -20, { hop: 20 }], [1.0, 124, -20], [1.2, 160, 0, { hop: 14 }], [1.45, 196], [1.85, 198], [2.95, END]]
+const smallSnail: Track = [[0, FOLLOW], [1.0, 66], [1.4, 72], [2.75, REST], [2.95, REST]]
+const CORAL = '#ff7f6a'
+const TEAL = '#3fb3aa'
+const CHAIR: Shape[] = [both(box(-15, -21, 30, 5, 2), '#e0a66a', '#a86f3c', 1.6), line('M-11 -16V0M11 -16V0', '#a86f3c', 3.6), both(box(-17, -44, 5, 28, 2), '#e0a66a', '#a86f3c', 1.6)]
+const LITTLE_TABLE: Shape[] = [both(box(-22, -30, 44, 5, 2), '#fff', '#b9a6d6', 1.6), line('M-16 -25V0M16 -25V0', '#b9a6d6', 3.6)]
+const LITTLE_CUP: Shape[] = [both('M-6 -11H6L5 0H-5Z', CORAL, '#c9543f', 1.4), line('M-5.500 -7H5.500', '#fff3d6', 2.4), line('M6 -8q5 0 5 3.500q0 3.500 -5 3.500', '#c9543f', 1.6)]
+/** The blanket has the stripes of the thread */
+const LITTLE_BED: Shape[] = [both(box(-36, -42, 6, 42, 3), '#c98a5a', '#8f5f3a', 1.6), both(box(30, -28, 6, 28, 3), '#c98a5a', '#8f5f3a', 1.6), both(box(-30, -16, 60, 9, 2), '#c98a5a', '#8f5f3a', 1.4), both('M-29 -16Q-30 -27 -20 -27Q-10 -27 -10 -16Z', '#fff', '#b9a6d6', 1.6), both('M-14 -9Q-16 -25 2 -25H22Q31 -25 31 -9Z', CORAL, '#c9543f', 1.6), line('M-4 -24V-10M16 -24V-10', '#fff3d6', 5), line('M6 -24V-10M25 -23V-10', TEAL, 5)]
 
 export const WINDHOME = {
   vanes: {
     seconds: 2.95,
     hero: vaneAnt,
-    friend: trio(flier(vaneSnail, 0.2, 1.4, [[0.2, 110, -60], [0.6, 170, -150], [1.0, 200, -196], [1.4, 200, -196]]), vaneFrog),
+    friend: snail(vaneSnail),
     back: (t, w) => {
       const k = opening(t)
       return [
+        // the lever, and the rod that goes from it up to the vanes
+        { art: [line(`M100 ${G + 5}H136V${G - 118}`, '#c99a2b', 2.6)] }, { x: 100, y: G - 9 + pressed(t), art: [both(box(-22, 0, 44, 11, 3), GOLD, '#c99a2b', 1.8), line('M-14 5H14', '#fff', 1.6, 0.7)] },
         { x: 200, y: G, art: [both('M-40 0V-104Q0 -134 40 -104V0Z', '#3e3a76', STONE.edge, 2)] },
         { x: 200 - 20 - 18 * k, y: G, art: [both(box(-20 + 18 * k * 0.6, -100, 40 - 32 * k, 100, 3), '#c98a5a', '#8f5f3a', 1.6)] },
         { x: 200 + 20 + 18 * k, y: G, art: [both(box(-20 + 14 * k, -100, 40 - 32 * k, 100, 3), '#c98a5a', '#8f5f3a', 1.6)] },
@@ -186,37 +177,34 @@ export const WINDHOME = {
       ]
     },
     front: t => [
-      ...shout('Звідки дме?', 150, 90, t, 0.3, SKY, 18), ...shout('Зараз!', 200, 40, t, 1.0, GOLD, 26),
+      ...shout('Легенький…', 116, 104, t, 0.32, SKY, 20), ...shout('А я важкий!', 152, 100, t, 0.84, GOLD, 23),
       ...VANE_X.slice(1).flatMap((x, i) => shout('клац', x, VANE_Y[i + 1]! - 26, t, 1.02 + (i + 1) * 0.07, '#fff', 12)),
-      ...shout('Ой, не туди!', 120, 60, t, 1.2, PINK, 16), ...shout('клац', 140, VANE_Y[0]! - 26, t, 1.6, '#fff', 12), ...shout('Рип…', 200, 120, t, 1.8, '#c98a5a', 20),
+      ...shout('Не туди!', 120, 46, t, 1.2, PINK, 18), ...shout('клац', 140, VANE_Y[0]! - 26, t, 1.6, '#fff', 12), ...shout('Рип…', 200, 120, t, 1.8, '#c98a5a', 20),
     ],
   },
   bridge: {
     seconds: 2.95,
     hole: [100, 250],
     hero: bridgeAnt,
-    friend: trio(pair(bridgeSnail), bridgeFrog),
+    friend: snail(bridgeSnail),
     back: (t, w) => {
       const planks = Array.from({ length: 11 }, (_, i) => 105 + i * 14)
       const y = (x: number) => G + bridgeY(x, t, w)
-      const sits = ramp(t, 0.45, 0.62)
       return [
         below(100, 250),
         { x: 96, y: G, art: [both(box(-5, -34, 10, 36, 2), '#c98a5a', '#8f5f3a', 1.4)] }, { x: 254, y: G, art: [both(box(-5, -34, 10, 36, 2), '#c98a5a', '#8f5f3a', 1.4)] },
         { art: [line(`M96 ${G - 30}Q175 ${G - 30 + 2 * (14 + sway(t, w))} 254 ${G - 30}`, '#d9b98a', 2.4), line(`M100 ${G}Q175 ${G + 2 * (14 + sway(t, w))} 250 ${G}`, '#d9b98a', 2.4)] },
         ...planks.map(x => ({ x, y: y(x) + 2, art: [both(box(-6, -2, 12, 5, 1.5), '#e0b98a', '#b98a5a', 1.2), line('M0 -2V-28', '#d9b98a', 1.2, 0.6)] })),
-        { x: 312, y: G, art: FLAGS },
-        { x: 282, y: G + 4 * sits, s: 0.7, art: PANDA({ mood: t > 0.7 ? 'happy' : 'calm', sit: sits > 0.5 }) },
       ]
     },
-    front: t => [...shout('Гойдається…', 150, 110, t, 0.15, SKY, 18), ...shout('ТУП!', 282, 90, t, 0.6, GOLD, 34), ...shout('Тихо…', 200, 100, t, 1.2, '#fff', 18), ...shout('Я теж на свято!', 300, 70, t, 2.0, PINK, 16), ...puff(282, G, t, 0.6, 7, C.f)],
+    front: t => [...shout('Гойдається…', 150, 110, t, 0.15, SKY, 18), ...shout('Я потримаю', 172, 96, t, 0.85, GOLD, 23), ...shout('Гоп!', 178, 70, t, 1.6, PINK, 28)],
   },
   lost: {
     seconds: 2.95,
     hero: lostAnt,
-    friend: trio(pair(lostSnail), lostFrog),
+    friend: snail(lostSnail),
     back: (t, w) => {
-      const near = [lostAnt, lostSnail, lostFrog].map(tr => poseAt(tr, t).x)
+      const near = [lostAnt, lostSnail].map(tr => poseAt(tr, t).x)
       const lift = (x: number) => near.reduce((m, p) => Math.max(m, 1 - Math.abs(p - x) / 46), 0)
       const k = pulse(t, 1.15, 2.4)
       const leaf = { x: mix(LEAF_HOME.x, 216, k), y: mix(LEAF_HOME.y, G - 78, k) - 10 * k }
@@ -233,12 +221,12 @@ export const WINDHOME = {
         { x: leaf.x, y: leaf.y, r: k * -12, art: LEAF },
       ]
     },
-    front: t => [...shout('Ш-ш-ш…', 120, 110, t, 0.4, SKY, 18), ...shout('Мій листочок!', 216, 80, t, 1.3, '#c8f2d8', 20), ...shout('Усе з квіточками…', 260, 100, t, 2.0, PINK, 16)],
+    front: t => [...shout('Ш-ш-ш…', 120, 110, t, 0.4, SKY, 18), ...shout('Листок із лісу!', 206, 80, t, 1.25, '#c8f2d8', 21), ...shout('Хтось усе беріг…', 250, 100, t, 1.95, PINK, 20)],
   },
   doors: {
     seconds: 2.95,
     hero: doorAnt,
-    friend: trio(pair(doorSnail), doorFrog),
+    friend: snail(doorSnail),
     back: (t, w) => [
       { art: [fill(box(60, G - 120, 200, 120, 4), '#3e3a76')] },
       ...DOORS.map((x, i) => ({ x, y: G, art: DOOR(shut(i, t, w)) })),
@@ -252,17 +240,17 @@ export const WINDHOME = {
     seconds: 2.95,
     hole: [96, 250],
     hero: umbrellaAnt,
-    friend: trio(flier(umbrellaSnail, 1.05, 2.0, [[1.05, 200, -120], [1.3, 236, -96], [2.0, 236, -96]]), umbrellaFrog),
+    friend: snail(umbrellaSnail),
     back: (t, w) => [
       below(96, 250),
       ...UMBRELLAS.map((u, i) => ({ x: u.x, y: G + u.y + 30 + Math.sin((t === 0 ? w : t) * 2 + i) * 2, r: i === 3 ? tip(t) : 0, art: UMBRELLA(i) })),
     ],
-    front: t => [...shout('Вгору!', 130, 110, t, 0.3, '#c8f2d8', 20), ...shout('Ой!', 240, 70, t, 1.15, PINK, 26), ...shout('Тримаємо!', 250, 50, t, 1.35, GOLD, 20), ...shout('Перейшли!', 300, 90, t, 2.5, '#fff', 18)],
+    front: t => [...shout('Вгору!', 130, 110, t, 0.3, '#c8f2d8', 20), ...shout('Ой!', 262, 84, t, 1.02, PINK, 28), ...shout('Тримаю!', 268, 62, t, 1.5, GOLD, 24), ...shout('Перейшли!', 300, 90, t, 2.2, '#fff', 20)],
   },
   shadow: {
     seconds: 2.95,
     hero: shadowAnt,
-    friend: trio(pair(shadowSnail), shadowFrog),
+    friend: snail(shadowSnail),
     back: (t, w) => {
       const up = t === 0 ? 0.6 + Math.sin(w) * 0.2 : 1 - shrink(t)
       const wave = pulse(t, 1.4, 1.8) * Math.sin(t * 18)
@@ -270,15 +258,16 @@ export const WINDHOME = {
       return [
         { x: 200, y: G - 10, art: [fill(box(-120, -180, 240, 180, 20), '#c9c2ee'), line('M-110 -176Q0 -186 110 -176', '#fff', 3, 0.8)] },
         { x: 236, y: G - 14, s: 1 - shrink(t) * 0.7, o: 0.6 * (1 - ramp(t, 2.0, 2.3)), art: BIG_SHADOW(up, wave) },
-        ...(small ? [{ x: mix(250, 290, ramp(t, 2.3, 2.9)), y: G - 50 - ramp(t, 2.4, 2.9) * 40, s: 0.32, o: small * (1 - ramp(t, 2.7, 2.95)), art: windy(t, 'sad') }, { x: mix(266, 306, ramp(t, 2.3, 2.9)), y: G - 40 - ramp(t, 2.4, 2.9) * 40, s: 0.6, o: small * (1 - ramp(t, 2.7, 2.95)), art: LETTER }] : []),
+        // and he who throws it is tiny: off he runs
+        ...(small ? [{ x: mix(252, 420, ramp(t, 2.25, 2.95)), y: G - 10 - Math.abs(Math.sin(t * 16)) * 5, s: 0.5, o: small, art: WIND(t > 2.2 ? 'wow' : 'calm') }] : []),
       ]
     },
-    front: t => [...shout('У-у-у!', 236, 50, t, 0.3, '#c9b8e0', 30), ...shout('Ми теж були звіром!', 150, 110, t, 0.9, GOLD, 16), ...shout('Привіт!', 150, 96, t, 1.15, PINK, 22), ...shout('…привіт', 260, 70, t, 1.6, SKY, 16), ...shout('хлип', 270, 120, t, 2.2, '#c9b8e0', 14)],
+    front: t => [...shout('У-у-у!', 236, 50, t, 0.3, '#c9b8e0', 30), ...shout('Ми теж були звіром!', 150, 110, t, 0.9, GOLD, 16), ...shout('Привіт!', 150, 96, t, 1.15, PINK, 22), ...shout('…привіт', 260, 70, t, 1.6, SKY, 16), ...shout('гик!', 276, 116, t, 2.05, SKY, 20)],
   },
   breath: {
     seconds: 2.95,
     hero: breathAnt,
-    friend: trio(pair(breathSnail), breathFrog),
+    friend: snail(breathSnail),
     wind: [0.2, 1.4],
     back: (t, w) => {
       const dir = blowing(t, w)
@@ -297,108 +286,27 @@ export const WINDHOME = {
       ...shout('Вди-их…', 140, 70, t, 1.35, '#fff', 22), ...shout('Види-их…', 160, 80, t, 1.85, '#fff', 22),
     ],
   },
-  table: {
+  small: {
     seconds: 2.95,
-    hero: tableAnt,
-    friend: trio(flier(tableSnail, 1.45, 1.95, [[1.45, 170, -50], [1.65, 176, -50], [1.95, 176, -50]]), tableFrog),
+    hero: smallAnt,
+    friend: snail(smallSnail),
     back: (t, w) => {
-      const open = ramp(t, 2.1, 2.5)
+      const sat = pulse(t, 0.56, 0.74)
       return [
-        // the photo of everybody: the curl is put in a frame
-        { x: 250, y: G - 132, r: -3, art: [both(box(-26, -18, 52, 36, 2), '#fff', '#d9c8e6', 1.4), fill(box(-22, -14, 44, 24, 1), '#fbe3d6'), fill(`${oval(-12, 2, 4)}${oval(-2, 2, 4)}${oval(8, 2, 4)}`, '#c9a3d9'), line('M14 -2q-6 -2 -4 -7q4 -3 6 1', '#8fb4e8', 2), line(oval(14, -4, 7), '#ff6b6b', 1.4)] },
-        // a garland of flags
-        { art: [line(`M70 ${G - 150}Q190 ${G - 128} 310 ${G - 150}`, '#fff', 1.4), ...Array.from({ length: 9 }, (_, i) => fill(`M${82 + i * 26} ${G - 146 + Math.sin((i / 8) * Math.PI) * 18}l7 14l7 -14Z`, ['#ff9f9f', '#ffe48a', '#8fd1f2'][i % 3]!))] },
-        ...[100, 140, 180, 220, 260].map(x => ({ x, y: G - 42, art: [both('M-12 0V-30Q0 -38 12 -30V0Z', '#b98a5a', '#8f5f3a', 1.4)] })),
-        { art: [both(box(TABLE.from, TABLE.y, TABLE.to - TABLE.from, 8, 3), '#fff', '#d9c8e6', 1.4), fill(`M${TABLE.from} ${TABLE.y + 8}H${TABLE.to}V${TABLE.y + 18}Q${(TABLE.from + TABLE.to) / 2} ${TABLE.y + 24} ${TABLE.from} ${TABLE.y + 18}Z`, '#f3e2ff'), line(`M${TABLE.from + 10} ${TABLE.y + 18}V${G}M${TABLE.to - 10} ${TABLE.y + 18}V${G}`, '#b98a5a', 5)] },
-        { x: 190, y: TABLE.y, art: [both('M-18 0Q-18 -14 0 -16Q18 -14 18 0Z', '#e0a66a', '#b98a5a', 1.4), line('M-12 -6q6 -3 12 0t12 0', '#fff', 1.6), fill(oval(0, -17, 3), '#ff6b6b')] },
-        { x: 250, y: TABLE.y, art: PLATE }, { x: 266, y: TABLE.y, art: CUP('#d9c8e6') },
-        ...CUPS.map(c => ({ x: c.x, y: TABLE.y - 1 - 10 * (1 - ramp(t, c.at, c.at + 0.2)), o: t === 0 ? 0 : ramp(t, c.at, c.at + 0.1), art: CUP(c.f) })),
-        { x: 334, y: G, art: [fill('M-26 0V-86L0 -108L26 -86V0Z', '#3e3a76'), ...(open ? [fill(oval(0, -50, 40 * open, 56 * open), 'glow')] : []), both(`M-24 0V-86L0 -106L${-24 + 48 * (1 - open * 0.8)} -86V0Z`, '#c98a5a', '#8f5f3a', 1.6)] },
-        ...(t === 0 ? [{ x: 334, y: G - 120, o: 0.4 + Math.sin(w) * 0.2, art: [fill(oval(0, 0, 3), WARM)] }] : []),
+        { x: 210, y: G, art: HOME(296) }, { x: 172, y: G - 118, art: [both(box(-24, -22, 48, 40, 4), '#2b3380', '#fff', 2.4), line('M0 -22V18M-24 -2H24', '#fff', 1.8), fill(oval(-12, -12, 1.6), '#fff6d6'), fill(oval(13, 8, 1.6), '#fff6d6')] },
+        { x: 124, y: G + sat * 1.5, r: Math.sin(t * 30) * 2 * pulse(t, 0.56, 0.98), art: CHAIR },
+        { x: 210, y: G, art: LITTLE_TABLE },
+        { x: 212, y: G - 30 - 16 * pulse(t, 1.42, 1.9), r: -8 * pulse(t, 1.42, 1.9), art: LITTLE_CUP },
+        { x: 296, y: G, art: LITTLE_BED },
+        // it is cold here: a little draught
+        ...[0, 1].map(i => ({ x: 90 + ((w * 26 + i * 150) % 240), y: G - 74 - i * 26, o: 0.5, art: [line('M-16 0q8 -6 16 0t16 0', '#dcebff', 2.2)] })),
       ]
     },
-    front: t => [...shout('Тільки один…', 250, 104, t, 0.4, SKY, 18), ...CUPS.flatMap((c, i) => shout('дзень', c.x, 120 - i * 6, t, c.at + 0.15, '#fff', 14)), ...shout('Тепер нас багато', 190, 90, t, 2.15, GOLD, 18)],
+    front: t => [...shout('Ой, тісненько!', 150, 74, t, 0.6, PINK, 23), ...shout('Маленька чашка…', 226, 116, t, 1.25, '#fff', 21), ...shout('А хто тут живе?', 270, 74, t, 2.05, GOLD, 23)],
   },
 } satisfies Record<string, Obstacle>
 
-/* ---------- The finale: the Wind only wanted to come to the party ---------- */
-
-const hero8: Track = (t) => {
-  const p = poseAt([[0, WAIT], [1.4, 170], [3.9, 170], [4.4, 190], [6.0, 190], [6.3, 210, 0, { hop: 14 }], [7.2, 200], [11, 200]], t)
-  return { ...p, y: p.y - 56 * pulse(t, 7.3, 9.9), moving: p.moving && t < 7.3, face: 1 }
-}
-const snail8: Track = (t) => {
-  const p = poseAt([[0, FOLLOW], [1.6, 130], [11, 130]], t)
-  return { ...p, y: p.y - 50 * pulse(t, 7.4, 9.9), moving: p.moving && t < 7.3 }
-}
-const frog8: Track = (t) => {
-  const p = poseAt([[0, TAIL], [1.8, 92, 0, { hop: 24, hops: 2 }], [9.9, 92], [11, 92, 0, { hop: 10, hops: 2 }]], t)
-  return { ...p, y: p.y - 46 * pulse(t, 7.5, 9.9) }
-}
-const LANTERNS = [{ x: 60, c: '#ff8fb1', on: 6.9 }, { x: 135, c: '#b48cff', on: 6.7 }, { x: 315, c: '#f4f4ff', on: 7.1 }]
-const mood8 = (t: number): 'sad' | 'happy' | 'blow' => (t < 5.6 ? 'sad' : t > 6.4 && t < 7.2 ? 'blow' : 'happy')
-const up = (t: number) => 70 * pulse(t, 7.3, 9.9)
-/** Who waits in the little town */
-const GUESTS8 = (t: number): Item[] => {
-  const k = ramp(t, 9.0, 9.6)
-  const wave = (i: number) => Math.abs(Math.sin(t * 6 + i)) * 4
-  return [
-    { x: 20, y: G - wave(0), s: 0.6, o: k, art: BUNNY },
-    { x: 64, y: G, s: 0.42, o: k, art: BEAR_UP(t, true) },
-    { x: 250, y: G - wave(2), s: 0.8, o: k, art: CACTLING('happy', 1) },
-    { x: 290, y: G, s: 0.5, o: k, art: STORK({ mood: 'happy', wing: Math.sin(t * 6) * 0.6 }) },
-    { x: 332, y: G - wave(4), s: 0.55, o: k, art: SHEEP(0.25, 'happy') },
-    { x: 372, y: G, s: 0.55, o: k, art: PANDA({ mood: 'happy', arms: 0.6 + Math.sin(t * 6) * 0.4 }) },
-  ]
-}
-export const invitationFinale: Finale = {
-  night: t => 0.35 * (1 - ramp(t, 6.2, 7.6)),
-  hero: hero8,
-  still: [7.3, 9.9],
-  friend: [...pair(snail8), { who: 'frog', track: frog8 } satisfies FinaleFriend],
-  back: (t) => {
-    const sky = ramp(t, 7.3, 7.8)
-    const town = ramp(t, 9.0, 9.6)
-    const pass = ramp(t, 7.6, 9.2)
-    const lift = up(t)
-    const wy = G - 74 + Math.sin(t * 2) * 4 - lift * 0.7
-    return [
-      // the hall, and later the night sky over the desert and the forest
-      ...(sky ? [{ o: sky, art: [fill(`M-200 -200H700V${G + 400}H-200Z`, '#2b3380')] }, ...Array.from({ length: 16 }, (_, i) => ({ x: (i * 67) % 480, y: 20 + (i * 37) % 130, o: sky * 0.8, art: [fill(oval(0, 0, 1.4), '#fff6d6')] }))] : []),
-      ...(pass && pass < 1
-        ? [
-            { x: mix(520, -160, pass), y: G - 4, o: sky, art: [fill('M-140 0Q-90 -40 -40 -10Q10 -50 70 -12Q120 -36 160 0V60H-140Z', '#c9a26e'), fill(oval(-10, -50, 46), 'glow'), both(box(-22, -80, 24, 30, 8), '#5db4f0', '#fff', 2)] },
-            { x: mix(820, 140, pass), y: G - 4, o: sky, art: [fill('M-150 0Q-140 -60 -110 -20Q-90 -70 -60 -20Q-40 -64 -10 -18Q20 -70 50 -18Q80 -56 110 -16Q130 -50 160 0V60H-150Z', '#3f8a63'), fill(oval(0, -60, 46), 'glow'), both(box(-12, -90, 24, 30, 8), '#7be08f', '#fff', 2)] },
-          ]
-        : []),
-      ...(town ? [{ o: town, art: [fill(`M-200 ${G - 6}Q100 ${G - 30} 240 ${G - 14}Q400 ${G - 32} 700 ${G - 6}V${G + 400}H-200Z`, '#cfd0f2')] }, ...[30, 120, 360, 450].map((x, i) => ({ x, y: G - 14, s: 0.6, o: town, art: PILLAR(30, 46 + (i % 2) * 16, ['#ff9fb4', '#ffc95c', '#8fd1f2', '#c8f2d8'][i]!) }))] : []),
-      ...(town ? GUESTS8(t) : []),
-      ...LANTERNS.map((l, i) => bigLantern(l.x, 70 - lift + Math.sin(t * 2.2 + i) * (t > 9 ? 6 : 2), ramp(t, l.on, l.on + 0.3), l.c)),
-      { ...bigLantern(225, 96 - lift, ramp(t, 6.0, 6.4), '#ffc83d'), s: 1.35 },
-      { x: 432, y: wy, s: 0.9, art: windy(t, mood8(t)) },
-      ...(t < 4.4 ? [{ x: 378, y: wy + 20, r: -10, art: LETTER }] : []),
-    ]
-  },
-  front: (t) => {
-    const flyLetter = ramp(t, 4.4, 4.9)
-    const sign = ramp(t, 5.0, 5.5)
-    const f = poseAt(frog8, t)
-    return [
-      ...(t >= 4.4 && t < 6.0 ? [{ x: mix(378, 200, flyLetter), y: mix(G - 54, G - 96, flyLetter), s: 1 + flyLetter * 0.8, r: (1 - flyLetter) * -10, art: [...LETTER, ...(sign ? [{ text: 'Вітрові', size: 6, f: INK, x: 0, y: 9, o: sign } satisfies Shape] : [])] }] : []),
-      ...(t > 6.4 && t < 7.3 ? [0, 1, 2].map(i => ({ x: 340 - ((t * 120 + i * 30) % 120), y: 80 + i * 8, o: 0.7, art: [line('M-14 0q7 -4 14 0t14 0', '#fff', 2)] })) : []),
-      ...LANTERNS.flatMap(l => shout('✦', l.x, 120, t, l.on, WARM, 16)),
-      ...(t > 9.8
-        ? [0, 1, 2].map((i) => {
-            const k = (t * 0.5 + i / 3) % 1
-            return { x: f.x + 16 + k * 60, y: G - 120 - k * 40, o: Math.sin(k * Math.PI), art: [{ text: i % 2 ? '♫' : '♪', size: 18, f: ['#c8f2d8', WARM, PINK][i]! } satisfies Shape] }
-          })
-        : []),
-      ...shout('Тут немає мого імені', 360, 40, t, 1.7, SKY, 16), ...shout('Всіх запросили, а мене ні', 340, 60, t, 2.6, SKY, 15), ...shout('Я лише хотів подивитися…', 330, 50, t, 3.4, SKY, 15),
-      ...shout('Це я забув тебе. Пробач', 170, 110, t, 4.0, GOLD, 16), ...shout('І ви пробачте', 360, 50, t, 5.6, SKY, 18), ...shout('Я сам усе віднесу', 350, 70, t, 6.6, '#fff', 16),
-      ...shout('СВЯТО!', 240, 50, t, 9.7, WARM, 40), ...(t > 7.3 ? [] : puff(225, 86, t, 6.0, 7, WARM)),
-    ]
-  },
-}
+/* ---------- The place ---------- */
 
 export const WINDHOME_ROOM: Room = {
   wall: '#252a66', sky: ['#161a4a', '#2b3380', '#6a6fb8'], stripe: '', floor: C.f, board: '#eef0ff', pit: '#1d2258', dusk: 0.03,
@@ -413,7 +321,7 @@ export const WINDHOME_ROOM: Room = {
       }),
       ...Array.from({ length: 10 }, (_, i) => ({ ...fill(box(-128 + (i % 5) * 60 + (i > 4 ? 10 : 0), -60 - (i > 4 ? 50 : 0), 10, 14, 4), WARM), o: Math.max(0.15, Math.sin(w * 0.9 + i * 1.7)) })),
     ] },
-    ...banks(c, [[0.18, G - 24, 1, '#3e4290', '#4f539e'], [0.36, G - 4, 0.9, '#545aa8', '#666cb8']]),
+    ...banks(c, [[0.18, G - 24, 1, '#3e4290', '#4f539e']]), ...PLACES.windhome.far(c, w), ...banks(c, [[0.36, G + 6, 0.7, '#545aa8', '#666cb8']]),
   ],
-  decor: i => softFloor(C.f, C.shade)(i),
+  decor: i => [...softFloor(C.f, C.shade)(i), ...PLACES.windhome.ground(i)],
 }

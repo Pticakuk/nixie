@@ -19,13 +19,13 @@ describe('the maths book', () => {
     expect(new Set(lines).size).toBe(lines.length)
   })
 
-  it('a friend travels along only after they have met, and then stays', () => {
+  it('Тихон travels along after they have met, and then stays; guests help once and do not travel', () => {
     const met = new Set<string>()
     for (const e of episodes) {
       expect(new Set(e.crew)).toEqual(met)
-      if (e.guest) met.add(e.guest)
+      if (e.guest === 'snail') met.add(e.guest)
     }
-    expect(met.size).toBe(3)
+    expect(met.size).toBe(1)
   })
 
   it('a run takes one or two short lines for a lesson, up to eight words each; the second has its moment', () => {
@@ -103,8 +103,9 @@ describe('runs', () => {
       const friends = all.filter(f => f.who !== 'ladybug')
       // the ladybug rides on the shell: she ends just as she started, one slot further
       const riders = all.filter(f => f.who === 'ladybug')
-      expect([0, 8]).toContain(riders.length)
-      for (const { track, seconds } of riders) {
+      // or she is a guest of one or two obstacles, helps there and stays
+      expect([0, 1, 2, 8]).toContain(riders.length)
+      for (const { track, seconds } of riders.length === 8 ? riders : []) {
         const from = poseAt(track, 0)
         const to = poseAt(track, seconds)
         expect(to.x - from.x).toBeCloseTo(SLOT)
@@ -146,7 +147,7 @@ describe('words', () => {
 })
 
 describe('the tale of a world', () => {
-  const TALES = { forest: { opening: 'dawn', ending: 'lake', first: 'count-1', last: 'count-8' }, desert: { opening: 'edge', ending: 'dunesky', first: 'math-1', last: 'math-8' } } as const
+  const TALES = { forest: { opening: 'dawn', ending: 'lake', first: 'count-1', last: 'count-8' }, desert: { opening: 'edge', ending: 'dunesky', first: 'math-1', last: 'math-8' }, clouds: { opening: 'pier', ending: 'windhome', first: 'math-9', last: 'math-16' } } as const
   for (const [world, tale] of Object.entries(TALES)) {
     const opening = (RUNS[tale.opening] as Run).opening!
     const ending = (RUNS[tale.ending] as Run).ending!
@@ -178,6 +179,20 @@ describe('the tale of a world', () => {
     expect(lessons.map(run => run.bowls ?? 0)).toEqual([6, 6, 5, 4, 3, 2, 1, 0])
     // nobody gets one in the first finale
     for (const [i, run] of lessons.entries()) if (i < 7) expect(run.finale.bowls!(FINALE_SECONDS)).toBe(lessons[i + 1]!.bowls ?? 0)
+  })
+
+  it('winds up the thread of the clouds: the ball gets bigger by one friend a lesson', () => {
+    const lessons = Array.from({ length: 8 }, (_, i) => episodeOf(`math-${i + 9}`)).map(e => RUNS[(e as { run: keyof typeof RUNS }).run] as Run)
+    expect(lessons.map(run => run.yarn)).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    lessons.forEach((run, i) => {
+      expect(run.finale.yarn!(0)).toBe(i)
+      expect(run.finale.yarn!(FINALE_SECONDS)).toBe(i + 1)
+      expect(run.lantern).toBeUndefined()
+      // while somebody is tied up, the thread leads to them; behind the armchair it ends
+      expect(run.finale.tie!(0)).toMatchObject({ x: expect.any(Number), y: expect.any(Number) })
+      expect(run.finale.tie!(FINALE_SECONDS) === null).toBe(i === 7)
+      for (const { friend } of run.obstacles) for (const f of [friend ?? []].flat()) if (f.who !== 'snail') expect(f.who).toBe('ladybug')
+    })
   })
 
   it('gathers the cloud piece by piece: every lesson of the desert begins with those that are found', () => {

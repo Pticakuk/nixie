@@ -1,12 +1,14 @@
-import type { Finale, FinaleFriend, Obstacle, Room } from './run'
+import type { Obstacle, Room } from './run'
 import type { Item, Shape, Track } from './stage'
-import { FROG, GOOSE, SPARROW, banks, cumulus, flier, mix, passing, puff, pulse, softFloor, under } from './cloud-kit'
-import { GOLD, INK, ding, pair, perch } from './desert-kit'
+import { GOOSE, SPARROW, banks, cumulus, mix, puff, pulse, softFloor, under } from './cloud-kit'
+import { GOLD, INK } from './desert-kit'
 import { splash } from './forest-kit/draw'
+import { snail } from './forest-night'
 import { FOLLOW, SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
+import { PLACES } from './cloud-tale/places'
 
-/** The cloud city, lesson 4 (docs/worlds/clouds.md): noon, the rainbow workshop. The finale: the green stripe is Кумка */
+/** The cloud city, lesson 4 (docs/worlds/clouds.md): noon, the rainbow workshop: nothing has its colour while the rainbow is tied up */
 const G = STAGE.ground
 const END = WAIT + SLOT
 const REST = FOLLOW + SLOT
@@ -15,15 +17,14 @@ const PINK = '#ffd3d8'
 const PALE = { f: '#f5f5f8', edge: '#c9c9d6', shade: '#cfcfdc', deep: '#e6e6ee', ink: '#a5a5b8' }
 const below = (a: number, b: number) => under(a, b, PALE.deep, '#c3c3d2')
 const RAINBOW = ['#ff7b7b', '#ffab5c', '#ffd85c', '#6fd18a', '#7cc7f5', '#6f8ff0', '#b48cf0']
-/** A soft voice from nowhere: grey and small */
-const VOICE = '#e9e4ff'
+/** Somebody green is heard from afar */
+const VOICE = '#c8f2d8'
 
 /* ---------- 1. Grey puddles ---------- */
 
 const PUDDLES = [112, 156, 200, 244, 288]
 const jumping: Track = [[0, WAIT], [0.35, 90], [0.6, 112, 0, { hop: 22 }], [0.9, 200, 0, { hop: 30 }], [1.2, 288, 0, { hop: 30 }], [1.6, 336, 0, { hop: 22 }], [2.95, END]]
-const jumping2: Track = [[0, FOLLOW], [0.7, 70], [1.0, 156, 0, { hop: 28 }], [1.5, 230], [2.3, 290], [2.95, REST]]
-const touching: Track = [[0.9, 120, -70], [1.3, 244, -30], [1.6, 244, -12], [1.85, 250, -60]]
+const jumping2: Track = [[0, FOLLOW], [0.7, 70], [1.0, 156, 0, { hop: 28 }], [1.55, 244, 0, { hop: 26 }], [2.3, 290], [2.95, REST]]
 
 /* ---------- 2. The umbrella carousel ---------- */
 
@@ -110,15 +111,18 @@ const DOTS = (w: number, h: number): Shape[] => Array.from({ length: 7 }, (_, i)
 /* ---------- 8. Seven steps ---------- */
 
 const STAIRS = [0, 1, 2, 3, 4, 5, 6].map(i => ({ x: 108 + i * 30, h: 14 + (3 - Math.abs(3 - i)) * 13 }))
-const scale: Track = [[0, WAIT], [0.3, 86], [0.5, 108, -14, { hop: 12 }], [0.7, 138, -27, { hop: 12 }], [0.9, 168, -40, { hop: 12 }], [1.35, 168, -40], [1.75, 228, -40, { hop: 40 }], [1.95, 258, -27, { hop: 10 }], [2.15, 288, -14, { hop: 10 }], [2.45, 330, 0, { hop: 14 }], [2.95, END]]
-const scale2: Track = [[0, FOLLOW], [0.5, 60], [0.75, 108, -14, { hop: 12 }], [0.95, 138, -27, { hop: 12 }], [1.15, 168, -40, { hop: 12 }], [1.4, 168, -40], [1.85, 228, -40, { hop: 40 }], [2.1, 258, -27, { hop: 10 }], [2.35, 288, -14, { hop: 10 }], [2.7, 304, 0, { hop: 12 }], [2.95, REST]]
-const guide: Track = [[0.35, 140, -80], [1.1, 198, -96], [1.5, 204, -70], [1.9, 236, -90]]
+const scale: Track = [[0, WAIT], [0.3, 86], [0.5, 108, -14, { hop: 12 }], [0.7, 138, -27, { hop: 12 }], [0.9, 168, -40, { hop: 12 }], [1.42, 168, -40], [1.6, 198, -53, { hop: 14 }], [1.77, 228, -40, { hop: 12 }], [1.95, 258, -27, { hop: 10 }], [2.15, 288, -14, { hop: 10 }], [2.45, 330, 0, { hop: 14 }], [2.95, END]]
+const scale2: Track = [[0, FOLLOW], [0.5, 60], [0.75, 108, -14, { hop: 12 }], [0.95, 138, -27, { hop: 12 }], [1.15, 168, -40, { hop: 12 }], [1.62, 168, -40], [1.8, 198, -53, { hop: 14 }], [1.95, 228, -40, { hop: 10 }], [2.1, 258, -27, { hop: 10 }], [2.35, 288, -14, { hop: 10 }], [2.7, 304, 0, { hop: 12 }], [2.95, REST]]
+
+/** The green step is missing; somebody lends a lily leaf on a stalk */
+const leaf = (t: number) => ramp(t, 1.12, 1.4)
+const LILY = (h: number): Shape[] => [line(`M2 0Q-6 ${-h * 0.5} 0 ${-h}`, '#4bbd84', 4), both(`M-19 ${-h}Q-17 ${-h - 5} 0 ${-h - 5}Q17 ${-h - 5} 19 ${-h}Q12 ${-h + 5} 3 ${-h + 4}L0 ${-h}L-4 ${-h + 4}Q-13 ${-h + 5} -19 ${-h}Z`, '#6fd18a', '#3f9e68', 2), line(`M-11 ${-h - 1}h6M5 ${-h - 1}h6`, '#c8f2d8', 1.8)]
 
 export const PAINTS = {
   puddles: {
     seconds: 2.95,
     hero: jumping,
-    friend: flier(jumping2, 0.85, 2.3, touching),
+    friend: snail(jumping2),
     back: (t, w) => [
       ...PUDDLES.map((x, i) => {
         const lit = t === 0 ? Math.max(0, Math.sin(w * 0.9 + i * 2.3) - 0.92) * 10 : [0.6, 1.0, 1.55, 0.9, 1.2].map(at => pulse(t, at, at + 0.7))[i]!
@@ -128,7 +132,7 @@ export const PAINTS = {
     front: t => [
       ...splash(112, G, t, 0.6, 7, '#ff7b7b'), ...splash(156, G, t, 1.0, 7, '#7cc7f5'), ...splash(244, G, t, 1.55, 6, '#ffd85c'), ...splash(200, G, t, 0.9, 7, '#b48cf0'),
       ...[0, 1, 2, 3, 4, 5, 6].flatMap(i => splash(288 + (i - 3) * 3, G, t, 1.2 + i * 0.02, 2, RAINBOW[i])), ...shout('Червоні!', 112, 124, t, 0.6, '#ff9b9b', 22), ...shout('Сині!', 160, 108, t, 1.02, '#9cd6f7', 22), ...shout('Жовті!', 244, 100, t, 1.6, GOLD, 22),
-      ...shout('ля…', 330, 70, t, 2.15, VOICE, 16),
+      ...shout('ква…', 330, 70, t, 2.15, VOICE, 16),
     ],
   },
   carousel: {
@@ -137,7 +141,7 @@ export const PAINTS = {
     hero: round1,
     still: [0.5, 2],
     look: [[0, WAIT], [0.5, 120], [2, 290], [2.95, END]],
-    friend: pair(round2),
+    friend: snail(round2),
     back: (t, w) => [
       below(128, 272),
       { x: HUB.x, y: HUB.y, art: [both('M-40 0Q-36 -26 0 -30Q36 -26 40 0Q20 -6 0 -6Q-20 -6 -40 0Z', '#e8e8f2', PALE.ink, 2), both(oval(0, 0, 84, 13), 'none', PALE.edge, 2), fill(oval(0, -32, 4), PALE.ink)] },
@@ -157,7 +161,7 @@ export const PAINTS = {
   bunnies: {
     seconds: 2.95,
     hero: climbing,
-    friend: pair(climbing2),
+    friend: snail(climbing2),
     back: (t, w) => {
       const out = ramp(t, 0.2, 0.5)
       return [
@@ -181,7 +185,7 @@ export const PAINTS = {
   paint: {
     seconds: 2.95,
     hero: painting,
-    friend: pair(painting2),
+    friend: snail(painting2),
     back: (t, w) => {
       const a = poseAt(painting, t).x
       const b = poseAt(painting2, t).x
@@ -195,12 +199,12 @@ export const PAINTS = {
         ...(t === 0 ? [{ x: 290, y: G - 32 - ((w * 6) % 10), o: 0.5, art: [{ text: '?', size: 14, f: PALE.ink }] }] : []),
       ]
     },
-    front: t => [...shout('Хлюп!', 154, 118, t, 0.55, '#9cd6f7', 22), ...shout('Хлюп!', 204, 118, t, 0.85, GOLD, 22), ...shout('Зелені!', 238, 96, t, 1.1, '#9be0b0', 26), ...shout('Браво!', 290, 112, t, 1.9, PINK, 24), ...shout('А зелена десь утекла…', 230, 76, t, 2.35, '#fff', 18)],
+    front: t => [...shout('Хлюп!', 154, 118, t, 0.55, '#9cd6f7', 22), ...shout('Хлюп!', 204, 118, t, 0.85, GOLD, 22), ...shout('Зелені!', 238, 96, t, 1.1, '#9be0b0', 26), ...shout('Браво!', 290, 112, t, 1.9, PINK, 24), ...shout('А де ж веселка?', 230, 76, t, 2.3, '#fff', 20)],
   },
   strings: {
     seconds: 2.95,
     hero: harp,
-    friend: pair(harp2),
+    friend: snail(harp2),
     back: (t, w) => [
       { x: 200, y: 66, art: cumulus(190, 40, '#ececf3', PALE.edge) },
       ...STRINGS.map((x, i) => {
@@ -209,13 +213,13 @@ export const PAINTS = {
         return { art: [line(`M${x} 70Q${x + wave} ${(70 + G) / 2} ${x} ${G}`, k > 0.05 ? RAINBOW[i % 7]! : '#cfd8ec', 2 + k, 0.55 + k * 0.45)] }
       }),
     ],
-    front: t => [...shout('Дзинь-дзинь-дзинь!', 190, 104, t, 0.45, '#fff', 20), ...shout('Дзи-и-инь!', 216, 92, t, 1.05, GOLD, 22), ...shout('ля-а…', 360, 60, t, 1.9, VOICE, 18), ...shout('Хто тут?', 300, 104, t, 2.3, PINK, 22)],
+    front: t => [...shout('Дзинь-дзинь-дзинь!', 190, 104, t, 0.45, '#fff', 20), ...shout('Дзи-и-инь!', 216, 92, t, 1.05, GOLD, 22), ...shout('ква-а…', 350, 60, t, 1.85, VOICE, 18), ...shout('Хто тут?', 300, 104, t, 2.3, PINK, 22)],
   },
   drops: {
     seconds: 2.95,
     hero: rider,
     still: [0.8, 1.95],
-    friend: pair(rider2),
+    friend: snail(rider2),
     back: (t, w) => {
       const d = lift(t)
       return [
@@ -232,7 +236,7 @@ export const PAINTS = {
   geese: {
     seconds: 2.95,
     hero: inRow,
-    friend: pair(inRow2),
+    friend: snail(inRow2),
     back: (t, w) => {
       const x = march(t)
       const up = ramp(t, 2.1, 2.95)
@@ -251,76 +255,34 @@ export const PAINTS = {
     wear: (t) => {
       const a = poseAt(inRow, t)
       const b = poseAt(inRow2, t)
-      const c = poseAt(perch(inRow2), t)
       const k = (x: number) => ramp(x, FALL_X - 6, FALL_X + 10) * (1 - ramp(t, 2.2, 2.5))
-      return [{ x: a.x - 4, y: G + a.y - 16, o: k(a.x), art: DOTS(18, 12) }, { x: b.x - 4, y: G + b.y - 18, o: k(b.x), art: DOTS(14, 12) }, { x: c.x, y: G + c.y - 8, o: k(c.x), s: 0.6, art: DOTS(12, 8) }]
+      return [{ x: a.x - 4, y: G + a.y - 16, o: k(a.x), art: DOTS(18, 12) }, { x: b.x - 4, y: G + b.y - 18, o: k(b.x), art: DOTS(14, 12) }]
     },
   },
   scale: {
     seconds: 2.95,
     hero: scale,
-    friend: flier(scale2, 0.35, 2.05, guide),
+    friend: snail(scale2),
     back: (t, w) => [
       // big eyes behind the last step: somebody green
-      { x: 300, y: G - 18 + 10 * (1 - pulse(t === 0 ? (w * 0.2) % 1 : 0.5, 0.3, 0.7)), o: t === 0 ? 1 : 1 - ramp(t, 2.2, 2.4), art: [fill(`${oval(-8, 0, 7)}${oval(8, 0, 7)}`, '#9fdcb9'), fill(`${oval(-8, -1, 4.5)}${oval(8, -1, 4.5)}`, '#fff'), fill(`${oval(-7, -1, 2.4)}${oval(9, -1, 2.4)}`, INK)] },
+      { x: 300, y: G - 18 + 10 * (1 - pulse(t === 0 ? (w * 0.2) % 1 : 0.5, 0.3, 0.7)), o: 1 - ramp(t, 2.2, 2.4), art: [fill(`${oval(-8, 0, 7)}${oval(8, 0, 7)}`, '#9fdcb9'), fill(`${oval(-8, -1, 4.5)}${oval(8, -1, 4.5)}`, '#fff'), fill(`${oval(-7, -1, 2.4)}${oval(9, -1, 2.4)}`, INK)] },
       ...STAIRS.map(({ x, h }, i) => i === 3
-        ? { x, y: G, art: [line(`M-14 ${-h}h28v${h}`, PALE.edge, 2, 0.8), line(`M-14 ${-h}v${h}`, PALE.edge, 2, 0.8)] }
+        ? { x, y: G, art: [line(`M-14 ${-h}h28v${h}`, PALE.edge, 2, 0.8 * (1 - leaf(t))), line(`M-14 ${-h}v${h}`, PALE.edge, 2, 0.8 * (1 - leaf(t)))] }
         : { x, y: G, art: [both(box(-14, -h, 28, h, 3), RAINBOW[i]!, '#fff', 2), line(`M-10 ${-h + 4}h20`, '#fff', 2, 0.5)] }),
+      ...(t > 1.12 ? [{ x: 198, y: G, art: LILY(STAIRS[3]!.h * leaf(t)) }] : []),
     ],
-    front: t => [...shout('до', 108, 150, t, 0.5, '#ff9b9b', 20), ...shout('ре', 138, 136, t, 0.7, '#ffc28a', 20), ...shout('мі', 168, 122, t, 0.9, GOLD, 20), ...shout('Порожньо!', 196, 96, t, 1.0, '#fff', 22), ...shout('фа…', 202, 70, t, 1.3, VOICE, 18), ...shout('Стрибай сюди!', 232, 58, t, 1.5, PINK, 21), ...shout('соль', 228, 122, t, 1.75, '#9cd6f7', 20), ...shout('ля', 258, 136, t, 1.95, '#9cb0f5', 20), ...shout('сі', 288, 150, t, 2.15, '#d0b4f5', 20)],
+    front: t => [...shout('до', 108, 150, t, 0.5, '#ff9b9b', 20), ...shout('ре', 138, 136, t, 0.7, '#ffc28a', 20), ...shout('мі', 168, 122, t, 0.9, GOLD, 20), ...shout('Порожньо!', 196, 96, t, 1.0, '#fff', 22), ...shout('Ква!', 296, 104, t, 1.12, '#9be0b0', 28), ...shout('фа!', 200, 82, t, 1.6, '#9be0b0', 20), ...shout('соль', 228, 122, t, 1.75, '#9cd6f7', 20), ...shout('ля', 258, 136, t, 1.95, '#9cb0f5', 20), ...shout('сі', 288, 150, t, 2.15, '#d0b4f5', 20)],
   },
 } satisfies Record<string, Obstacle>
 
-/* ---------- The finale: the green stripe ---------- */
-
-const C0 = { x: 330, y: G + 6 }
-const R = (i: number) => 150 - i * 8
-const arc = (r: number, from = 0, to = 1) => {
-  const a = Math.PI * (1 - from)
-  const b = Math.PI * (1 - to)
-  return `M${(C0.x + Math.cos(a) * r).toFixed(1)} ${(C0.y - Math.sin(a) * r).toFixed(1)}A${r} ${r} 0 0 1 ${(C0.x + Math.cos(b) * r).toFixed(1)} ${(C0.y - Math.sin(b) * r).toFixed(1)}`
-}
-/** Where she sits: on the top of the green stripe */
-const SEAT = { x: C0.x, y: C0.y - R(3) + 4 }
-const hearing: Track = [[0, WAIT], [1.5, 160], [11, 160]]
-const hearing2: Track = [[0, FOLLOW], [1.7, 104], [11, 104]]
-const kumka: FinaleFriend = { who: 'frog', track: [[0, SEAT.x, SEAT.y - G, { o: 0 }], [8.5, SEAT.x, SEAT.y - G, { o: 0 }], [8.52, SEAT.x, SEAT.y - G], [9.5, 216, 0, { hop: 40, hops: 2 }], [11, 216, 0, { face: -1 }]] }
-export const frogFinale: Finale = {
-  hero: hearing,
-  still: [6.5, 8.5],
-  friend: [...pair(hearing2), kumka],
-  back: (t) => {
-    const lit = [2.3, 3.0, 3.7].map(at => ramp(t, at, at + 0.4))
-    const green = ramp(t, 4.8, 6.4)
-    const rest = ramp(t, 8.5, 9.2)
-    const k = ramp(t, 4.6, 5)
-    return [
-      ...RAINBOW.map((f, i) => {
-        if (i === 3) return { art: [line(arc(R(i)), PALE.edge, 2, 0.6 * (1 - green)), ...(green ? [line(arc(R(i), 0.5 - green / 2, 0.5 + green / 2), f, 8)] : [])] }
-        const on = i < 3 ? lit[i]! : rest
-        return { art: [line(arc(R(i)), PALE.deep, 8), ...(on ? [line(arc(R(i)), f, 8, on)] : [])] }
-      }),
-      { x: C0.x - R(3), y: G + 4, art: cumulus(96, 40, '#fff', PALE.edge) }, { x: C0.x + R(3), y: G + 4, art: cumulus(96, 40, '#fff', PALE.edge) },
-      ...passing(t, 8.8, PALE.f, PALE.edge),
-      // the empty place opens its eyes
-      ...(t < 8.52
-        ? [{ x: SEAT.x, y: SEAT.y, s: 0.5, o: k, art: FROG({ body: green > 0.02 ? '#5fd197' : '#eef3ee', paws: t > 5.8 && t < 7.6, eyes: t > 7.6 ? 'happy' : 'open' }).map(s => ({ ...s, o: s.f === '#5fd197' ? 0.35 + 0.65 * green : s.o })) }]
-        : []),
-      ...(t > 2.2 && t < 4.6 ? [0, 1, 2].map(i => ({ x: SEAT.x - 10 + i * 10, y: SEAT.y - 30 - ((t * 20 + i * 9) % 30), o: 0.7, art: [{ text: '♪', size: 16, f: RAINBOW[i]! }] })) : []),
-    ]
-  },
-  front: t => [
-    ...shout('Чого ж бракує?', 150, 100, t, 0.5, '#fff', 22), ...shout('ля-ля-ля…', 300, 48, t, 2.3, VOICE, 18), ...shout('Ви чули?! Ой…', 312, 40, t, 5.2, '#9be0b0', 22),
-    ...shout('Дуже гарно', 168, 104, t, 6.6, '#9cd6f7', 22), ...shout('Можна, ми просто посидимо?', 186, 90, t, 7.4, '#9cd6f7', 18), ...ding(SEAT.x, SEAT.y - 46, t, 8.4, '#6fd18a'), ...puff(216, G, t, 9.5),
-  ],
-}
+/* ---------- The place ---------- */
 
 export const PAINTS_ROOM: Room = {
   wall: '#eef0f6', sky: ['#c9cfdf', '#e2e5ee', '#f6f6f9'], stripe: '', floor: PALE.f, board: PALE.f, pit: '#d6d8e4',
   far: (c, w): Item[] => [
     { x: 420 - c * 0.02, y: 56, art: [fill(oval(0, 0, 70), 'glow'), both(oval(0, 0, 20), '#fff7d6', PALE.edge, 1.6)] },
     { x: 120 - (c * 0.05) % 80 + Math.sin(w * 0.2) * 6, y: 60, s: 0.55, art: cumulus(130, 44, '#fafafc', PALE.edge) },
-    ...banks(c, [[0.2, G - 26, 1, '#e4e5ee', '#fff'], [0.4, G - 4, 0.9, '#efeff5', '#fff']]),
+    ...banks(c, [[0.2, G - 26, 1, '#e4e5ee', '#fff']]), ...PLACES.paints.far(c, w), ...banks(c, [[0.4, G + 7, 0.7, '#efeff5', '#fff']]),
   ],
-  decor: i => [...softFloor(PALE.f, PALE.shade)(i), { x: 30 + (i % 3) * 8, y: G + 1, art: [line('M-6 0q-2 -8 -5 -10M0 0v-11M6 0q2 -8 5 -10', PALE.ink, 2.4)] }],
+  decor: i => [...softFloor(PALE.f, PALE.shade)(i), ...PLACES.paints.ground(i), { x: 30 + (i % 3) * 8, y: G + 1, art: [line('M-6 0q-2 -8 -5 -10M0 0v-11M6 0q2 -8 5 -10', PALE.ink, 2.4)] }],
 }

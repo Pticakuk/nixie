@@ -1,4 +1,6 @@
 import { CLOUD_DAY } from './cloud-day'
+import { CLOUDS_ENDING } from './cloud-tale/ending'
+import { CLOUDS_OPENING } from './cloud-tale/opening'
 import { DESERT } from './desert'
 import { DESERT_DAY } from './desert-day'
 import { DESERT_ENDING } from './desert-tale/ending'
@@ -21,5 +23,6 @@ export const RUNS = {
   dawn: { ...FOREST_DAY.dawn, opening: FOREST_OPENING }, lake: { ...FOREST_NIGHT.lake, ending: FOREST_ENDING },
   // and so does the tale of the desert
   edge: { ...DESERT_DAY.edge, opening: DESERT_OPENING }, dunesky: { ...DESERT_DAY.dunesky, ending: DESERT_ENDING },
+  pier: { ...CLOUD_DAY.pier, opening: CLOUDS_OPENING }, windhome: { ...CLOUD_DAY.windhome, ending: CLOUDS_ENDING },
 }
 export type RunName = keyof typeof RUNS

@@ -42,6 +42,8 @@ export interface Obstacle {
   lantern?: (t: number) => boolean
   /** So fast that the antennae fly back like a scarf: from, to */
   wind?: [number, number]
+  /** The clouds: between these x the thread hangs lower (or higher), at this y of the stage */
+  sag?: [from: number, to: number, y: number]
   /** No floor between these x */
   hole?: [number, number]
 }
@@ -64,6 +66,10 @@ export interface Finale {
   bowls?: (t: number) => number
   /** How many pieces the cloud on the string has (`Run.cloud`) */
   cloud?: (t: number) => number
+  /** How big the ball on the shell of Тихон is now (`Run.yarn`) */
+  yarn?: (t: number) => number
+  /** What the thread from the ball is fastened to, y on the stage; without it the thread leads on out of the picture, with `null` there is none */
+  tie?: (t: number) => { x: number, y: number, /** How far the stripes have run to the ball */ flow?: number } | undefined | null
   /** He catches a piece: degrees the net swings forward */
   swing?: (t: number) => number
   float?: Float
@@ -125,6 +131,8 @@ export interface Run {
   bowls?: number
   /** The desert: so many pieces of the cloud float on the red string from the start; with 0 the string is still wound round the net */
   cloud?: number
+  /** The clouds: how many friends are wound up in the ball of yarn on the shell of Тихон; its thread leads on over the road */
+  yarn?: number
   /** The little lantern from the first lesson is on the backpack */
   lantern?: boolean
   /** It is dark: how far around the light reaches. The little lantern shines, or, without it, the shell of Тихон */

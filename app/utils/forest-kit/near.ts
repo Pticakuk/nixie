@@ -106,8 +106,8 @@ const NIGHT_PINE = shadowTrunk('#1f3358', '#152444', '#46699a')
 const EVENING = shadowTrunk('#6a4a68', '#4b3350', '#c98a86')
 const STILL = new Set<Shape[]>([BIRCH, OAK, MOUND, IVY, HONEY, BOULDER, WILLOW, LEAVES])
 /** What comes by after obstacle `i`: [place at the next wait, shapes, size]. It is `still` when it is a tree, a hill or a stone, the rest sways a little */
-type Comes = ([number, Shape[], number?] | [])[]
-const near = (comes: Comes, still: Set<Shape[]> = STILL) => (i: number, w: number): Item[] => {
+export type Comes = ([number, Shape[], number?] | [])[]
+export const near = (comes: Comes, still: Set<Shape[]> = STILL) => (i: number, w: number): Item[] => {
   const [x, art, s = 1] = comes[i % comes.length]!
   return art ? [{ x: NEXT + x!, y: FOOT, s, r: still.has(art) ? 0 : Math.sin(w * 0.9 + i) * 1.6, art }] : []
 }

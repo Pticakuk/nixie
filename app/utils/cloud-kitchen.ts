@@ -1,11 +1,13 @@
-import type { Finale, Obstacle, Room } from './run'
+import type { Obstacle, Room } from './run'
 import type { Item, Shape, Track } from './stage'
-import { SPARROW, banks, cumulus, face, flier, mix, passing, puff, pulse, softFloor, under } from './cloud-kit'
-import { GOLD, INK, ding, pair, perch } from './desert-kit'
+import { SPARROW, banks, cumulus, face, mix, puff, pulse, softFloor, under } from './cloud-kit'
+import { GOLD, INK } from './desert-kit'
+import { snail } from './forest-night'
 import { FOLLOW, SLOT, WAIT, shout } from './run'
 import { STAGE, both, box, fill, line, oval, poseAt, ramp } from './stage'
+import { PLACES } from './cloud-tale/places'
 
-/** The cloud city, lesson 3 (docs/worlds/clouds.md): late morning, the sky kitchen. The finale: the thunder was a hungry tummy */
+/** The cloud city, lesson 3 (docs/worlds/clouds.md): late morning, the sky kitchen */
 const G = STAGE.ground
 const END = WAIT + SLOT
 const REST = FOLLOW + SLOT
@@ -34,7 +36,9 @@ const steam: Track = [[0, WAIT], [0.35, 100], [0.5, 112, -6, { hop: 12 }], [1.25
 const steam2: Track = [[0, FOLLOW], [0.55, 58], [0.75, 70, -6, { hop: 10 }], [1.5, 134, -86], [2.25, 254, -48], [2.55, 284, 0], [2.95, REST]]
 const TEAPOT = (squint: number): Shape[] => [
   line('M30 -28Q46 -34 50 -54', '#e7a6b8', 9), both('M-42 -18Q-62 -26 -56 -44Q-52 -54 -40 -46', 'none', '#d78aa0', 5), both('M-40 -8Q-44 -50 0 -52Q44 -50 40 -8Q36 0 0 0Q-36 0 -40 -8Z', '#ffc6d4', '#d78aa0', 2.4), both('M-14 -52Q0 -64 14 -52Z', '#ffc6d4', '#d78aa0', 2), fill(oval(0, -62, 5), '#d78aa0'),
-  ...(squint > 0.5 ? [line('M-20 -30q5 -5 10 0M8 -30q5 -5 10 0', INK, 2.4)] : [fill(`${oval(-15, -30, 3, 3.8)}${oval(13, -30, 3, 3.8)}`, INK)]), fill(`${oval(-24, -22, 5, 3)}${oval(22, -22, 5, 3)}`, '#ff8fb1', 0.6), line('M-5 -20q5 4 10 0', INK, 2.2),
+  ...(squint > 0.5 ? [line('M-20 -30q5 -5 10 0M8 -30q5 -5 10 0', INK, 2.4)] : [fill(`${oval(-15, -30, 3.2, 4.1)}${oval(13, -30, 3.2, 4.1)}`, INK), fill(`${oval(-13.8, -31.6, 1.3)}${oval(14.2, -31.6, 1.3)}`, '#fff')]), fill(`${oval(-24, -22, 5, 3)}${oval(22, -22, 5, 3)}`, '#ff8fb1', 0.6), line('M-5 -20q5 4 10 0', INK, 2.2),
+  // a light on the side, and a belt of little flowers
+  line('M-33 -30Q-30 -44 -18 -47', '#fff', 3.4, 0.85), line('M-39 -10Q0 -2 39 -10', '#fff', 2.4, 0.8), fill([-28, -14, 0, 14, 28].map(x => oval(x, -6 - (x / 28) ** 2 * 2, 2.6)).join(''), '#fff'), fill([-28, -14, 0, 14, 28].map(x => oval(x, -6 - (x / 28) ** 2 * 2, 1.1)).join(''), '#ffcf5c'),
 ]
 
 /* ---------- 3. Candy floss ---------- */
@@ -63,7 +67,6 @@ const ghost = (x: number, y: number, w: number, h: number, eyes: [number, number
 const BITTEN = [3, 6]
 const waffled: Track = [[0, WAIT], [0.35, 94], [0.6, 130, 0, { hop: 14 }], [0.92, 196, 0, { hop: 24 }], [1.24, 256, 0, { hop: 24 }], [1.55, 330, 0, { hop: 22 }], [2.95, END]]
 const waffled2: Track = [[0, FOLLOW], [0.7, 50], [1.0, 92], [1.3, 130, 0, { hop: 14 }], [1.62, 196, 0, { hop: 20 }], [1.94, 256, 0, { hop: 20 }], [2.4, 304, 0, { hop: 18 }], [2.95, REST]]
-const pointing: Track = t => (t < 1.3 ? { x: mix(150, 192, ramp(t, 0.5, 1.2)), y: -90 + Math.sin(t * 8) * 5, face: 1 } : { x: mix(192, 252, ramp(t, 1.3, 1.9)), y: -96 + Math.sin(t * 8) * 5, face: 1 })
 
 /* ---------- 6. Dumplings ---------- */
 
@@ -108,7 +111,7 @@ export const COOKERY = {
     seconds: 2.95,
     hole: [104, 296],
     hero: flipping,
-    friend: pair(flipping2),
+    friend: snail(flipping2),
     back: () => [below(104, 296), ...PANS.map(x => ({ x, y: G + 2, art: PAN }))],
     front: (t, w) => {
       const a = poseAt(flipping, t)
@@ -135,7 +138,7 @@ export const COOKERY = {
     hero: steam,
     still: [0.5, 2.2],
     look: [[0, WAIT], [0.6, 140], [2.2, 300], [2.95, END]],
-    friend: pair(steam2),
+    friend: snail(steam2),
     back: (t, w) => [
       below(150, 280), { x: 114, y: G, art: TEAPOT(t > 0.2 && t < 1.6 ? 1 : 0) },
       ...Array.from({ length: 6 }, (_, i) => {
@@ -153,7 +156,7 @@ export const COOKERY = {
   floss: {
     seconds: 2.95,
     hero: sticky,
-    friend: pair(patient),
+    friend: snail(patient),
     back: (t, w) => {
       const gone = ramp(t, 1.15, 1.95)
       return [
@@ -179,7 +182,7 @@ export const COOKERY = {
   flour: {
     seconds: 2.95,
     hero: floury,
-    friend: pair(floury2),
+    friend: snail(floury2),
     back: (t, w) => {
       const now = t === 0 ? pours(w) : t > 0.9 && t < 1.4 ? 1 : 0
       const sway = Math.sin((t === 0 ? w : w + t) * 3) * 5
@@ -198,11 +201,10 @@ export const COOKERY = {
     front: (t) => {
       const a = poseAt(floury, t)
       const b = poseAt(floury2, t)
-      const c = poseAt(perch(floury2), t)
       const k = white(t)
       return [
-        ...(k ? [ghost(a.x - 2, G + a.y - 15, 19, 12, [[10, -12]], k), ghost(b.x - 4, G + b.y - 16, 17, 14, [[14, -4]], k), ghost(c.x - 2, G + c.y - 8, 10, 8, [[2, -6]], k)] : []),
-        ...shout('Пауза!', 196, 128, t, 0.15, '#fff', 22), ...shout('Біжимо!', 156, 108, t, 0.6, GOLD, 24), ...shout('Бу!', 246, 96, t, 1.6, '#fff', 34), ...shout('Хі-хі!', 210, 74, t, 1.85, PINK, 24), ...puff(300, G - 16, t, 2.15, 10), ...shout('Апчхи!', 300, 114, t, 2.25, SKY, 20),
+        ...(k ? [ghost(a.x - 2, G + a.y - 15, 19, 12, [[10, -12]], k), ghost(b.x - 4, G + b.y - 16, 17, 14, [[14, -4]], k)] : []),
+        ...shout('Пауза!', 196, 128, t, 0.15, '#fff', 22), ...shout('Біжимо!', 156, 108, t, 0.6, GOLD, 24), ...shout('Бу!', 246, 96, t, 1.6, '#fff', 34), ...shout('Хі-хі!', 210, 74, t, 1.85, PINK, 24), ...puff(300, G - 16, t, 2.15, 10), ...shout('Пф-ф!', 300, 114, t, 2.25, SKY, 20),
       ]
     },
   },
@@ -211,7 +213,7 @@ export const COOKERY = {
     hole: [100, 300],
     hero: waffled,
     look: [[0, WAIT], [0.6, 140], [1.6, 300], [2.95, END]],
-    friend: flier(waffled2, 0.35, 2.15, pointing),
+    friend: snail(waffled2),
     back: (t) => {
       const drop = ramp(t, 2.42, 2.85)
       return [
@@ -224,12 +226,12 @@ export const COOKERY = {
         }),
       ]
     },
-    front: t => [...shout('Сюди!', 150, 70, t, 0.5, PINK, 24), ...shout('Тепер сюди!', 232, 64, t, 0.95, PINK, 23), ...shout('Хрум!', 140, 128, t, 0.6, GOLD, 20), ...shout('Хрум!', 200, 128, t, 0.92, GOLD, 20), ...shout('Хрум!', 260, 128, t, 1.24, GOLD, 20), ...shout('Хто кусав?', 236, 104, t, 1.95, '#fff', 22)],
+    front: t => [...shout('Через дірку!', 130, 84, t, 0.45, PINK, 22), ...shout('І ще через одну!', 196, 70, t, 0.98, SKY, 22), ...shout('Хрум!', 140, 128, t, 0.6, GOLD, 20), ...shout('Хрум!', 200, 128, t, 0.92, GOLD, 20), ...shout('Хрум!', 260, 128, t, 1.24, GOLD, 20), ...shout('Хто кусав?', 236, 104, t, 1.95, '#fff', 22)],
   },
   dumplings: {
     seconds: 2.95,
     hero: wrapped,
-    friend: pair(wrapped2),
+    friend: snail(wrapped2),
     back: (t, w) => [
       { x: 196, y: G + 3, art: [both(box(-44, -20, 88, 20, 5), '#fff', C.edge, 2), line('M-44 -16H44', '#ffb3c7', 3)] },
       ...[0, 1, 2].map(i => ({ x: 168 + i * 28, y: G - 20 - (t === 0 ? Math.abs(Math.sin(w * 2 + i)) * 3 : pulse(t, 0.5 + i * 0.08, 0.75 + i * 0.08) * 8), art: SPARROW({ apron: ['#ffb3c7', '#8fd1f2', '#ffd76b'][i], mood: t > 0.4 ? 'happy' : 'calm', wing: t === 0 ? Math.max(0, Math.sin(w * 3 + i)) * 0.6 : 0 }) })),
@@ -250,7 +252,7 @@ export const COOKERY = {
     hero: surfer,
     still: [0.45, 2.1],
     wind: [0.6, 2],
-    friend: pair(surfer2),
+    friend: snail(surfer2),
     back: (t, w) => {
       const spin = pulse(t, 1.95, 2.9)
       return [
@@ -266,7 +268,7 @@ export const COOKERY = {
   rumble: {
     seconds: 2.95,
     hero: hopping,
-    friend: pair(hopping2),
+    friend: snail(hopping2),
     back: (t, w) => {
       const r = t === 0 ? Math.max(0, Math.sin(w * 0.9) - 0.85) * 4 : rumble(t)
       return [
@@ -280,54 +282,15 @@ export const COOKERY = {
   },
 } satisfies Record<string, Obstacle>
 
-/* ---------- The finale: a hungry little cloud ---------- */
-
-const X = 340
-const coming: Track = [[0, WAIT], [1.2, 150, 0, { s: 0.9 }], [2, 150, 0, { s: 0.9 }], [2.3, 150, 0, { s: 1 }], [4, 160], [5.2, 236], [6, 236], [6.2, 266], [6.5, 236], [6.9, 266], [7.2, 236], [11, 236]]
-const giggling: Track = [[0, FOLLOW], [1.4, 96], [4, 100], [5.4, 176], [11, 176]]
-/** Dark grey → grey → white → pink, a spoon after a spoon */
-const shades = ['#7d7894', '#a9a5bd', '#f4f2fa', '#ffd3e0']
-const tint = (t: number) => {
-  const k = ramp(t, 6.25, 6.6) + ramp(t, 6.95, 7.3) + ramp(t, 7.75, 8.15)
-  const i = Math.min(2, Math.floor(k))
-  return { f: shades[k >= 3 ? 3 : i]!, next: shades[Math.min(3, i + 1)]!, k: k >= 3 ? 0 : k - i }
-}
-const COCOA: Shape[] = [...CUP('#9b6b4f'), fill(`${oval(-4, -22, 3)}${oval(2, -25, 4)}`, '#fff')]
-export const cocoaFinale: Finale = {
-  hero: coming,
-  still: [6.9, 7.3],
-  friend: flier(giggling, 7.3, 8.6, [[7.3, 200, -60], [7.8, 300, -70], [8.4, 260, -60]]),
-  back: (t) => {
-    const big = 1 + 1.5 * (1 - ramp(t, 3.9, 5.6))
-    const dark = 1 - ramp(t, 3.9, 5.6)
-    const { f, next, k } = tint(t)
-    const sad = t < 6.2
-    return [
-      ...passing(t, 8.6, C.f, C.edge),
-      { x: X + dark * 30, y: G + 2 - dark * 30 + Math.sin(t * 2.5) * 2, s: big, art: [...cumulus(110, 66, f, '#5f5a78'), ...(k ? [{ ...cumulus(110, 66, next, '#5f5a78')[2]!, o: k }, { ...cumulus(110, 66, next, '#5f5a78')[3]!, o: k }] : []), ...face(-28, t > 8.4 ? 'happy' : sad ? 'sad' : 'calm', 11, 0), ...(t > 4.6 && t < 6.6 ? [fill(`${oval(-22, -18, 7, 4)}${oval(22, -18, 7, 4)}`, '#ff6f9a', 0.6)] : [])] },
-      // what they bring
-      ...[[6.2, 'pancake'], [6.9, 'dumpling']].map(([at, what]) => {
-        const k2 = ramp(t, at as number, (at as number) + 0.3)
-        return t > (at as number) - 0.05 && t < (at as number) + 0.5 ? { x: mix(250, 300, k2), y: G - 20 - 20 * pulse(k2, 0, 1), o: 1 - ramp(t, (at as number) + 0.35, (at as number) + 0.5), art: what === 'pancake' ? PANCAKE : DUMPLING(12) } : { o: 0 }
-      }),
-      ...(t > 7.3 && t < 8.3 ? [{ x: poseAt([[7.3, 210, G - 76], [7.8, 306, G - 86], [8.3, 300, G - 80]], t).x + 2, y: poseAt([[7.3, 210, G - 76], [7.8, 306, G - 86], [8.3, 300, G - 80]], t).y + 18, o: 1 - ramp(t, 8.05, 8.3), art: COCOA }] : []),
-      ...[0, 1, 2].map(i => ({ x: 34 + i * 30, y: G - (t > 8.5 ? Math.abs(Math.sin(t * 8 + i)) * 6 : 0), o: ramp(t, 8.3, 8.7), art: SPARROW({ apron: ['#ffb3c7', '#8fd1f2', '#ffd76b'][i], mood: 'happy', wing: t > 8.5 ? 0.5 + Math.sin(t * 20 + i) * 0.5 : 0 }) })),
-    ]
-  },
-  front: t => [
-    ...shout('ГУР-Р-Р!', 300, 54, t, 0.2, '#8e88a8', 40), ...shout('бур-р…', 168, 112, t, 2.15, '#fff', 20), ...shout('Він же голодний!', 150, 86, t, 2.8, SKY, 22),
-    ...shout('Я питала, чи можна…', 318, 80, t, 4.6, '#fff', 20), ...shout('…але всі тікали', 318, 80, t, 5.4, '#fff', 20), ...shout('Ням!', 330, 108, t, 6.45, GOLD, 24), ...shout('Ням!', 330, 108, t, 7.15, GOLD, 24), ...shout('Сьорб!', 326, 108, t, 8.05, PINK, 24),
-    ...shout('Мрр…', 344, 96, t, 8.9, PINK, 26), ...ding(X, G - 94, t, 8.4), ...ding(X + 30, G - 70, t, 8.6, '#ffb3c7'),
-  ],
-}
+/* ---------- The place ---------- */
 
 export const COOKERY_ROOM: Room = {
   wall: '#ffe9c6', sky: ['#8cc8f4', '#cfe7fb', '#fff1d6'], stripe: '', floor: C.f, board: C.f, pit: '#f2cf8a',
   far: (c, w): Item[] => [
     { x: 380 - c * 0.02, y: 54, art: [fill(oval(0, 0, 90), 'glow'), fill(oval(0, 0, 22), '#ffe07a')] },
-    // far away something rumbles now and then
-    { x: 60 - (c * 0.05) % 90, y: 70, s: 0.5, art: [...cumulus(120, 44, '#cfcade', '#b8b2cc'), ...(Math.sin(w * 0.7) > 0.93 ? [line('M-10 -24l-4 6l6 0l-4 8', '#fff', 2.4)] : [])] },
-    ...banks(c, [[0.18, G - 28, 1, '#ffe2ae', '#fff'], [0.36, G - 6, 0.9, '#fff0d2', '#fff']]),
+    // far away somebody's tummy rumbles now and then
+    { x: 60 - (c * 0.05) % 90 + Math.sin(w * 26) * 2 * Math.max(0, Math.sin(w * 0.7) - 0.8) * 5, y: 70, s: 0.5, art: [...cumulus(120, 44, '#cfcade', '#b8b2cc'), ...face(-20, 'sad', 9, 0)] },
+    ...banks(c, [[0.18, G - 28, 1, '#ffe2ae', '#fff']]), ...PLACES.cookery.far(c, w), ...banks(c, [[0.36, G + 6, 0.7, '#fff0d2', '#fff']]),
   ],
-  decor: i => [...softFloor(C.f, C.shade)(i), ...(i % 2 ? [{ x: 22, y: G + 1, art: [both(box(-10, -16, 20, 16, 4), '#fff', C.edge, 1.6), fill(`${oval(-4, -20, 4)}${oval(4, -21, 3.4)}`, '#ffb3c7')] }] : [])],
+  decor: i => [...softFloor(C.f, C.shade)(i), ...PLACES.cookery.ground(i), ...(i % 2 ? [{ x: 22, y: G + 1, art: [both(box(-10, -16, 20, 16, 4), '#fff', C.edge, 1.6), fill(`${oval(-4, -20, 4)}${oval(4, -21, 3.4)}`, '#ffb3c7')] }] : [])],
 }

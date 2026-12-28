@@ -12,7 +12,7 @@ export function blend(a: string, b: string, k: number): string {
 }
 export type Mood = 'calm' | 'happy' | 'asleep' | 'wow' | 'sad'
 /** Two eyes at x ± dx */
-const eyes = (x: number, y: number, dx: number, mood: Mood, k = 1): Shape[] => (mood === 'happy'
+export const eyes = (x: number, y: number, dx: number, mood: Mood, k = 1): Shape[] => (mood === 'happy'
   ? [line(`M${x - dx - 3} ${y}q3 -4 6 0M${x + dx - 3} ${y}q3 -4 6 0`, INK, 2)]
   : mood === 'asleep'
     ? [line(`M${x - dx - 3} ${y}q3 4 6 0M${x + dx - 3} ${y}q3 4 6 0`, INK, 2)]
@@ -236,17 +236,6 @@ const SOCK = { main: '#ff7f6a', cream: '#fff3d6', teal: '#3fb3aa', edge: '#c9543
 export const sock = (main = SOCK.main, cream = SOCK.cream, teal = SOCK.teal, edge = SOCK.edge): Shape[] => [
   both('M-5.500 0H5.500V15Q14 16 14 22Q14 27 6 27H0Q-5.500 27 -5.500 21Z', main, edge, 1.6), fill('M-4.800 4H4.800V8H-4.800Z', cream), fill('M-4.800 11H4.800V15H-4.800Z', teal), fill(oval(9.500, 21.700, 3.4, 4), cream),
 ]
-/* ---------- Вітерець ---------- */
-
-/** The little Wind: a curl, a cold red nose, one striped sock and one bare foot */
-export const WIND = (mood: Mood = 'wow'): Shape[] => [
-  line('M7 -8V-3', '#a5d9f4', 6), both(oval(10, -1, 8, 4), '#d8f1ff', '#8ec7e8', 1.8), line('M13 -3v3M16 -2v2', '#8ec7e8', 1.3),
-  line('M-8 -8V-6', '#a5d9f4', 6), both('M-12.500 -11H-3.500V-4Q4 -4 4 0Q4 4 -3 4H-8Q-12.500 4 -12.500 -1Z', SOCK.main, SOCK.edge, 1.6), fill('M-11.800 -8.500H-4.200V-6H-11.800Z', SOCK.cream), fill('M-11.800 -4H-4.200V-1.500H-11.800Z', SOCK.teal),
-  line('M3 -45Q-9 -58 4 -66Q20 -71 23 -59Q23 -51 15 -52', '#8ec7e8', 8.5), line('M3 -45Q-9 -58 4 -66Q20 -71 23 -59Q23 -51 15 -52', '#d8f1ff', 5),
-  both('M-19 -20Q-22 -48 2 -49Q25 -49 23 -21Q20 -8 2 -8Q-16 -8 -19 -20Z', '#d8f1ff', '#8ec7e8', 2.2), line('M-12 -14Q-4 -20 4 -14Q10 -10 16 -15', '#a5d9f4', 2.4),
-  ...eyes(3, -33, 7, mood, 1.4), fill(`${oval(-10, -26, 3.4, 2.4)}${oval(16, -26, 3.4, 2.4)}`, ROSE, 0.8), fill(oval(3, -27, 3.8, 3.2), '#ff7f7f'), fill(oval(3, -20, 2.6, 2.2), INK),
-]
-
 /* ---------- The city in the clouds ---------- */
 
 /** A house with a sharp roof and two shutters at the window; `shut` 0–1 */

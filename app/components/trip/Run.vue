@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { balloon, shouldered } from '~/utils/desert-tale/led'
+import { YARN, ahead, resting, tip } from '~/utils/cloud-tale/yarn'
+import { perch } from '~/utils/desert-kit'
 import { pulse } from '~/utils/forest-kit/draw'
 import type { Cue } from '~/utils/voices'
 import type { Run } from '~/utils/run'
@@ -182,6 +184,29 @@ const led = computed(() => {
   const mix = (from: number, to: number) => base.value + from + (to - from) * k
   const at = { x: mix(ago.x - (before ? SLOT : 0) - 14, own.x), y: G + ago.y - 92 + (own.y - ago.y + 92) * k + Math.sin(w.value * 1.6) * 3 }
   return balloon({ x: base.value + h.x + 5 * h.face, y: G + h.y - 24 }, at, cloud.value, w.value, h.o ?? 1)
+})
+/** The clouds: the ball of yarn on the shell of Тихон and the thread that leads on from it. A tale draws them itself */
+const yarn = computed(() => {
+  const { finale, yarn: size } = level.value
+  const snail = [now.value.friend ?? []].flat().find(({ who }) => who === 'snail')
+  if (tale.value || size === undefined || !snail) return undefined
+  const { onFoot } = snail
+  const seat = poseAt(perch(snail.track, typeof onFoot === 'function' ? onFoot : () => !!onFoot), t.value)
+  const wound = inFinale.value ? finale.yarn?.(t.value) ?? size : size
+  const at = resting(seat, wound)
+  const ball = { x: base.value + at.x, y: G + at.y }
+  // on the road it leads to what it is fastened to in the finale
+  const tie = finale.tie?.(inFinale.value ? t.value : 0)
+  const sags = [0, 1, 2].flatMap((d): [number, number, number][] => {
+    const i = passed.value + d
+    const sag = i < n.value ? runKeys(level.value, i).sag : undefined
+    return sag ? [[i * SLOT + sag[0], i * SLOT + sag[1], sag[2]]] : []
+  })
+  const end = tie ? { x: n.value * SLOT + tie.x, y: tie.y } : undefined
+  return {
+    ball: [{ ...ball, r: (at.x * 5 + (inFinale.value ? tie?.flow ?? 0 : 0) * 3) % 360, o: seat.o, art: YARN(wound) }],
+    thread: seat.o < 0.5 || tie === null ? [] : [{ art: ahead(tip(ball, wound), camera.value + W + 260, { tie: end, flow: tie?.flow, sags }) }],
+  }
 })
 /** Things near to the one who looks go by one and a half times as fast as the road (`Room.near`); none in the finale */
 const NEAR = 1.5
@@ -429,6 +454,11 @@ const stripes = computed(() => {
           :glow="glow"
         />
       </g>
+      <TripArt
+        v-if="yarn"
+        :items="yarn.thread"
+        :glow="glow"
+      />
       <g
         v-for="slot in slots"
         :key="`b${slot.i}`"
@@ -475,6 +505,11 @@ const stripes = computed(() => {
           :happy="hero.happy"
         />
       </g>
+      <TripArt
+        v-if="yarn"
+        :items="yarn.ball"
+        :glow="glow"
+      />
       <g
         :transform="hero.transform"
         :opacity="hero.o"

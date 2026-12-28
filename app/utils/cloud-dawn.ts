@@ -1,11 +1,14 @@
-import type { Finale, Obstacle, Room } from './run'
+import type { Obstacle, Room } from './run'
 import type { Item, Shape, Track } from './stage'
-import { GOOSE, PELICAN, PILLOW, STORK, banks, bubble, cumulus, face, flier, mix, passing, puff, pulse, softFloor, under } from './cloud-kit'
-import { GOLD, ding, dunes, heap, pair, placed } from './desert-kit'
+import { GOOSE, PELICAN, STORK, banks, bubble, cumulus, face, mix, puff, pulse, softFloor, under } from './cloud-kit'
+import { loop } from './cloud-tale/yarn'
+import { GOLD, ding, dunes, heap, placed } from './desert-kit'
+import { snail } from './forest-night'
 import { FOLLOW, SLOT, WAIT, shout } from './run'
 import { STAGE, both, fill, line, oval, poseAt, ramp } from './stage'
+import { PLACES } from './cloud-tale/places'
 
-/** The cloud city, lesson 1 (docs/worlds/clouds.md): dawn, the pier of clouds. The finale: the young stork learns to land */
+/** The cloud city, lesson 1 (docs/worlds/clouds.md): dawn, the pier of clouds */
 const G = STAGE.ground
 const END = WAIT + SLOT
 const REST = FOLLOW + SLOT
@@ -25,15 +28,17 @@ const steady: Track = [[0, FOLLOW], [0.36, 62], [0.62, 96, -14], [0.9, 140, -31]
 
 /* ---------- 2. The ferry ---------- */
 
-const ferry = (t: number) => mix(150, 246, ramp(t, 0.95, 2))
-const aboard: Track = t => (t < 0.45 ? poseAt([[0, WAIT], [0.2, 78], [0.45, 172, -9, { hop: 26 }]], t) : t < 2.05 ? { x: ferry(t) + 22, y: -9 + Math.sin(t * 6), moving: false } : poseAt([[2.05, 268, -9], [2.35, 330, 0, { hop: 22 }], [2.95, END]], t))
+/** No wind: he pulls the ferry along the thread, three times */
+const PULLS = [0.75, 1.17, 1.59]
+const ferry = (t: number) => PULLS.reduce((x, at) => x + 32 * ramp(t, at + 0.06, at + 0.4), 150)
+const pulling = (t: number) => PULLS.reduce((k, at) => k + pulse(t, at, at + 0.42), 0)
+const aboard: Track = t => (t < 0.45 ? poseAt([[0, WAIT], [0.2, 78], [0.45, 172, -9, { hop: 26 }]], t) : t < 2.05 ? { x: ferry(t) + 22, y: -9 + Math.sin(t * 6), r: -9 * pulling(t), moving: false } : poseAt([[2.05, 268, -9], [2.35, 330, 0, { hop: 22 }], [2.95, END]], t))
 const aboard2: Track = t => (t < 0.65 ? poseAt([[0, FOLLOW], [0.4, 74], [0.65, 124, -9, { hop: 20 }]], t) : t < 2.15 ? { x: ferry(t) - 26, y: -9 + Math.sin(t * 6), moving: false } : poseAt([[2.15, 220, -9], [2.5, 298, 0, { hop: 20 }], [2.95, REST]], t))
 
 /* ---------- 3. Bubbles ---------- */
 
 const inBubble: Track = [[0, WAIT], [0.45, 120, -4], [0.6, 126, -10], [1.35, 210, -84], [1.95, 306, -52], [2.2, 334, 0], [2.95, END]]
 const inBubble2: Track = [[0, FOLLOW], [0.6, 88, -4], [0.8, 96, -12], [1.6, 180, -62], [2.2, 266, -46], [2.45, 292, 0], [2.95, REST]]
-const dotBubble: Track = [[0, -20, -33], [0.7, 100, -60], [1.3, 150, -118], [1.9, 232, -104], [2.4, 280, -60]]
 
 /* ---------- 4. The pelican ---------- */
 
@@ -89,7 +94,7 @@ export const PIER = {
   mist: {
     seconds: 2.95,
     hero: hasty,
-    friend: pair(steady),
+    friend: snail(steady),
     back: (t, w) => {
       const gone = ramp(t, 0.42, 0.52) * (1 - ramp(t, 0.56, 0.64))
       return [
@@ -110,21 +115,22 @@ export const PIER = {
     hero: aboard,
     still: [0.45, 2.05],
     look: [[0, WAIT], [0.45, 160], [2, 262], [2.95, END]],
-    friend: flier(aboard2, 0.6, 2.8, t => (t < 2.02 ? { x: ferry(t) - 72, y: -12 + Math.sin(t * 22) * 2, face: 1 } : { x: 178 + 190 * ramp(t, 2.02, 2.4), y: -22 - 46 * pulse(t, 2.02, 2.8), face: t > 2.3 ? -1 : 1 })),
+    sag: [110, 300, G - 34],
+    friend: snail(aboard2),
     back: (t, w) => {
       const yawn = t === 0 && Math.sin(w * 0.8) > 0.6
       return [below(98, 302), { x: ferry(t), y: G + 15 + Math.sin(w * 1.4) * 2 * (t ? 0 : 1) + Math.sin(t * 6) * (t > 0.45 ? 1 : 0), art: [...cumulus(112, 34, '#fff', C.edge), ...face(-11, t > 1 ? 'happy' : yawn ? 'wow' : 'asleep', 8, 12)] }]
     },
     front: (t) => {
       const x = ferry(t) - 84
-      return [...(t > 1 && t < 2.1 ? [0, 1, 2].map(i => ({ x: x - ((t * 60 + i * 12) % 34), y: G - 4 - i * 6, o: 0.8, art: [line('M0 0h-14', '#fff', 3)] })) : []), ...shout('Нема вітру…', 150, 100, t, 0.35, '#fff', 22), ...shout('Я мотор!', 130, 112, t, 1, PINK, 28), ...shout('Ту-ту!', 232, 92, t, 1.6, GOLD, 26)]
+      return [...(t > 1 && t < 2.1 ? [0, 1, 2].map(i => ({ x: x - ((t * 60 + i * 12) % 34), y: G - 4 - i * 6, o: 0.8, art: [line('M0 0h-14', '#fff', 3)] })) : []), ...shout('Нема вітру…', 150, 100, t, 0.15, '#fff', 22), ...shout('Раз — потяг!', 176, 108, t, 0.8, PINK, 24), ...shout('Два — потяг!', 214, 96, t, 1.24, SKY, 24), ...shout('Приїхали!', 262, 92, t, 1.95, GOLD, 24)]
     },
   },
   bubbles: {
     seconds: 2.95,
     hero: inBubble,
     still: [0.5, 2.15],
-    friend: flier(inBubble2, 0.5, 2.8, dotBubble, { still: true }),
+    friend: snail(inBubble2),
     back: (t, w) => [
       { x: 116, y: G + 3, art: [...cumulus(96, 52, '#fff', C.edge), ...face(-22, t > 0.4 ? 'happy' : Math.sin(w * 0.9) > 0.3 ? 'asleep' : 'calm', 9, 4), fill(`${oval(-26, -40, 8)}${oval(-14, -47, 10)}${oval(1, -49, 8)}${oval(14, -44, 9)}${oval(25, -37, 6)}`, '#e6f5ff'), fill(`${oval(-16, -50, 3)}${oval(4, -52, 2.4)}`, '#fff')] },
       ...[0, 1, 2, 3].map((i) => {
@@ -133,13 +139,13 @@ export const PIER = {
       }),
     ],
     front: (t) => {
-      const list = [[inBubble, 0.42, 1.98, 34, -19], [inBubble2, 0.62, 2.2, 31, -20], [dotBubble, 0.75, 2.4, 16, -6]] as const
+      const list = [[inBubble, 0.42, 1.98, 34, -19], [inBubble2, 0.62, 2.2, 33, -23]] as const
       return [
         ...list.flatMap(([track, from, to, r, dy]) => {
           const p = poseAt(track, t)
           return t > from && t < to ? [{ x: p.x, y: G + p.y + dy, s: ramp(t, from, from + 0.25) * (1 + Math.sin(t * 9) * 0.02) + 0.01, art: bubble(r) }] : []
         }),
-        ...list.flatMap(([track, , to]) => ding(poseAt(track, to).x, G + poseAt(track, to).y - 20, t, to, '#fff')), ...shout('Поп!', 318, 112, t, 1.96, '#fff', 28), ...shout('Поп!', 268, 96, t, 2.18, SKY, 24), ...shout('Поп!', 284, 64, t, 2.1, PINK, 20),
+        ...list.flatMap(([track, , to]) => ding(poseAt(track, to).x, G + poseAt(track, to).y - 20, t, to, '#fff')), ...shout('Поп!', 318, 112, t, 1.96, '#fff', 28), ...shout('Поп!', 268, 96, t, 2.18, SKY, 24),
       ]
     },
     // a cap of foam stays on his head
@@ -155,7 +161,7 @@ export const PIER = {
     hero: rider(86, 0.45, 1.8, WAIT, END),
     still: [0.45, 1.8],
     look: [[0, WAIT], [0.5, 150], [1.75, 320], [2.95, END]],
-    friend: pair(rider(44, 0.68, 1.95, FOLLOW, REST)),
+    friend: snail(rider(44, 0.68, 1.95, FOLLOW, REST)),
     back: (t, w) => {
       const p = poseAt(bird, t)
       const open = t === 0 ? 0.62 + Math.sin(w * 1.3) * 0.12 : t < 2.05 ? 0.62 : 0.62 * (1 - ramp(t, 2.1, 2.25)) + 0.06
@@ -173,7 +179,7 @@ export const PIER = {
     still: [0.5, 2.36],
     wind: [1.2, 2.3],
     look: [[0, WAIT], [0.5, 160], [2.3, 300], [2.95, END]],
-    friend: pair(glide(-24, FOLLOW, 0.72, 2.46, REST)),
+    friend: snail(glide(-24, FOLLOW, 0.72, 2.46, REST)),
     back: (t, w) => {
       const p = feather(t, w)
       const shade = ramp(t, 0.9, 2.1)
@@ -189,7 +195,7 @@ export const PIER = {
     seconds: 2.95,
     hole: [104, 296],
     hero: inRow,
-    friend: pair(inRow2),
+    friend: snail(inRow2),
     back: (t, w) => {
       const x = march(t)
       const foot = Math.max(0, Math.sin(t * 13)) * (t > 0.3 && t < 2.2 ? 1 : 0)
@@ -210,7 +216,7 @@ export const PIER = {
     hole: [108, 292],
     hero: beam,
     look: [[0, WAIT], [0.95, 172], [1.5, 190], [2.2, 300], [2.95, END]],
-    friend: pair(beam2),
+    friend: snail(beam2),
     back: (t, w) => {
       const shut = t === 0 ? Math.max(0, Math.sin(w * 0.7) - 0.8) * 2 : sleepy(t)
       const thick = mix(9, 3, shut) + 5 * ramp(t, 1.5, 1.7)
@@ -229,60 +235,19 @@ export const PIER = {
   careful: {
     seconds: 2.95,
     hero: ditches,
-    friend: pair(ditches2),
+    friend: snail(ditches2),
     back: (t, w) => {
       const p = poseAt(zoom, t)
       return [
         ...HEAPS.flatMap((x, i) => [{ art: [line(`M${x - 46} ${G + 3}H${x - 10}M${x - 40} ${G + 11}H${x - 8}`, C.edge, 5), line(`M${x - 46} ${G + 5}H${x - 10}`, '#fff', 2)] }, { x: x + 4, y: G + 4, s: 1 + Math.sin(w + i) * 0.015, art: cumulus(40, 20 + i * 2, '#fff', C.edge) }]),
-        ...(t > 0.4 && t < 2 ? [{ x: p.x, y: G + p.y, s: 0.95, r: 12, art: STORK({ wing: Math.sin(t * 26) * 0.9, legs: 'ahead', mood: 'afraid' }) }] : []),
+        ...(t > 0.4 && t < 2 ? [{ x: p.x, y: G + p.y, s: 0.95, r: 12, art: STORK({ wing: Math.sin(t * 26) * 0.9, legs: 'ahead', mood: 'afraid' }).concat(loop(9, -20, 11, 5, { tilt: 34 }), loop(11, -15, 11, 5, { tilt: 30, flow: 13 })) }] : []),
       ]
     },
-    front: t => [...shout('Обережно-о-о!', 206, 70, t, 0.85, '#fff', 28), ...shout('Ой!', 158, 130, t, 1.3, SKY, 22), ...shout('ПУФ!', 330, 112, t, 2, PINK, 32), ...puff(124, G, t, 0.66), ...puff(218, G, t, 1.92), ...puff(300, G, t, 2.42)],
+    front: t => [...shout('Не сідається-а-а!', 206, 70, t, 0.85, '#fff', 26), ...shout('Ой!', 158, 130, t, 1.3, SKY, 22), ...shout('ПУФ!', 330, 112, t, 2, PINK, 32), ...puff(124, G, t, 0.66), ...puff(218, G, t, 1.92), ...puff(300, G, t, 2.42)],
   },
 } satisfies Record<string, Obstacle>
 
-/* ---------- The finale: the first landing ---------- */
-
-const X = 330
-const STRIP = [196, 232, 268, 304]
-const helper: Track = [[0, WAIT], [1.5, 168], [3.3, 168], [3.55, 168, 0, { r: 10 }], [3.9, 168], [4.2, 186], [5.2, 300], [5.9, 128], [6, 128, 0, { face: 1 }], [8.5, 128, 0, { face: 1 }], [8.8, 150], [9.6, 150, 0, { hop: 22, hops: 2 }], [11, 150]]
-const waiting: Track = [[0, FOLLOW], [1.7, 108], [4, 108], [5.7, 396], [5.8, 396, 0, { face: -1 }], [11, 396, 0, { face: -1 }]]
-/** The stork: up, a circle with closed eyes, past the friends, and then the real landing */
-const stork = (t: number): { x: number, y: number, r: number } => {
-  if (t < 2) return { x: X, y: 0, r: 0 }
-  if (t < 3) return { x: mix(X, 560, ramp(t, 2, 3)), y: -170 * ramp(t, 2, 3), r: -14 }
-  if (t < 4.1) return { x: mix(-90, 580, (t - 3) / 1.1), y: -96 + 34 * pulse(t, 3, 4.1), r: 8 }
-  if (t < 5.9) return { x: -120, y: -170, r: 0 }
-  if (t < 7.1) return { x: mix(-110, 200, ramp(t, 5.9, 7.1)), y: mix(-165, -24, ramp(t, 5.9, 7.1)), r: mix(16, -6, ramp(t, 6.4, 7.1)) }
-  const p = poseAt([[7.1, 200, -24], [7.3, 214, -14], [7.6, 250, -14, { hop: 13 }], [7.9, 286, -14, { hop: 9 }], [8.3, X, 0, { hop: 6 }], [8.31, X], [11, X]], t)
-  return { x: p.x, y: p.y, r: 0 }
-}
-export const storkFinale: Finale = {
-  hero: helper,
-  friend: flier(waiting, 4.1, 10.6, t => (t < 6 ? { x: mix(120, 60, ramp(t, 4.1, 5.8)), y: -110, face: 1 } : t < 8.4 ? { x: stork(t).x + 78, y: stork(t).y - 78 + Math.sin(t * 6) * 4, face: -1 } : { x: 356 + Math.cos(t * 3) * 26, y: -128 + Math.sin(t * 3) * 10, face: Math.sin(t * 3) > 0 ? -1 : 1 })),
-  back: (t) => {
-    const p = stork(t)
-    const inAir = (t > 2 && t < 7.15)
-    const dig = t < 1.5
-    return [
-      ...passing(t, 8.7, C.f, C.edge),
-      ...[0, 1, 2].map(i => ({ x: mix(-90 - i * 34, 22 + i * 33, ramp(t, 7.4, 8.6)), y: G - (t > 8.6 ? Math.abs(Math.sin(t * 8 + i)) * 7 : 0), s: i ? 0.9 : 0.66, art: t > 7.3 ? GOOSE(t < 8.6 ? t * 14 : 0, { flap: t > 8.6 ? 0.5 + Math.sin(t * 16 + i) * 0.4 : 0, mood: 'happy' }) : [] })),
-      // a landing strip of pillows
-      ...STRIP.map((x, i) => {
-        const k = ramp(t, 4.25 + i * 0.25, 4.45 + i * 0.25)
-        const press = [7.3, 7.6, 7.9, 8.15][i]!
-        return { x, y: G + 1 + 5 * pulse(t, press - 0.08, press + 0.2), s: k, art: k ? PILLOW(['#8fd1f2', '#ffb3c7', '#ffd76b', '#b9a4f0'][i]!) : [] }
-      }),
-      { x: p.x, y: G + p.y - (dig ? 2 : 0), r: p.r + (dig ? Math.sin(t * 22) * 4 * ramp(t, 0.3, 0.8) : 0), art: inAir ? STORK({ wing: Math.sin(t * (t < 4.2 ? 20 : 9)) * 0.9, legs: t > 5.6 ? (t > 6.7 ? 'stand' : 'ahead') : 'back', mood: t < 6.5 ? 'afraid' : 'wow' }) : t > 7 && t < 8.35 ? STORK({ wing: 0.5 + Math.sin(t * 18) * 0.2, legs: 'stand', mood: 'wow', step: t * 20 }) : STORK({ legs: t > 9 ? 'one' : 'stand', mood: t > 8.9 ? 'happy' : t > 8 ? 'wow' : 'calm' }) },
-      // the heap it fell into
-      ...(t < 2.4 ? [{ x: X - 4, y: G + 5, o: 1 - ramp(t, 1.9, 2.4), art: cumulus(112, 50 - 24 * ramp(t, 0.6, 1.5), '#fff', C.edge) }, ...(t < 1.4 ? [{ x: X + 24, y: G - 96, art: [fill(`${oval(-9, 0, 6)}${oval(0, -4, 8)}${oval(9, 0, 6)}${oval(1, 2, 7)}`, '#fff')] }] : [])] : []),
-    ]
-  },
-  front: t => [
-    ...puff(X, G - 20, t, 0.5, 11), ...puff(X, G - 30, t, 1.1, 9), ...shout('Знову не вийшло…', 300, 78, t, 0.9, '#fff', 22), ...shout('А-а-а!', 190, 62, t, 3.2, '#fff', 30), ...STRIP.flatMap((x, i) => puff(x, G, t, 4.3 + i * 0.25, 5)),
-    ...shout('Дивися вперед!', 214, 54, t, 6.1, PINK, 24), ...shout('Я тебе почекаю', 382, 118, t, 5.75, SKY, 18), ...[7.3, 7.6, 7.9].flatMap((at, i) => shout('Тук!', 214 + i * 38, 88, t, at - 0.02, GOLD, 22)), ...shout('Стою?.. Стою!', 320, 66, t, 8.3, '#fff', 28), ...ding(X, G - 108, t, 8.5),
-  ],
-}
+/* ---------- The place ---------- */
 
 const SUNRISE: Shape[] = [fill(oval(0, 0, 150), 'glow')]
 export const PIER_ROOM: Room = {
@@ -291,8 +256,8 @@ export const PIER_ROOM: Room = {
     { x: 250 - c * 0.02, y: 128, art: SUNRISE },
     // the desert is still seen far below
     ...dunes(c * 0.6, '#b3a8dd', '#a59bd6', '#978fce').map(i => ({ ...i, y: -4 })),
-    ...banks(c, [[0.22, G - 22, 0.8, '#fbd3cd', '#fff'], [0.42, G + 2, 1, '#ffe5dc', '#fff']]),
+    ...banks(c, [[0.22, G - 22, 0.8, '#fbd3cd', '#fff']]), ...PLACES.pier.far(c, w), ...banks(c, [[0.42, G + 8, 0.7, '#ffe5dc', '#fff']]),
     { x: 80 + Math.sin(w * 0.2) * 8 - (c * 0.05) % 60, y: 70, s: 0.6, o: 0.85, art: cumulus(130, 40, '#fff1ec', '#fbd9d2') }, { x: 400 + Math.sin(w * 0.16 + 2) * 10 - (c * 0.05) % 60, y: 48, s: 0.5, o: 0.8, art: cumulus(150, 44, '#fff1ec', '#fbd9d2') },
   ],
-  decor: softFloor(C.f, C.shade),
+  decor: i => [...softFloor(C.f, C.shade)(i), ...PLACES.pier.ground(i)],
 }

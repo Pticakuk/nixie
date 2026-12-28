@@ -1,10 +1,12 @@
 import type { Item, Shape } from './stage'
 import type { World } from './world-kit'
 import { SHEEP, starPath } from './cloud-kit'
+import { PETELKA } from './cloud-tale/friends'
+import { sock } from './desert-tale/friends'
 import { both, box, fill, line, oval } from './stage'
 import { MAP_INK as INK, MAP_LEFT, MAP_RIGHT, mapCheeks, mapEyes, mapSmile } from './world-kit'
 
-/** The map of the cloud city (docs/worlds/clouds.md): the road goes from the peach dawn down to the night of the castle */
+/** The map of the cloud city (docs/worlds/clouds-tale.md): the road goes from the peach dawn down to the night by the house with the vanes */
 const happy = (x: number, y: number, dx: number): Shape => line(`M${x - dx - 4} ${y}q4 -5 8 0M${x + dx - 4} ${y}q4 -5 8 0`, INK, 2.6)
 
 /* ---------- Who waits at the end of the lessons ---------- */
@@ -13,9 +15,9 @@ const FINALES: Shape[][] = [
   // the young stork
   [line('M-8 18V30M6 18V30', '#f0616d', 3.4), both('M-26 2Q-24 -14 -4 -14Q18 -14 22 4Q22 20 0 21Q-22 20 -26 2Z', '#fff', '#cbd3ea', 2), both('M-24 0Q-12 -6 -2 4Q-10 14 -24 8Z', '#f2f5fd', '#cbd3ea', 1.6), fill('M-26 2Q-22 -2 -16 0Q-16 8 -20 8Z', '#4a4262'),
     both(oval(10, -18, 13, 12), '#fff', '#cbd3ea', 2), both('M20 -21L40 -14L20 -11Z', '#f0616d', '#c9434f', 1.6), happy(10, -20, 0), fill(oval(4, -13, 3.6, 2.4), '#ff8fb1', 0.75), line('M4 -29q-4 -6 -9 -5M8 -30q-2 -7 -7 -8', '#cbd3ea', 2.6)],
-  // the lamb after its haircut, and its wool as a pillow
-  [fill(`${oval(-14, 18, 13, 10)}${oval(-24, 14, 8)}${oval(-4, 12, 8)}`, '#fff'), line('M-6 16V30M2 16V30M12 16V30M18 16V30', '#6d5f80', 3.4), both(oval(6, 10, 17, 13), '#f6dcd2', '#d3aaa4', 2),
-    both(oval(20, -6, 13, 14), '#f4d9cf', '#d3aaa4', 2), fill(`${oval(14, -20, 5)}${oval(21, -22, 5.4)}${oval(28, -19, 4.4)}`, '#fff'), fill('M8 -8Q-2 -10 0 -2Q6 0 10 -2Z', '#b79aa9'), happy(21, -6, 4), mapCheeks(21, 1, 8), mapSmile(21, 3)],
+  // the lamb who sat in the ball
+  [line('M-14 16V30M-6 16V30M8 16V30M15 16V30', '#6d5f80', 3.6), line('M-14 28.500v1.500M-6 28.500v1.500M8 28.500v1.500M15 28.500v1.500', '#4f4462', 4), both(`M-24 14Q-32 4 -22 -4Q-20 -16 -6 -14Q4 -22 14 -12Q24 -8 20 4Q24 16 10 18Q-4 24 -12 18Q-22 20 -24 14Z`, '#fff', '#c3cbe6', 2), line('M-17 2q2 -4 5.500 -1.300q1.500 3.300 -2 3.800M-7 -6q2 -4 5.500 -1.300q1.500 3.300 -2 3.800M-8 10q2 -4 5.500 -1.300q1.500 3.300 -2 3.800', '#ccd4ec', 1.6),
+    both('M8 -6Q-2 -8 0 0Q6 2 10 0Z', '#c9aab4', '#a98a99', 1.3), both(oval(20, -4, 13, 14), '#f4d9cf', '#d3aaa4', 2), fill(`${oval(14, -18, 6.4)}${oval(21, -20, 6.8)}${oval(28, -17, 5.8)}`, '#c3cbe6'), fill(`${oval(14, -18, 5)}${oval(21, -20, 5.4)}${oval(28, -17, 4.4)}${oval(21, -16, 8, 3)}`, '#fff'), happy(21, -4, 4), mapCheeks(21, 3, 8), mapSmile(21, 5)],
   // the little cloud with the spoon
   [both(`M-28 26Q-34 26 -32 14Q-34 2 -20 2Q-18 -12 -4 -10Q6 -20 18 -8Q32 -8 30 6Q36 14 30 26Z`, '#ffd3e0', '#e3a3b8', 2), mapEyes(0, 8, 8), mapCheeks(0, 15, 14), mapSmile(0, 15),
     both('M31 -2L28 -22Q27 -28 31 -28Q35 -28 34 -22L33 -2Z', '#eef1fa', '#b9bfd6', 1.4), both(oval(32, 4, 9, 6.6), '#eef1fa', '#b9bfd6', 1.6)],
@@ -23,16 +25,16 @@ const FINALES: Shape[][] = [
   [...['#ff9f9f', '#ffc46b', '#ffe48a', '#9fe0a8', '#8fd1f2', '#b8a6f0'].map((f, i) => line(`M${-32 + i * 4} 30A${32 - i * 4} ${32 - i * 4} 0 0 1 ${32 - i * 4} 30`, f, 4.2)),
     both('M-18 0C-19 -16 -4 -24 8 -24C22 -24 24 -12 20 -4C17 4 8 4 0 4C-10 4 -18 4 -18 0Z', '#5fd197', '#4bbd84', 2), fill(`${oval(-2, -25, 7)}${oval(12, -24, 6.4)}`, '#5fd197'), happy(5, -25, 7), mapCheeks(5, -14, 13), mapSmile(5, -12)],
   // the panda
-  [fill(`${oval(-17, -14, 8)}${oval(17, -14, 8)}`, '#3d3550'), both(oval(0, 12, 26, 18), '#fff', '#d5d2e4', 2), both(oval(0, 0, 22, 19), '#fff', '#d5d2e4', 2),
-    fill('M-14 -8Q-3 -10 -3 0Q-5 8 -13 6Q-19 2 -14 -8ZM14 -8Q3 -10 3 0Q5 8 13 6Q19 2 14 -8Z', '#3d3550'), line('M-12 -1q3 -4 6 0M6 -1q3 -4 6 0', '#fff', 2), fill(oval(0, 8, 3.4, 2.4), '#3d3550'), mapCheeks(0, 12, 16), mapSmile(0, 13), fill(`${oval(-24, 22, 8, 8)}${oval(24, 22, 8, 8)}`, '#3d3550')],
-  // the little grey cloud with the camera
-  [both(`M-30 26Q-36 26 -34 14Q-36 2 -22 2Q-20 -12 -6 -10Q4 -20 16 -8Q30 -8 28 6Q34 14 28 26Z`, '#c9c5d8', '#9d98b4', 2), mapEyes(4, 8, 7), mapCheeks(4, 15, 12), mapSmile(4, 15),
-    both(box(-30, -8, 24, 17, 3), '#5f5478', '#fff', 1.6), both(oval(-18, 0, 6), '#8fd1f2', '#fff', 1.6), fill(oval(-20, -2, 1.8), '#fff'), both(box(-14, -13, 7, 5, 1.5), '#d9c8e6', '#fff', 1)],
+  [both(`${oval(-18, -14, 7.6)}${oval(18, -14, 7.6)}`, '#6b6186', '#4e4668', 1.8), both(oval(0, 13, 25, 17), '#fcf9f7', '#b9aec8', 2), both(oval(0, 0, 24, 18.5), '#fcf9f7', '#b9aec8', 2),
+    fill('M-14 -9Q-6 -10 -5 -4Q-5 3 -11 6Q-18 8 -20 2Q-20 -6 -14 -9ZM14 -9Q6 -10 5 -4Q5 3 11 6Q18 8 20 2Q20 -6 14 -9Z', '#8a7fa6'), line('M-16 0q3.600 -4.500 7.200 0M8.800 0q3.600 -4.500 7.200 0', '#fff', 2.2), fill('M-4 6Q0 4 4 6Q3 10 0 10Q-3 10 -4 6Z', '#4c4262'), mapSmile(0, 12), both(`${oval(-24, 22, 8, 8)}${oval(24, 22, 8, 8)}`, '#6b6186', '#4e4668', 1.8)],
+  // the raccoon with his kite
+  [line('M-4 20Q-34 16 -28 -14', '#fff', 1.6), both('M-28 -34L-17 -21L-28 -6L-39 -21Z', '#ffc95c', '#fff', 1.8), both('M-10 -10L-12 -27L2 -20ZM26 -10L28 -27L14 -20Z', '#a9a3bd', '#6d6680', 2), both(oval(8, 6, 25, 21), '#bdb7cd', '#6d6680', 2),
+    fill('M-15 4Q-6 -5 5 4Q4 14 -6 14Q-14 13 -15 4ZM31 4Q22 -5 11 4Q12 14 22 14Q30 13 31 4Z', '#5a5270'), fill(oval(8, 17, 10, 7), '#fff'), line('M-9 7q4 -5 8 0M17 7q4 -5 8 0', '#fff', 2.4), fill(oval(8, 13, 3.4, 2.6), INK), mapSmile(8, 18), mapCheeks(8, 17, 17)],
   // the Moon, shy and warm
   [fill(oval(0, 2, 40), 'glow'), both(oval(0, 2, 28), '#fff3c4', '#f0d27a', 2.4), fill(`${oval(-12, 14, 4)}${oval(14, -10, 3.4)}`, '#f7e2a2'), happy(0, -2, 8), fill(`${oval(-15, 6, 5, 3.4)}${oval(15, 6, 5, 3.4)}`, '#ffb3b3', 0.8), line('M-6 10q6 6 12 0', INK, 2.2)],
-  // the Wind with its invitation
-  [line('M-4 -20Q-14 -36 2 -38Q14 -36 10 -26', '#6fb8ea', 4.4), both('M-26 2Q-28 -24 0 -24Q26 -24 26 2Q24 24 0 24Q-24 24 -26 2Z', '#dff1ff', '#6fb8ea', 2.4), happy(0, -2, 8), mapCheeks(0, 6, 15), mapSmile(0, 8),
-    both(box(4, 10, 30, 20, 3), '#fffaf0', '#c9b8a0', 1.6), line('M5 12L19 22L33 12', '#c9b8a0', 1.6), fill(oval(19, 21, 3), '#ffc83d')],
+  // the little Wind with bare feet
+  [line('M-2 -18Q-14 -32 0 -38Q15 -40 16 -28Q14 -20 7 -24', '#8ec7e8', 7), line('M-2 -18Q-14 -32 0 -38Q15 -40 16 -28Q14 -20 7 -24', '#dff1ff', 4), both(`${oval(-10, 29, 10, 5)}${oval(15, 29, 10, 5)}`, '#dff1ff', '#8ec7e8', 1.6),
+    both('M-25 2Q-27 -22 0 -22Q25 -22 25 2Q23 22 0 22Q-23 22 -25 2Z', '#dff1ff', '#8ec7e8', 2.4), mapEyes(0, -1, 9), fill(oval(0, 6, 4, 3.4), '#ff7f7f'), mapCheeks(0, 7, 15), mapSmile(0, 12)],
 ]
 
 /* ---------- The places ---------- */
@@ -61,6 +63,9 @@ const vaneOn = (x: number, y: number): Item => ({ x, y, art: VANE })
 const star = (x: number, y: number, s = 1): Item => ({ x, y, s, art: [fill(oval(0, 0, 9), 'glow'), fill(starPath(4), '#fff6d6')] })
 const window = (x: number, y: number): Item => ({ x, y, art: [fill(oval(0, 0, 10), 'glow'), both(box(-3, -4.5, 6, 9, 3), '#ffe48a', '#4a4c9a', 1)] })
 
+/** The end of the tale: two socks in the same stripes, one behind the other */
+const PAIR: Shape[] = [both('M-14 -3H-3V13Q5 14 5 20Q5 25 -2 25H-9Q-14 25 -14 19Z', '#ff7f6a', '#c9543f', 1.6), fill('M-13.300 1H-3.700V5H-13.300ZM-13.300 8H-3.700V12H-13.300Z', '#fff3d6'), ...sock()]
+
 export const CLOUDS_MAP: World = {
   name: 'Хмарне місто',
   finales: FINALES.map(art => ({ art })),
@@ -68,6 +73,7 @@ export const CLOUDS_MAP: World = {
   road: '#fff6ee',
   dash: '#c9a3d9',
   ring: '#fff3e0',
+  tale: { start: { x: -2, y: 25, s: 0.6, art: PETELKA('happy') }, end: () => ({ x: -4, y: -24, s: 1.9, art: PAIR }) },
   lantern: '#ffc83d',
   lessons: ['#f28fa9', '#8fb4ef', '#ff9fbd', '#4fb56f', '#f0a23a', '#e0683f', '#7a5fc9', '#3f4aa8'],
   land: [
